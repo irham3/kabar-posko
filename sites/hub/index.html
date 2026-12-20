@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kabar Posko: ask every evacuation post at once for a missing relative</title>
+    <meta name="description" content="Search every evacuation post (posko) at once for a missing relative, in any spelling of their name. Each posko publishes its own board; there is no central database.">
+    <link rel="canonical" href="{{SITE_URL}}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Kabar Posko">
+    <meta property="og:description" content="Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.">
+    <meta property="og:url" content="{{SITE_URL}}">
+    <meta name="theme-color" content="#121314">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="shared/css/base.css">
+    <script type="application/ld+json">{{JSON_LD}}</script>
+    <script defer src="shared/vendor/gsap.min.js"></script>
+    <script defer src="shared/vendor/ScrollTrigger.min.js"></script>
+    <script defer src="shared/vendor/motion.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="wordmark" href="./">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h8M6 11h5" stroke="currentColor" stroke-width="1.5"/></svg>
+          Kabar Posko
+        </a>
+        <a class="head-link" href="#posko-list">Posko on this hub</a>
+      </div>
+    </header>
+    <p class="demo-note"><span class="wrap block">Demo: the three posko and everyone on their boards are fictional.</span></p>
+
+    <main class="wrap">
+      <section class="intro hub-intro" aria-labelledby="hub-title">
+        <h1 id="hub-title">Ask every posko at once</h1>
+        <p class="lede">Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.</p>
+      </section>
+
+      <section class="search-panel panel" aria-labelledby="search-title">
+        <h2 id="search-title">Who are you looking for?</h2>
+        <search>
+          <form id="search-form" class="search-grid" action="#results" method="get">
+            <div class="field-name">
+              <label for="search-name">Their name</label>
+              <input type="search" id="search-name" name="name" maxlength="80" required autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="search-name-hint">
+              <p class="hint" id="search-name-hint">Any spelling works: Djoko finds Joko, Sitti finds Siti.</p>
+            </div>
+            <div class="field-age">
+              <label for="search-age">About how old</label>
+              <input type="text" id="search-age" name="age" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="search-age-hint">
+              <p class="hint" id="search-age-hint">Optional</p>
+            </div>
+            <div class="field-phone">
+              <label for="search-phone">Your phone, for notices</label>
+              <input type="tel" id="search-phone" name="phone" maxlength="20" autocomplete="tel" aria-describedby="search-phone-hint">
+              <p class="hint" id="search-phone-hint">Stays in this browser. Never sent to a posko or the AI.</p>
+            </div>
+            <div class="form-actions">
+              <button class="button" type="submit">Search every posko</button>
+            </div>
+          </form>
+        </search>
+        <p class="status-line" id="search-status" role="status"></p>
+        <p class="variants" id="search-variants"></p>
+      </section>
+
+      <section class="block" id="results" aria-labelledby="results-title">
+        <div class="block-head">
+          <h2 id="results-title">What each posko says</h2>
+          <p id="results-for"></p>
+        </div>
+        <ol class="result-board" id="result-board"></ol>
+      </section>
+
+      <div class="grid-2 block">
+        <section class="panel" id="leads" aria-labelledby="leads-title">
+          <h2 id="leads-title">Your leads</h2>
+          <p class="hint">Pinned in this browser. Bring the board code and an ID to the desk.</p>
+          <ul class="leads" id="lead-list"></ul>
+        </section>
+        <section class="panel" id="notice" aria-labelledby="notice-title">
+          <h2 id="notice-title">Notice to share</h2>
+          <p class="hint" id="notice-hint">Ask the assistant to write a notice for WhatsApp groups. Your phone number is added here, in this browser.</p>
+          <div id="notice-body" hidden>
+            <h3 class="notice-lang">Bahasa Indonesia</h3>
+            <p class="notice-text" id="notice-id" lang="id"></p>
+            <button class="button quiet" type="button" id="copy-id">Copy the Indonesian notice</button>
+            <h3 class="notice-lang">English</h3>
+            <p class="notice-text" id="notice-en"></p>
+            <button class="button quiet" type="button" id="copy-en">Copy the English notice</button>
+            <p class="status-line" id="notice-status" role="status"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="block assistant" id="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the assistant</h2>
+        <p>The assistant asks each posko's own assistant, one by one, after you agree on a card that shows the question. It puts every answer on the board above and can write a notice to share.</p>
+        <p class="assistant-note">Your messages go to the AI provider in the settings below, and the question each card shows goes to that posko's site. Your phone number never does.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the search above still works.</p>
+        <div id="agent-app" data-lenis-prevent>
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section class="block" id="posko-list" aria-labelledby="posko-list-title">
+        <div class="block-head">
+          <h2 id="posko-list-title">Posko on this hub</h2>
+          <p>Each one is its own website with its own board and assistant.</p>
+        </div>
+        <ul class="needs" id="posko-links"></ul>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
+        <p>A possible match is a lead, not an identification. Hand-over happens only at the posko desk, in person, with an ID.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "env": "local",
+  "hub": { "origin": "http://127.0.0.1:8080", "network": "kabar_posko" },
+  "posko": [
+    { "id": "sukamaju", "origin": "http://localhost:8081" },
+    { "id": "alikhlas", "origin": "http://localhost:8082" },
+    { "id": "cibening", "origin": "http://[::1]:8083" }
+  ],
+  "llmRouter": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "publisher_funded": false
+  }
+}
