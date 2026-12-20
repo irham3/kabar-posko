@@ -47,6 +47,16 @@ test("forwards an allowed model with the server key and caps max_tokens", async 
   assert.equal(JSON.parse(calls[0].init.body).max_tokens, 1000);
 });
 
+test("forwards only chat fields and never spends a negative amount", async () => {
+  const calls = [];
+  const handler = proxy(calls);
+  await handler.handle(chat({ model: "alibaba/qwen3.8-flash", max_tokens: -5000, n: 8, best_of: 8, messages: [] }));
+  const sent = JSON.parse(calls[0].init.body);
+  assert.deepEqual(Object.keys(sent).sort(), ["max_tokens", "messages", "model", "stream"]);
+  assert.equal(sent.max_tokens, 1000);
+  assert.deepEqual(await DailyBudget.spendIn(new MemoryStorage(), "v", -10, { daily: 10, visitor: 10 }), { ok: false, reason: "size" });
+});
+
 test("refuses other models, visitor keys and other origins without calling upstream", async () => {
   const calls = [];
   const handler = proxy(calls);

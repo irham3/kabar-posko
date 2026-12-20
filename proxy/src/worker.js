@@ -102,13 +102,14 @@ export class ProxyHandler {
     } catch {
       return this.refuse(400, "The request was not valid JSON.", cors);
     }
-    if (!this.config.models.includes(body.model)) {
+    if (!this.config.models.includes(body?.model)) {
       return this.refuse(400, MESSAGES.model, cors);
     }
-    body.max_tokens = Math.min(Number(body.max_tokens) || this.config.maxTokens, this.config.maxTokens);
-    delete body.max_completion_tokens;
-    body.n = 1;
-    const tokens = ProxyHandler.estimate(text) + body.max_tokens;
+    const forward = ProxyHandler.forwardBody(body, this.config.maxTokens);
+    if (!forward) {
+      return this.refuse(400, "The request was not a chat request this route accepts.", cors);
+    }
+    const tokens = ProxyHandler.estimate(text) + forward.max_tokens;
     const visitor = await ProxyHandler.visitorId(request);
     const spend = await this.budget.spend(visitor, tokens, { daily: this.config.dailyTokens, visitor: this.config.visitorTokens });
     if (!spend.ok) {
@@ -119,7 +120,7 @@ export class ProxyHandler {
       upstream = await this.fetcher(`${this.config.upstream}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.config.key}` },
-        body: JSON.stringify(body),
+        body: JSON.stringify(forward),
       });
     } catch {
       return this.refuse(502, MESSAGES.upstream, cors);
@@ -162,6 +163,32 @@ export class ProxyHandler {
    */
   refuse(status, message, cors) {
     return new Response(message, { status, headers: { ...cors, "Content-Type": "text/plain; charset=utf-8" } });
+  }
+
+  /**
+   * The upstream request, rebuilt from the fields the runtime sends, so a visitor cannot
+   * pass provider options that cost more (n, best_of, reasoning settings and the like).
+   *
+   * @param body The parsed request.
+   * @param cap The largest max_tokens allowed.
+   * @return {object|null} The request to forward, or null when it is not a chat request.
+   */
+  static forwardBody(body, cap) {
+    if (!Array.isArray(body.messages) || (body.tools !== undefined && !Array.isArray(body.tools))) {
+      return null;
+    }
+    const asked = Number(body.max_tokens);
+    const forward = {
+      model: body.model,
+      messages: body.messages,
+      stream: body.stream === true,
+      max_tokens: Number.isInteger(asked) && asked > 0 ? Math.min(asked, cap) : cap,
+    };
+    if (body.tools?.length) {
+      forward.tools = body.tools;
+      forward.tool_choice = "auto";
+    }
+    return forward;
   }
 
   /**
@@ -218,9 +245,12 @@ export class DailyBudget {
    * @param visitor The visitor id.
    * @param tokens The tokens to spend.
    * @param limits {daily, visitor}.
-   * @return {Promise<object>} {ok} or {ok: false, reason: "spent" | "visitor"}.
+   * @return {Promise<object>} {ok} or {ok: false, reason: "spent" | "visitor" | "size"}.
    */
   static async spendIn(storage, visitor, tokens, limits) {
+    if (!Number.isFinite(tokens) || tokens <= 0) {
+      return { ok: false, reason: "size" };
+    }
     const day = new Date().toISOString().slice(0, 10);
     if ((await storage.get("day")) !== day) {
       await storage.deleteAll();
