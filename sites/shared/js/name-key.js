@@ -162,7 +162,8 @@ export class NameKey {
    *
    * :param name: The full name from the posko's own list.
    * :param age: The age in years, or null when unknown.
-   * :return: The masked name, such as "Siti R." or "Budi (child)".
+   * :return: The masked name, such as "Siti R.", "Budi (child)" or, with no age,
+   *   "Darto (age not recorded)".
    */
   static display(name, age) {
     const words = NameKey.nameWords(name);
@@ -170,7 +171,11 @@ export class NameKey {
       return "Name not recorded";
     }
     const first = NameKey.capitalise(words[0]);
-    if (Number.isInteger(age) && age < 18) {
+    if (!Number.isInteger(age)) {
+      // Without an age the person may be a child, so show no more than for a child.
+      return `${first} (age not recorded)`;
+    }
+    if (age < 18) {
       return `${first} (child)`;
     }
     if (words.length === 1) {
@@ -225,12 +230,13 @@ export class NameKey {
   }
 
   /**
-   * True when an age band is a child's.
+   * True when an age band may be a child's. An unknown age counts, so the child rules
+   * hold until the desk records an age.
    *
    * :param band: A band from ageBand().
-   * :return: True for the bands under 18.
+   * :return: True for the bands under 18 and for "unknown".
    */
-  static isChildBand(band) {
-    return band === "0-4" || band === "5-12" || band === "13-17";
+  static mayBeChild(band) {
+    return band === "0-4" || band === "5-12" || band === "13-17" || band === "unknown";
   }
 }

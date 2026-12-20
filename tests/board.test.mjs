@@ -56,4 +56,9 @@ test("a pasted WhatsApp list becomes arrivals with the next board codes", async 
   assert.equal(next.residents.length, board.residents.length + 3);
   const found = await Board.find(next, { name: "Darto" });
   assert.equal(found.matches[0].board, "CBN-017");
+  const noAge = await Board.find(next, { name: "Budi" });
+  assert.equal(noAge.matches[0].childRule, Board.CHILD_RULE);
+  const unknown = await Board.entry({ name: "Darto Wiyono", since: "2026-12-20" }, "cibening", "CBN-099");
+  assert.equal(unknown.name, "Darto (age not recorded)");
+  assert.equal((await Board.find({ ...next, residents: [unknown] }, { name: "Darto" })).matches[0].childRule, Board.CHILD_RULE);
 });

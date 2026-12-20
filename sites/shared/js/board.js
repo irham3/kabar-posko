@@ -33,7 +33,7 @@ export class Board {
   /**
    * What a family must do before a child is handed over.
    */
-  static CHILD_RULE = "A child who may match is registered here. Hand-over happens only at the desk, in person, after an ID check and a talk with the child.";
+  static CHILD_RULE = "Someone who may match is a child, or has no age recorded. Hand-over happens only at the desk, in person, after an ID check and a talk with the child.";
 
   /**
    * The most matches one search returns.
@@ -224,7 +224,7 @@ export class Board {
     if (entry.movedTo) {
       match.movedTo = entry.movedTo;
     }
-    if (NameKey.isChildBand(entry.ageBand)) {
+    if (NameKey.mayBeChild(entry.ageBand)) {
       match.childRule = Board.CHILD_RULE;
     }
     return match;
