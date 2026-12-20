@@ -4,7 +4,7 @@
 
 | Asset | How |
 | --- | --- |
-| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name, an age band, a status and salted name hashes. |
+| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name (a one-word name keeps at most three letters), an age band, a status and salted name hashes. |
 | The whole list | The hub asks one question per search and receives only the matches. |
 | The family's phone number | Stays in a page field. The notice carries a slot that the page fills locally. |
 | The visitor's AI key | Kept by the runtime in the browser and sent only to the model router. |
