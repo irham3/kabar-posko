@@ -45,7 +45,7 @@ export class HubView {
     const { hub } = HubView.app;
     const board = document.getElementById("result-board");
     const before = new Map([...board.children].map(card => [card.dataset.posko, card.dataset.signature]));
-    document.getElementById("results-for").textContent = hub.searchedFor ? `Searched for ${hub.searchedFor}` : "No search yet.";
+    document.getElementById("results-for").textContent = hub.searchedFor ? `Searched for ${hub.searchedFor}` : "Type a name above to ask.";
     const cards = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]));
     board.replaceChildren(...cards);
     MotionKit.enter(cards.filter(card => before.get(card.dataset.posko) !== card.dataset.signature));
@@ -203,21 +203,57 @@ export class HubView {
   }
 
   /**
-   * List the posko this hub asks.
+   * Hang one banner per posko: its link, desk hours and what it is short of, read from the
+   * posko's own public board. A posko that does not answer keeps its link and area.
    */
   static renderPoskoList() {
     const list = document.getElementById("posko-links");
     list.replaceChildren(...HubView.app.hub.partners.map(partner => {
       const item = document.createElement("li");
+      item.className = "tarp";
+      const title = document.createElement("h3");
       const link = document.createElement("a");
       link.href = partner.site;
       link.textContent = partner.name;
-      const area = document.createElement("span");
-      area.className = "level";
+      title.append(link);
+      const area = document.createElement("p");
       area.textContent = partner.area;
-      item.append(link, area);
+      item.append(title, area);
+      HubView.fillNeeds(partner, item, area);
       return item;
     }));
+  }
+
+  /**
+   * Add a posko's desk hours and needs to its banner.
+   *
+   * :param partner: The posko.
+   * :param item: Its banner.
+   * :param area: The banner's subtitle.
+   */
+  static async fillNeeds(partner, item, area) {
+    try {
+      const response = await fetch(new URL("posko-data.json", partner.site));
+      if (!response.ok) {
+        return;
+      }
+      const { deskHours, needs } = await response.json();
+      area.textContent = `Desk open ${deskHours}`;
+      const rows = document.createElement("ul");
+      rows.append(...needs.map(need => {
+        const row = document.createElement("li");
+        row.className = need.level;
+        const what = document.createElement("span");
+        what.textContent = need.item;
+        const level = document.createElement("em");
+        level.textContent = need.level;
+        row.append(what, level);
+        return row;
+      }));
+      item.append(rows);
+    } catch {
+      // The banner keeps the posko's link and area.
+    }
   }
 
   /**

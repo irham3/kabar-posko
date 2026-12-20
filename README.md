@@ -8,7 +8,7 @@ Every evacuation post publishes its own small agentic page, so a family can ask 
 
 **Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
 
-![The hub: a search field over a 3D model of a flooded district with three evacuation posts](docs/screenshots/1-hub-hero.png)
+![The hub: a search field over a 3D flooded village at night with three lit evacuation posts](docs/screenshots/1-hub-hero.png)
 
 ## The problem
 
@@ -26,7 +26,7 @@ Earlier tools such as Google Person Finder gathered the records in one store per
 
 This search needs no AI key. The chat assistants do: open **AI model settings** under a chat and add your own key for any OpenAI-compatible provider. The posko, the people and the needs are invented, and the pages say so.
 
-![The answer: one posko has a possible match, shown on the map and on its card](docs/screenshots/4-hub-results.png)
+![The answer: one posko has a possible match, shown over its building and on its reply slip](docs/screenshots/4-hub-results.png)
 
 ## How it works
 
@@ -67,7 +67,7 @@ sequenceDiagram
 | Calls other agentic sites, with consent | The hub asks the three posko networks |
 | Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
 | Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/` |
-| Design | The map follows the search and explains what stays at the posko; it works on a phone and without motion |
+| Design | A live 3D village follows the search and each section shows what stays at the posko; it works on a phone and without motion |
 | Potential impact | Families and posko volunteers after a disaster in Indonesia. No field test yet |
 | Quality of the idea | A query travels to the data instead of the data travelling to a registry |
 | Demo video | Not recorded yet |
@@ -79,7 +79,7 @@ sequenceDiagram
 | Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
 | Board search, name matching, hand-over rules | Real code with tests |
 | Model calls | Real, with the visitor's own key. The capped proxy in `proxy/` is not deployed |
-| Posko lists, people, the map | Invented demo data |
+| Posko lists, people, the village | Invented demo data |
 | Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
 
 ## Run it
