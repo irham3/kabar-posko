@@ -14,7 +14,8 @@
     "serve": "node scripts/serve-all.mjs",
     "lint": "eslint .",
     "test": "node --test tests/ proxy/tests/",
-    "check": "npm run lint && npm test && npm run build"
+    "check": "npm run lint && npm test && npm run build",
+    "pretest": "npm run build --silent"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible-next": "5.3.1",
