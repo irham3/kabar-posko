@@ -16,6 +16,10 @@ Find a missing relative across every evacuation post, without a central list of 
 
 After a disaster in Indonesia, displaced people stay in dozens of posko: village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. A central registry rarely exists in the first days, and when one does, it holds a list of vulnerable people in one place. Before recording, re-check this figure and its source: BNPB counted 378,164 people displaced by the Sumatra floods on 31 Dec 2025 (reported by Kompas TV).
 
+### Why not one central list
+
+Person-finder tools so far keep one central store per crisis (Google Person Finder) or run through hotlines and volunteers (PMI's Restoring Family Links after the Sumatra floods). Kabar Posko keeps each posko's list on that posko's own site. The hub only receives answers to a family's question, never the list, and a posko's list goes offline when the posko closes. It supports posko desks and PMI tracing volunteers; it does not replace BNPB's official evacuee data.
+
 ### What it does
 
 Each posko publishes a small agentic website from one JSON file: a public board with shortened names, age ranges and board codes, desk hours, what the posko needs, and a desk assistant. The Kabar Posko hub is a separate site. A family types a name in any spelling. The hub's agent asks each posko's agent in turn, and the family agrees to every call on a consent card that shows the question. Answers land on one result board with the board code to bring to the desk. The hub can also write a missing-person notice in Indonesian and English; the family's phone number is filled in by the page in their browser and never goes to a model or a posko.

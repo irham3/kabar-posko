@@ -6,6 +6,8 @@ Kabar Posko lets every evacuation post publish its own small agentic page, so a 
 
 After a flood or an earthquake in Indonesia, displaced people sleep in dozens of posko (evacuation posts): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. Each posko already keeps a handwritten or typed list. Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub site asks every posko's assistant in turn, after the family agrees to each call, and puts the answers on one board.
 
+**Why not a central registry?** Earlier tools such as Google Person Finder gathered every record in one store per crisis. Here each posko's list stays on that posko's site and answers one question at a time: the hub only ever receives answers to a family's query, never the list, and the list goes offline when the posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official BNPB data.
+
 - **Live demo:** not deployed yet. The links go here once the four sites are online.
 - **Entry:** Open Agentic Web Challenge, built on the reference runtime from `cognizant-ai-labs/agentic-web` (spec 0.3).
 
