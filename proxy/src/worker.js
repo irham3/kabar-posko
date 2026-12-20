@@ -109,7 +109,11 @@ export class ProxyHandler {
     if (!forward) {
       return this.refuse(400, "The request was not a chat request this route accepts.", cors);
     }
-    const tokens = ProxyHandler.estimate(text) + forward.max_tokens;
+    const sent = JSON.stringify(forward);
+    if (new TextEncoder().encode(sent).length > this.config.maxBodyBytes) {
+      return this.refuse(413, MESSAGES.size, cors);
+    }
+    const tokens = ProxyHandler.estimate(sent) + forward.max_tokens;
     const visitor = await ProxyHandler.visitorId(request);
     const spend = await this.budget.spend(visitor, tokens, { daily: this.config.dailyTokens, visitor: this.config.visitorTokens });
     if (!spend.ok) {
@@ -120,7 +124,7 @@ export class ProxyHandler {
       upstream = await this.fetcher(`${this.config.upstream}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${this.config.key}` },
-        body: JSON.stringify(forward),
+        body: sent,
       });
     } catch {
       return this.refuse(502, MESSAGES.upstream, cors);
@@ -175,7 +179,7 @@ export class ProxyHandler {
    */
   static forwardBody(body, cap) {
     const messages = Array.isArray(body.messages) ? body.messages.map(ProxyHandler.message) : null;
-    const tools = body.tools === undefined ? [] : Array.isArray(body.tools) ? body.tools.map(ProxyHandler.tool) : null;
+    const tools = body.tools === undefined ? [] : Array.isArray(body.tools) && body.tools.length <= 64 ? body.tools.map(ProxyHandler.tool) : null;
     if (!messages || !tools || messages.includes(null) || tools.includes(null)) {
       return null;
     }
@@ -219,13 +223,14 @@ export class ProxyHandler {
       }
     }
     if (message.role === "assistant" && message.tool_calls !== undefined) {
-      if (!Array.isArray(message.tool_calls)) {
+      const valid = call => typeof call?.id === "string" && typeof call.function?.name === "string" && typeof call.function.arguments === "string";
+      if (!Array.isArray(message.tool_calls) || message.tool_calls.length > 16 || !message.tool_calls.every(valid)) {
         return null;
       }
       clean.tool_calls = message.tool_calls.map(call => ({
-        id: String(call?.id ?? ""),
+        id: call.id,
         type: "function",
-        function: { name: String(call?.function?.name ?? ""), arguments: String(call?.function?.arguments ?? "") },
+        function: { name: call.function.name, arguments: call.function.arguments },
       }));
     }
     return clean;
@@ -258,7 +263,14 @@ export class ProxyHandler {
     if (tool?.type !== "function" || typeof fn?.name !== "string" || (fn.parameters !== undefined && typeof fn.parameters !== "object")) {
       return null;
     }
-    return { type: "function", function: { name: fn.name, description: String(fn.description ?? ""), parameters: fn.parameters ?? { type: "object", properties: {} } } };
+    const clean = { name: fn.name };
+    if (typeof fn.description === "string") {
+      clean.description = fn.description;
+    }
+    if (fn.parameters) {
+      clean.parameters = fn.parameters;
+    }
+    return { type: "function", function: clean };
   }
 
   /**
