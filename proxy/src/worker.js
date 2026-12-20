@@ -174,21 +174,91 @@ export class ProxyHandler {
    * @return {object|null} The request to forward, or null when it is not a chat request.
    */
   static forwardBody(body, cap) {
-    if (!Array.isArray(body.messages) || (body.tools !== undefined && !Array.isArray(body.tools))) {
+    const messages = Array.isArray(body.messages) ? body.messages.map(ProxyHandler.message) : null;
+    const tools = body.tools === undefined ? [] : Array.isArray(body.tools) ? body.tools.map(ProxyHandler.tool) : null;
+    if (!messages || !tools || messages.includes(null) || tools.includes(null)) {
       return null;
     }
     const asked = Number(body.max_tokens);
     const forward = {
       model: body.model,
-      messages: body.messages,
+      messages,
       stream: body.stream === true,
       max_tokens: Number.isInteger(asked) && asked > 0 ? Math.min(asked, cap) : cap,
     };
-    if (body.tools?.length) {
-      forward.tools = body.tools;
+    if (tools.length) {
+      forward.tools = tools;
       forward.tool_choice = "auto";
     }
     return forward;
+  }
+
+  /**
+   * One chat message with text content only, or null. Image or audio parts would cost
+   * far more than their size in the request, so they are refused.
+   *
+   * @param message A message from the request.
+   * @return {object|null} The message to forward.
+   */
+  static message(message) {
+    if (!["system", "user", "assistant", "tool"].includes(message?.role)) {
+      return null;
+    }
+    const content = ProxyHandler.text(message.content);
+    if (content === undefined) {
+      return null;
+    }
+    const clean = { role: message.role, content };
+    if (message.role === "tool") {
+      if (typeof message.tool_call_id !== "string") {
+        return null;
+      }
+      clean.tool_call_id = message.tool_call_id;
+      if (typeof message.name === "string") {
+        clean.name = message.name.slice(0, 64);
+      }
+    }
+    if (message.role === "assistant" && message.tool_calls !== undefined) {
+      if (!Array.isArray(message.tool_calls)) {
+        return null;
+      }
+      clean.tool_calls = message.tool_calls.map(call => ({
+        id: String(call?.id ?? ""),
+        type: "function",
+        function: { name: String(call?.function?.name ?? ""), arguments: String(call?.function?.arguments ?? "") },
+      }));
+    }
+    return clean;
+  }
+
+  /**
+   * Message content as a string, or undefined when it holds anything but text.
+   *
+   * @param content A string, null, or a list of {type: "text", text} parts.
+   * @return {string|null|undefined} The text.
+   */
+  static text(content) {
+    if (typeof content === "string" || content === null) {
+      return content;
+    }
+    if (Array.isArray(content) && content.every(part => part?.type === "text" && typeof part.text === "string")) {
+      return content.map(part => part.text).join("");
+    }
+    return undefined;
+  }
+
+  /**
+   * One function tool definition, or null.
+   *
+   * @param tool A tool from the request.
+   * @return {object|null} The tool to forward.
+   */
+  static tool(tool) {
+    const fn = tool?.function;
+    if (tool?.type !== "function" || typeof fn?.name !== "string" || (fn.parameters !== undefined && typeof fn.parameters !== "object")) {
+      return null;
+    }
+    return { type: "function", function: { name: fn.name, description: String(fn.description ?? ""), parameters: fn.parameters ?? { type: "object", properties: {} } } };
   }
 
   /**

@@ -55,6 +55,9 @@ test("forwards only chat fields and never spends a negative amount", async () =>
   assert.deepEqual(Object.keys(sent).sort(), ["max_tokens", "messages", "model", "stream"]);
   assert.equal(sent.max_tokens, 1000);
   assert.deepEqual(await DailyBudget.spendIn(new MemoryStorage(), "v", -10, { daily: 10, visitor: 10 }), { ok: false, reason: "size" });
+  const image = await handler.handle(chat({ model: "alibaba/qwen3.8-flash", messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "https://x.test/a.png" } }] }] }));
+  assert.equal(image.status, 400);
+  assert.equal(calls.length, 1);
 });
 
 test("refuses other models, visitor keys and other origins without calling upstream", async () => {
