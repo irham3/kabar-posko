@@ -10,7 +10,11 @@
     <meta property="og:title" content="{{POSKO_NAME}} on Kabar Posko">
     <meta property="og:description" content="Who is registered at {{POSKO_NAME}}, desk hours and needs. Shortened names only; hand-over at the desk with an ID.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#121314">
+    <meta name="theme-color" content="#e9e3d3">
+    <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
+    <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
+    <meta property="og:image:alt" content="A model of a flooded district with three evacuation posts and the question: who are you looking for?">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
@@ -24,9 +28,7 @@
   <body>
     <header class="site-head">
       <div class="wrap">
-        <a class="wordmark" href="{{HUB_URL}}">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h8M6 11h5" stroke="currentColor" stroke-width="1.5"/></svg>
-          Kabar Posko
+        <a class="wordmark" href="{{HUB_URL}}"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko
         </a>
         <a class="head-link" href="{{HUB_URL}}">Search every posko</a>
       </div>
@@ -34,7 +36,7 @@
     <p class="demo-note"><span class="wrap">Demo: this posko and everyone on its board are fictional.</span></p>
 
     <main class="wrap">
-      <section class="intro" aria-labelledby="posko-title">
+      <section class="intro posko-intro" aria-labelledby="posko-title">
         <h1 id="posko-title">{{POSKO_NAME}}</h1>
         <p class="lede">The public board of this evacuation post. Names are shortened and ages are given as a range. To collect someone, come to the desk with an ID and their board code.</p>
         <ul class="facts" id="posko-facts">

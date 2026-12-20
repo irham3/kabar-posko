@@ -32,6 +32,13 @@ export class HubView {
   }
 
   /**
+   * Hears the results after each redraw. The map sets it.
+   *
+   * :param _results: Results by posko id.
+   */
+  static onResults(_results) {}
+
+  /**
    * Draw one card per posko. New or changed cards come in with a short entrance.
    */
   static renderResults() {
@@ -42,6 +49,7 @@ export class HubView {
     const cards = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]));
     board.replaceChildren(...cards);
     MotionKit.enter(cards.filter(card => before.get(card.dataset.posko) !== card.dataset.signature));
+    HubView.onResults(hub.results);
   }
 
   /**

@@ -10,7 +10,11 @@
     <meta property="og:title" content="Kabar Posko">
     <meta property="og:description" content="Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#121314">
+    <meta name="theme-color" content="#e9e3d3">
+    <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
+    <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
+    <meta property="og:image:alt" content="A model of a flooded district with three evacuation posts and the question: who are you looking for?">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
@@ -20,53 +24,72 @@
     <script defer src="shared/vendor/motion.js"></script>
     <script type="module" src="js/app.js"></script>
     <script type="module" src="site.js"></script>
+    <script type="module" src="js/hero.js"></script>
   </head>
   <body>
-    <header class="site-head">
+    <header class="site-head over">
       <div class="wrap">
-        <a class="wordmark" href="./">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h8M6 11h5" stroke="currentColor" stroke-width="1.5"/></svg>
-          Kabar Posko
-        </a>
-        <a class="head-link" href="#posko-list">Posko on this hub</a>
+        <a class="wordmark" href="./"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko</a>
+        <a class="head-link" href="#how">How it works</a>
       </div>
     </header>
-    <p class="demo-note"><span class="wrap">Demo: the three posko and everyone on their boards are fictional.</span></p>
 
-    <main class="wrap">
-      <section class="intro hub-intro" aria-labelledby="hub-title">
-        <h1 id="hub-title">Ask every posko at once</h1>
-        <p class="lede">Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.</p>
-      </section>
+    <main>
+      <div class="journey">
+        <div class="stage" id="stage">
+          <span class="map-label" data-spot="0" hidden></span>
+          <span class="map-label" data-spot="1" hidden></span>
+          <span class="map-label" data-spot="2" hidden></span>
+          <span class="map-label you" data-spot="3" hidden>You</span>
+          <p class="map-note">A model of a fictional flooded district. Every person in this demo is made up.</p>
+        </div>
 
-      <section class="search-panel panel" aria-labelledby="search-title">
-        <h2 id="search-title">Who are you looking for?</h2>
-        <search>
-          <form id="search-form" class="search-grid" action="#results" method="get">
-            <div class="field-name">
-              <label for="search-name">Their name</label>
-              <input type="search" id="search-name" name="name" maxlength="80" required autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="search-name-hint">
-              <p class="hint" id="search-name-hint">Any spelling works: Djoko finds Joko, Sitti finds Siti.</p>
-            </div>
-            <div class="field-age">
-              <label for="search-age">About how old</label>
-              <input type="text" id="search-age" name="age" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="search-age-hint">
-              <p class="hint" id="search-age-hint">Optional</p>
-            </div>
-            <div class="field-phone">
-              <label for="search-phone">Your phone, for notices</label>
-              <input type="tel" id="search-phone" name="phone" maxlength="20" autocomplete="tel" aria-describedby="search-phone-hint">
-              <p class="hint" id="search-phone-hint">Stays in this browser. Never sent to a posko or the AI.</p>
-            </div>
-            <div class="form-actions">
-              <button class="button" type="submit">Search every posko</button>
-            </div>
-          </form>
-        </search>
-        <p class="status-line" id="search-status" role="status"></p>
-        <p class="variants" id="search-variants"></p>
-      </section>
+        <section class="hero" data-view="hero" aria-labelledby="hub-title">
+          <h1 id="hub-title">Who are you looking for?</h1>
+          <p class="lede">One question goes to every evacuation post. Their lists stay where they are.</p>
+          <search>
+            <form id="search-form" class="ask" action="#results" method="get">
+              <div class="ask-main">
+                <label class="visually-hidden" for="search-name">Their name</label>
+                <input type="search" id="search-name" name="name" maxlength="80" required placeholder="Their name, any spelling" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+                <button class="button" type="submit">Ask every posko</button>
+              </div>
+              <div class="ask-more">
+                <label for="search-age">About how old <input type="text" id="search-age" name="age" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+                <label for="search-phone">Your phone, kept in this browser <input type="tel" id="search-phone" name="phone" maxlength="20" autocomplete="tel"></label>
+              </div>
+            </form>
+          </search>
+          <p class="try">Try the demo: <button type="button" class="chip" data-try="Joko Santoso" data-age="67">Joko Santoso, 67</button></p>
+          <p class="status-line" id="search-status" role="status"></p>
+          <p class="variants" id="search-variants"></p>
+        </section>
 
+        <ol class="story" id="how" aria-label="How one question finds someone">
+          <li data-view="list">
+            <h2>The desk keeps the list</h2>
+            <p>A volunteer writes down who arrived. That list stays on the posko's own page and never goes to this hub.</p>
+            <dl class="slip"><dt>At the desk only</dt><dd>Djoko Santoso, 67, staying</dd></dl>
+          </li>
+          <li data-view="board">
+            <h2>The public board is cut down</h2>
+            <p>What goes online is a board code, a shortened name, an age band and a hash of the name's spelling.</p>
+            <dl class="slip"><dt>Anyone can read</dt><dd id="example-public">CBN-001 · Djoko S. · 60+</dd><dt>Name hash</dt><dd class="mono" id="example-hash">computed in your browser</dd></dl>
+          </li>
+          <li data-view="question">
+            <h2>Your question travels, not the list</h2>
+            <p>Each posko gets the name you typed and an approximate age, and answers for itself. Old and new spellings match.</p>
+            <dl class="slip"><dt>Sent to each posko</dt><dd>Joko Santoso, about 67</dd><dt>Never sent</dt><dd>Your phone number</dd></dl>
+          </li>
+          <li data-view="desk">
+            <h2>Hand-over happens in person</h2>
+            <p>A match is a lead. You bring the board code and an ID to the desk, and a child also gets a talk first.</p>
+            <dl class="slip"><dt>Take to the desk</dt><dd><span class="tag">CBN-001</span> and your ID</dd></dl>
+          </li>
+        </ol>
+      </div>
+
+      <div class="wrap">
       <section class="block" id="results" aria-labelledby="results-title">
         <div class="block-head">
           <h2 id="results-title">What each posko says</h2>
@@ -118,6 +141,7 @@
         </div>
         <ul class="needs" id="posko-links"></ul>
       </section>
+      </div>
     </main>
 
     <footer class="site-foot">

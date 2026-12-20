@@ -1,110 +1,110 @@
+<p align="center"><img src="sites/shared/brand/mark.svg" alt="Kabar Posko mark: an evacuee tag with a question that goes out and comes back" width="72" height="72"></p>
+
 # Kabar Posko
 
-Kabar Posko lets every evacuation post publish its own small agentic page, so a family can ask all of them at once, without a central database.
+Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.
 
-<!-- GIF placeholder: docs/media/demo.gif is recorded after the owner deploys. -->
+[![CI](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-After a flood or an earthquake in Indonesia, displaced people sleep in dozens of posko (evacuation posts): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. Each posko already keeps a handwritten or typed list. Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub site asks every posko's assistant in turn, after the family agrees to each call, and puts the answers on one board.
+**Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
 
-**Why not a central registry?** Earlier tools such as Google Person Finder gathered every record in one store per crisis. Here each posko's list stays on that posko's site and answers one question at a time: the hub only ever receives answers to a family's query, never the list, and the list goes offline when the posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official BNPB data.
+![The hub: a search field over a 3D model of a flooded district with three evacuation posts](docs/screenshots/1-hub-hero.png)
 
-- **Live demo:** not deployed yet. The links go here once the four sites are online.
-- **Entry:** Open Agentic Web Challenge, built on the reference runtime from `cognizant-ai-labs/agentic-web` (spec 0.3).
+## The problem
 
-## Try it locally (under 5 minutes)
+After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. Each posko already keeps a list.
 
-Needs Node.js 22 or later.
+Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub asks each posko in turn, after the family agrees to the call, and puts the answers on one board.
 
-```bash
-git clone <this repository> kabar-posko
-cd kabar-posko
-npm ci
-npm run build
-npm run serve
-```
+Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here each list stays on its posko's site. The hub receives answers to a family's question, never the list, and the list goes offline when the posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
 
-Then open:
+## Try it
 
-| Site | Address |
-| --- | --- |
-| Hub (families search here) | http://127.0.0.1:8080/ |
-| Posko Balai Desa Sukamaju | http://localhost:8081/ |
-| Posko Masjid Al-Ikhlas Pasirjaya | http://localhost:8082/ |
-| Posko SDN 2 Cibening | http://[::1]:8083/ |
+1. Open [the hub](https://kabar-posko.pages.dev/).
+2. Press **Joko Santoso, 67** under the search field.
+3. Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
 
-The four sites run on four origins, so every partner call in the demo crosses origins the way it would online. On the hub, type `Joko Santoso` and `67`, then **Search every posko**: Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". That search needs no AI key. The assistants need one: open **AI model settings** under the chat and add a key for any OpenAI-compatible provider, or deploy the capped proxy in `proxy/`.
+This search needs no AI key. The chat assistants do: open **AI model settings** under a chat and add your own key for any OpenAI-compatible provider. The posko, the people and the needs are invented, and the pages say so.
 
-The posko, the people and the needs are fictional, and each page says so.
-
-## Publish a posko
-
-A posko is one JSON file. Copy `data/posko/sukamaju.json`, change it, and add the posko to `config/sites.local.json` (or `sites.prod.json`):
-
-```json
-{
-  "id": "harapan",
-  "code": "HRP",
-  "name": "Posko Gereja Harapan",
-  "area": "Kecamatan Cimanglid",
-  "address": "Jl. Melati 4",
-  "deskHours": "07.00 to 21.00 WIB",
-  "updated": "2026-12-20T08:00:00+07:00",
-  "needs": [{ "item": "Blankets", "level": "urgent" }],
-  "residents": [{ "name": "Siti Rahmawati", "age": 34, "status": "staying", "since": "2026-12-18" }]
-}
-```
-
-`npm run build` writes `dist/harapan/`, a static site you can host anywhere that serves the `_headers` file (Cloudflare Pages does). Full names and exact ages never leave the build: the published `posko-data.json` holds a shortened name, an age range and salted name hashes. Volunteers add arrivals and record hand-overs on the posko page; those stay in that browser until a volunteer downloads the next list and replaces the file.
+![The answer: one posko has a possible match, shown on the map and on its card](docs/screenshots/4-hub-results.png)
 
 ## How it works
 
-```
-family ─▶ hub (kabar_posko network)
-            ├─ website_* actions: result board, leads, notice
-            ├─ posko_sukamaju ─▶ http://localhost:8081/posko_sukamaju ─▶ bridge: find_person
-            ├─ posko_alikhlas ─▶ ...
-            └─ posko_cibening ─▶ ...
+```mermaid
+sequenceDiagram
+    participant F as Family
+    participant H as Hub page (kabar_posko)
+    participant P as Posko page (posko_cibening)
+    F->>H: Joko Santoso, about 67
+    H->>F: Consent card: ask this posko?
+    F->>H: Yes
+    H->>P: find_person(name, age) through the bridge
+    P-->>H: CBN-001, Djoko S., staying
+    H-->>F: Possible match. Bring the code and an ID to the desk
 ```
 
-- **Hub** (`sites/hub/`): front agent `cari_kerabat` asks each posko network once per message, records each answer with `website_record_result`, and hands notices to `notice_writer`. The family's phone number stays in a page field; the notice holds a slot the page fills in that browser, so the number never reaches a model or a posko.
-- **Posko** (`sites/posko/`): front agent `posko_desk` searches the board; `intake_clerk` adds pasted arrivals and records a hand-over. Recording a hand-over is irreversible, so the browser shows its own confirmation dialog first. A child, or anyone with no recorded age, may be collected only by a parent, guardian or officer, after an ID check at the desk.
+- **Hub** (`sites/hub/`): the front agent `cari_kerabat` asks each posko network once per message and records each answer. `notice_writer` drafts a notice to share. The phone number is added to the notice in the browser, so it never reaches a model or a posko.
+- **Posko** (`sites/posko/`): `posko_desk` searches the board; `intake_clerk` adds pasted arrivals and records a hand-over, which asks for confirmation first.
 - **Bridge** (`sites/posko/bridge/`): shares `get_posko_state` with any site and `find_person` only with the hub origins in the config.
-- **Name matching** (`sites/shared/js/name-key.js`): old and new Indonesian spellings share one key (Djoko and Joko, Sitti and Siti, Moehammad and Muhammad), and titles such as Bu or Pak are ignored.
-- **Proxy** (`proxy/`): an optional Cloudflare Worker the hub can name as its publisher-funded router, with a hard daily token cap, a per-visitor cap, one allowed model and no visitor keys.
+- **Name matching** (`sites/shared/js/name-key.js`): old and new Indonesian spellings share one key (Djoko and Joko, Sitti and Siti, Moehammad and Muhammad). Titles such as Bu or Pak are ignored.
 
-## Real vs mock
+## What each side can see
+
+| | At the posko desk | On the public board | Sent by a family search |
+| --- | --- | --- | --- |
+| Full name | yes | no, shortened | the name the family typed |
+| Exact age | yes | no, a range | the approximate age the family typed |
+| Family phone number | no | no | no |
+| Name hash | yes | yes, salted with a public salt | no |
+
+## Challenge requirements
+
+| Requirement or criterion | Where it is met |
+| --- | --- |
+| Public `agent-manifest.json` with CORS | [Hub manifest](https://kabar-posko.pages.dev/agent-manifest.json) and one per posko |
+| Resolved network definition | [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) |
+| Runtime in the browser, chat, own-key settings | "Ask the assistant" on every page, running the reference runtime |
+| Calls other agentic sites, with consent | The hub asks the three posko networks |
+| Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
+| Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/` |
+| Design | The map follows the search and explains what stays at the posko; it works on a phone and without motion |
+| Potential impact | Families and posko volunteers after a disaster in Indonesia. No field test yet |
+| Quality of the idea | A query travels to the data instead of the data travelling to a registry |
+| Demo video | Not recorded yet |
+
+## Real and simulated
 
 | Part | Status |
 | --- | --- |
 | Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
-| Model calls | Real: the visitor's key, or the capped proxy once the owner deploys it |
-| Posko lists and people | Fictional demo data, labelled on every page |
-| Board search, name matching, hand-over rules | Real code, tested in `tests/` |
-| Publishing a new list | Manual: download `posko-data.json` and replace the file |
+| Board search, name matching, hand-over rules | Real code with tests |
+| Model calls | Real, with the visitor's own key. The capped proxy in `proxy/` is not deployed |
+| Posko lists, people, the map | Invented demo data |
+| Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
+
+## Run it
+
+Needs Node.js 22 or later.
+
+```bash
+git clone https://github.com/irham3/kabar-posko && cd kabar-posko
+npm ci && npm run build
+npm run serve
+```
+
+The hub is at http://127.0.0.1:8080/, the posko at `localhost:8081`, `localhost:8082` and `[::1]:8083`. `npm test` and `npm run lint` check the code.
+
+To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/sites.local.json` or `config/sites.prod.json`. The build writes a static site for it; full names and exact ages never leave the build.
 
 ## Limits
 
-- The board hashes are salted but the salt is public, so someone with a list of names could test them. A real deployment should match names on a server with a secret key.
-- Desk work (new arrivals, hand-overs) lives in one browser until a volunteer publishes the next list. Two desks on two laptops do not see each other's drafts.
-- The runtime allows four partner calls per message, so one family message asks at most four posko. More posko need another message or a regional hub.
-- A match is a lead, not an identification. The site never confirms who someone is.
+- Anyone can read the public board, and someone with a list of names could test them against its hashes.
+- Two desks on two laptops do not see each other's drafts.
+- The runtime allows four partner calls per message, so one message asks at most four posko.
+- A match is a lead, not an identification.
 
-## Development
+More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). Design sources are in [docs/design-references.md](docs/design-references.md).
 
-```bash
-npm run lint      # ESLint
-npm test          # builds, then runs the unit tests
-npm run build     # writes dist/ and fails on any network warning
-```
-
-The official conformance check, run from a checkout of `cognizant-ai-labs/agentic-web` while `npm run serve` is running, passes for the hub and a posko:
-
-```bash
-node conformance/check_site.mjs http://127.0.0.1:8080/ --local-site --scripted-only
-```
-
-Deployment and the owner's account steps are in [docs/deploy.md](docs/deploy.md).
-
-## Licence
+## License
 
 Apache 2.0, see [LICENSE](LICENSE). Third-party parts and fonts are listed in [NOTICE](NOTICE).

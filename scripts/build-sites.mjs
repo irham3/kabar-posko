@@ -7,10 +7,12 @@
 // build reads data/posko/<id>.json, the posko's own list, and publishes only the masked
 // board (posko-data.json). The build fails on any error or warning from build_network.mjs.
 import { execFileSync } from "node:child_process";
+import { build as bundle } from "esbuild";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Board } from "../sites/shared/js/board.js";
+import { contours } from "./contours.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -81,6 +83,7 @@ class SiteBuilder {
       }),
     };
     await this.copySite("posko", out, tokens, network);
+    await writeFile(path.join(out, "contours.svg"), contours(posko.id));
     await writeFile(path.join(out, "posko-data.json"), `${JSON.stringify(await Board.publish(posko.data), null, 2)}\n`);
     await writeFile(path.join(out, "bridge", "callers.js"),
       `// Written by scripts/build-sites.mjs from config/sites.${this.config.env}.json.\nexport const CALLERS = ${JSON.stringify([this.config.hub.origin])};\n`);
@@ -132,6 +135,9 @@ class SiteBuilder {
       }),
     };
     await this.copySite("hub", out, tokens, network);
+    // The map is the one bundled file: only the parts of three.js it uses are shipped.
+    await bundle({ entryPoints: [path.join(ROOT, "sites/hub/js/scene.js")], outfile: path.join(out, "js/scene.js"), bundle: true, format: "esm", minify: true, legalComments: "eof", allowOverwrite: true });
+    await rm(path.join(out, "js/terrain.js"));
     await writeFile(path.join(out, "partners.json"), `${JSON.stringify(partners, null, 2)}\n`);
     await this.writeManifest(out, {
       brand: "Kabar Posko",
@@ -181,6 +187,28 @@ class SiteBuilder {
       // The maps are not shipped, so drop the comment that points at them.
       const code = await readFile(path.join(modules, file), "utf8");
       await writeFile(path.join(vendor, path.basename(file)), code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
+    }
+    await SiteBuilder.preloadRuntime(out);
+  }
+
+  /**
+   * Preload the runtime's modules, so the chat is drawn without waiting for each level of
+   * imports in turn. A visitor, or the conformance checker, otherwise meets the page's
+   * own forms first.
+   *
+   * @param out The site folder.
+   */
+  static async preloadRuntime(out) {
+    const unused = new Set(["sandbox-worker.js", "langchain-runner.mjs"]);
+    const entries = await readdir(path.join(out, "runtime"), { recursive: true });
+    const links = entries
+      .filter(name => /\.m?js$/.test(name) && !unused.has(name))
+      .sort()
+      .map(name => `    <link rel="modulepreload" href="runtime/${name}">`)
+      .join("\n");
+    for (const file of await SiteBuilder.files(out, ".html")) {
+      const html = await readFile(file, "utf8");
+      await writeFile(file, html.replace("</head>", `${links}\n  </head>`));
     }
   }
 
