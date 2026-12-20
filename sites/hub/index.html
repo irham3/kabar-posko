@@ -10,14 +10,16 @@
     <meta property="og:title" content="Kabar Posko">
     <meta property="og:description" content="Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#e9e3d3">
+    <meta name="theme-color" content="#0b1524">
     <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
     <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
-    <meta property="og:image:alt" content="A model of a flooded district with three evacuation posts and the question: who are you looking for?">
+    <meta property="og:image:alt" content="A flooded village at night with three lit evacuation posts and the question: who are you looking for?">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
+    <link rel="stylesheet" href="hub.css">
+    <link rel="preload" href="shared/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="application/ld+json">{{JSON_LD}}</script>
     <script defer src="shared/vendor/gsap.min.js"></script>
     <script defer src="shared/vendor/ScrollTrigger.min.js"></script>
@@ -26,32 +28,27 @@
     <script type="module" src="site.js"></script>
     <script type="module" src="js/hero.js"></script>
   </head>
-  <body>
+  <body data-shot="hero">
+    <div id="stage" class="stage" aria-hidden="true"><canvas></canvas></div>
     <header class="site-head over">
       <div class="wrap">
         <a class="wordmark" href="./"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko</a>
         <a class="head-link" href="#how">How it works</a>
       </div>
     </header>
+    <div data-spot="0" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
+    <div data-spot="1" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
+    <div data-spot="2" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
 
     <main>
-      <div class="journey">
-        <div class="stage" id="stage">
-          <span class="map-label" data-spot="0" hidden></span>
-          <span class="map-label" data-spot="1" hidden></span>
-          <span class="map-label" data-spot="2" hidden></span>
-          <span class="map-label you" data-spot="3" hidden>You</span>
-          <p class="map-note">A model of a fictional flooded district. Every person in this demo is made up.</p>
-        </div>
-
-        <section class="hero" data-view="hero" aria-labelledby="hub-title">
+      <section class="scene hero" data-shot="hero" aria-labelledby="hub-title">
+        <div class="hero-top">
           <h1 id="hub-title">Who are you looking for?</h1>
-          <p class="lede">One question goes to every evacuation post. Their lists stay where they are.</p>
           <search>
             <form id="search-form" class="ask" action="#results" method="get">
               <div class="ask-main">
-                <label class="visually-hidden" for="search-name">Their name</label>
-                <input type="search" id="search-name" name="name" maxlength="80" required placeholder="Their name, any spelling" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+                <label for="search-name">Name, any spelling</label>
+                <input type="search" id="search-name" name="name" maxlength="80" required placeholder="Joko Santoso" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
                 <button class="button" type="submit">Ask every posko</button>
               </div>
               <div class="ask-more">
@@ -60,51 +57,67 @@
               </div>
             </form>
           </search>
+          <p class="lede">One question goes to every evacuation post. Their lists stay where they are.</p>
           <p class="try">Try the demo: <button type="button" class="chip" data-try="Joko Santoso" data-age="67">Joko Santoso, 67</button></p>
           <p class="status-line" id="search-status" role="status"></p>
           <p class="variants" id="search-variants"></p>
-        </section>
-
-        <ol class="story" id="how" aria-label="How one question finds someone">
-          <li data-view="list">
-            <h2>The desk keeps the list</h2>
-            <p>A volunteer writes down who arrived. That list stays on the posko's own page and never goes to this hub.</p>
-            <dl class="slip"><dt>At the desk only</dt><dd>Djoko Santoso, 67, staying</dd></dl>
-          </li>
-          <li data-view="board">
-            <h2>The public board is cut down</h2>
-            <p>What goes online is a board code, a shortened name, an age band and a hash of the name's spelling.</p>
-            <dl class="slip"><dt>Anyone can read</dt><dd id="example-public">CBN-001 · Djoko S. · 60+</dd><dt>Name hash</dt><dd class="mono" id="example-hash">computed in your browser</dd></dl>
-          </li>
-          <li data-view="question">
-            <h2>Your question travels, not the list</h2>
-            <p>Each posko gets the name you typed and an approximate age, and answers for itself. Old and new spellings match.</p>
-            <dl class="slip"><dt>Sent to each posko</dt><dd>Joko Santoso, about 67</dd><dt>Never sent</dt><dd>Your phone number</dd></dl>
-          </li>
-          <li data-view="desk">
-            <h2>Hand-over happens in person</h2>
-            <p>A match is a lead. You bring the board code and an ID to the desk, and a child also gets a talk first.</p>
-            <dl class="slip"><dt>Take to the desk</dt><dd><span class="tag">CBN-001</span> and your ID</dd></dl>
-          </li>
-        </ol>
-      </div>
-
-      <div class="wrap">
-      <section class="block" id="results" aria-labelledby="results-title">
-        <div class="block-head">
-          <h2 id="results-title">What each posko says</h2>
-          <p id="results-for"></p>
         </div>
-        <ol class="result-board" id="result-board"></ol>
       </section>
 
-      <div class="grid-2 block">
-        <section class="panel" id="leads" aria-labelledby="leads-title">
-          <h2 id="leads-title">Your leads</h2>
-          <p class="hint">Pinned in this browser. Bring the board code and an ID to the desk.</p>
-          <ul class="leads" id="lead-list"></ul>
+      <div id="how">
+        <section class="scene desk" data-shot="desk" aria-labelledby="desk-title">
+          <div>
+            <div class="copy"><h2 id="desk-title">The list stays in the book at the desk</h2><p>A volunteer writes down who arrives. Full names and exact ages live on the posko's own page and never go to this hub.</p></div>
+            <div class="ledger"><h3>Arrivals, an example page</h3><ul>
+              <li><span>Djoko Santoso</span><span>67</span><span>staying</span></li>
+              <li><span>Siti Aminah</span><span>34</span><span>staying</span></li>
+              <li><span>Budi Hartono</span><span>41</span><span>staying</span></li>
+              <li><span>Kartini</span><span>62</span><span>staying</span></li>
+            </ul></div>
+          </div>
         </section>
-        <section class="panel" id="notice" aria-labelledby="notice-title">
+
+        <section class="scene board-scene" data-shot="board" aria-labelledby="board-title">
+          <div class="copy">
+            <h2 id="board-title">The board outside says less</h2>
+            <p>What goes online is a board code, a shortened name, an age band and a hash of the name's spelling.</p>
+            <dl class="hash"><dt>Anyone can read</dt><dd id="example-public">CBN-001 · Djoko S. · 60+</dd><dt>Name hash</dt><dd class="mono" id="example-hash">computed in your browser</dd></dl>
+          </div>
+          <div class="white"><h3>Who is here</h3><ul>
+              <li><span class="code">CBN-001&nbsp;&nbsp;</span>Djoko S<span class="cut">antoso</span><span class="keep">.</span><span class="age"><span class="cut">67</span><span class="keep">60+</span></span></li>
+              <li><span class="code">CBN-002&nbsp;&nbsp;</span>Siti A<span class="cut">minah</span><span class="keep">.</span><span class="age"><span class="cut">34</span><span class="keep">18-59</span></span></li>
+              <li><span class="code">CBN-003&nbsp;&nbsp;</span>Budi H<span class="cut">artono</span><span class="keep">.</span><span class="age"><span class="cut">41</span><span class="keep">18-59</span></span></li>
+              <li><span class="code">CBN-004&nbsp;&nbsp;</span>Kartini<span class="age"><span class="cut">62</span><span class="keep">60+</span></span></li>
+            </ul></div>
+        </section>
+
+        <section class="scene question" id="results" data-shot="question" aria-labelledby="results-title">
+          <div class="copy">
+            <h2 id="results-title">Your question travels. Their lists don't.</h2>
+            <p>Each posko gets the name you typed and an approximate age, and answers for itself. Your phone number is never sent. Old and new spellings match.</p>
+          </div>
+          <div class="slips">
+            <p class="sent" id="results-for"></p>
+            <ol class="result-board" id="result-board"></ol>
+          </div>
+        </section>
+      </div>
+
+      <section class="scene handover" data-shot="handover" aria-labelledby="handover-title">
+        <div>
+          <div class="copy"><h2 id="handover-title">A match is a lead. Home is in person.</h2><p>Bring the board code and an ID to the desk. A child also gets a quiet talk first.</p></div>
+          <div class="hang"><div class="claim"><strong>CBN-001</strong><dl><dt>Board name</dt><dd>Djoko S.</dd><dt>Where</dt><dd>the posko desk</dd><dt>Bring</dt><dd>your ID</dd></dl><b class="stamp">ID checked</b></div></div>
+        </div>
+      </section>
+
+      <section class="scene keep-safe" data-shot="handover" aria-label="Your leads and notice">
+        <div class="grid-2">
+          <section class="panel" id="leads" aria-labelledby="leads-title">
+            <h2 id="leads-title">Your leads</h2>
+            <p class="hint">Pinned in this browser. Bring the board code and an ID to the desk.</p>
+            <ul class="leads" id="lead-list"></ul>
+          </section>
+          <section class="panel" id="notice" aria-labelledby="notice-title">
           <h2 id="notice-title">Notice to share</h2>
           <p class="hint" id="notice-hint">Ask the assistant to write a notice for WhatsApp groups. Your phone number is added here, in this browser.</p>
           <div id="notice-body" hidden>
@@ -116,10 +129,16 @@
             <button class="button quiet" type="button" id="copy-en">Copy the English notice</button>
             <p class="status-line" id="notice-status" role="status"></p>
           </div>
-        </section>
-      </div>
+          </section>
+        </div>
+      </section>
 
-      <section class="block assistant" id="assistant" aria-labelledby="assistant-heading">
+      <section class="scene shortage" id="posko-list" data-shot="needs" aria-labelledby="posko-list-title">
+        <div class="copy"><h2 id="posko-list-title">Going there? Carry what is missing.</h2><p>Each posko is its own website, with its own board, assistant and list of what it is short of.</p></div>
+        <ul class="tarps" id="posko-links"></ul>
+      </section>
+
+      <section class="assistant" id="assistant" data-shot="needs" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the assistant</h2>
         <p>The assistant asks each posko's own assistant, one by one, after you agree on a card that shows the question. It puts every answer on the board above and can write a notice to share.</p>
         <p class="assistant-note">Your messages go to the AI provider in the settings below, and the question each card shows goes to that posko's site. Your phone number never does.</p>
@@ -134,21 +153,17 @@
         </div>
       </section>
 
-      <section class="block" id="posko-list" aria-labelledby="posko-list-title">
-        <div class="block-head">
-          <h2 id="posko-list-title">Posko on this hub</h2>
-          <p>Each one is its own website with its own board and assistant.</p>
+      <footer class="scene dawn" data-shot="dawn">
+        <div>
+          <h2>Find them before morning.</h2>
+          <p>Three posts answer one question, and keep their own lists.</p>
+          <a class="go" href="#hub-title">Ask a name</a>
         </div>
-        <ul class="needs" id="posko-links"></ul>
-      </section>
-      </div>
+        <div class="foot">
+          <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
+          <p>A possible match is a lead, not an identification. Hand-over happens only at the posko desk, in person, with an ID. The village, posko and people in this demo are invented.</p>
+        </div>
+      </footer>
     </main>
-
-    <footer class="site-foot">
-      <div class="wrap">
-        <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
-        <p>A possible match is a lead, not an identification. Hand-over happens only at the posko desk, in person, with an ID.</p>
-      </div>
-    </footer>
   </body>
 </html>

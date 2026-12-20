@@ -135,9 +135,11 @@ class SiteBuilder {
       }),
     };
     await this.copySite("hub", out, tokens, network);
-    // The map is the one bundled file: only the parts of three.js it uses are shipped.
-    await bundle({ entryPoints: [path.join(ROOT, "sites/hub/js/scene.js")], outfile: path.join(out, "js/scene.js"), bundle: true, format: "esm", minify: true, legalComments: "eof", allowOverwrite: true });
-    await rm(path.join(out, "js/terrain.js"));
+    // The village is the one bundled file: only the parts of three.js it uses are shipped.
+    await bundle({ entryPoints: [path.join(ROOT, "sites/hub/js/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof", allowOverwrite: true });
+    for (const source of ["kit.js", "terrain.js"]) {
+      await rm(path.join(out, "js", source));
+    }
     await writeFile(path.join(out, "partners.json"), `${JSON.stringify(partners, null, 2)}\n`);
     await this.writeManifest(out, {
       brand: "Kabar Posko",
@@ -177,6 +179,9 @@ class SiteBuilder {
       ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-400-normal.woff2"],
       ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-600-normal.woff2"],
       ["ibm-plex-mono", "ibm-plex-mono-latin-500-normal.woff2"],
+      ["young-serif", "young-serif-latin-400-normal.woff2"],
+      ["kalam", "kalam-latin-400-normal.woff2"],
+      ["kalam", "kalam-latin-700-normal.woff2"],
     ]) {
       await cp(path.join(modules, "@fontsource", pkg, "files", file), path.join(fonts, file));
       await cp(path.join(modules, "@fontsource", pkg, "LICENSE"), path.join(fonts, `${pkg}-LICENSE.txt`));
