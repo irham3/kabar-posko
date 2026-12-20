@@ -34,6 +34,7 @@ export class PoskoView {
     }
     PoskoView.render();
     MotionKit.startScroll();
+    MotionKit.revealOnScroll("#board-list li");
   }
 
   /**
@@ -56,7 +57,6 @@ export class PoskoView {
     document.getElementById("publish-summary").textContent = device.draftArrivals || device.handovers
       ? `Waiting in this browser: ${device.draftArrivals} new arrivals and ${device.handovers} hand-overs.`
       : "Nothing is waiting in this browser. The published board is up to date.";
-    MotionKit.revealOnScroll("#board-list li");
   }
 
   /**
