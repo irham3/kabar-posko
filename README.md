@@ -1,0 +1,110 @@
+<p align="center"><img src="sites/shared/brand/mark.svg" alt="Kabar Posko mark: an evacuee tag with a question that goes out and comes back" width="72" height="72"></p>
+
+# Kabar Posko
+
+Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.
+
+[![CI](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
+**Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
+
+![The hub: a search field over a 3D model of a flooded district with three evacuation posts](docs/screenshots/1-hub-hero.png)
+
+## The problem
+
+After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. Each posko already keeps a list.
+
+Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub asks each posko in turn, after the family agrees to the call, and puts the answers on one board.
+
+Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here each list stays on its posko's site. The hub receives answers to a family's question, never the list, and the list goes offline when the posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
+
+## Try it
+
+1. Open [the hub](https://kabar-posko.pages.dev/).
+2. Press **Joko Santoso, 67** under the search field.
+3. Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
+
+This search needs no AI key. The chat assistants do: open **AI model settings** under a chat and add your own key for any OpenAI-compatible provider. The posko, the people and the needs are invented, and the pages say so.
+
+![The answer: one posko has a possible match, shown on the map and on its card](docs/screenshots/4-hub-results.png)
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant F as Family
+    participant H as Hub page (kabar_posko)
+    participant P as Posko page (posko_cibening)
+    F->>H: Joko Santoso, about 67
+    H->>F: Consent card: ask this posko?
+    F->>H: Yes
+    H->>P: find_person(name, age) through the bridge
+    P-->>H: CBN-001, Djoko S., staying
+    H-->>F: Possible match. Bring the code and an ID to the desk
+```
+
+- **Hub** (`sites/hub/`): the front agent `cari_kerabat` asks each posko network once per message and records each answer. `notice_writer` drafts a notice to share. The phone number is added to the notice in the browser, so it never reaches a model or a posko.
+- **Posko** (`sites/posko/`): `posko_desk` searches the board; `intake_clerk` adds pasted arrivals and records a hand-over, which asks for confirmation first.
+- **Bridge** (`sites/posko/bridge/`): shares `get_posko_state` with any site and `find_person` only with the hub origins in the config.
+- **Name matching** (`sites/shared/js/name-key.js`): old and new Indonesian spellings share one key (Djoko and Joko, Sitti and Siti, Moehammad and Muhammad). Titles such as Bu or Pak are ignored.
+
+## What each side can see
+
+| | At the posko desk | On the public board | Sent by a family search |
+| --- | --- | --- | --- |
+| Full name | yes | no, shortened | the name the family typed |
+| Exact age | yes | no, a range | the approximate age the family typed |
+| Family phone number | no | no | no |
+| Name hash | yes | yes, salted with a public salt | no |
+
+## Challenge requirements
+
+| Requirement or criterion | Where it is met |
+| --- | --- |
+| Public `agent-manifest.json` with CORS | [Hub manifest](https://kabar-posko.pages.dev/agent-manifest.json) and one per posko |
+| Resolved network definition | [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) |
+| Runtime in the browser, chat, own-key settings | "Ask the assistant" on every page, running the reference runtime |
+| Calls other agentic sites, with consent | The hub asks the three posko networks |
+| Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
+| Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/` |
+| Design | The map follows the search and explains what stays at the posko; it works on a phone and without motion |
+| Potential impact | Families and posko volunteers after a disaster in Indonesia. No field test yet |
+| Quality of the idea | A query travels to the data instead of the data travelling to a registry |
+| Demo video | Not recorded yet |
+
+## Real and simulated
+
+| Part | Status |
+| --- | --- |
+| Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
+| Board search, name matching, hand-over rules | Real code with tests |
+| Model calls | Real, with the visitor's own key. The capped proxy in `proxy/` is not deployed |
+| Posko lists, people, the map | Invented demo data |
+| Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
+
+## Run it
+
+Needs Node.js 22 or later.
+
+```bash
+git clone https://github.com/irham3/kabar-posko && cd kabar-posko
+npm ci && npm run build
+npm run serve
+```
+
+The hub is at http://127.0.0.1:8080/, the posko at `localhost:8081`, `localhost:8082` and `[::1]:8083`. `npm test` and `npm run lint` check the code.
+
+To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/sites.local.json` or `config/sites.prod.json`. The build writes a static site for it; full names and exact ages never leave the build.
+
+## Limits
+
+- Anyone can read the public board, and someone with a list of names could test them against its hashes.
+- Two desks on two laptops do not see each other's drafts.
+- The runtime allows four partner calls per message, so one message asks at most four posko.
+- A match is a lead, not an identification.
+
+More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). Design sources are in [docs/design-references.md](docs/design-references.md).
+
+## License
+
+Apache 2.0, see [LICENSE](LICENSE). Third-party parts and fonts are listed in [NOTICE](NOTICE).

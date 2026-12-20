@@ -1,0 +1,139 @@
+{
+  "demo": "Fictional posts and people, made up for this demo. Any likeness to real people is chance.",
+  "id": "sukamaju",
+  "code": "SKM",
+  "name": "Posko Balai Desa Sukamaju",
+  "area": "Desa Sukamaju, Kecamatan Cimanglid",
+  "address": "Balai Desa Sukamaju, Jl. Raya Sukamaju 12",
+  "deskHours": "07.00 to 21.00 WIB",
+  "updated": "2026-12-19T19:30:00+07:00",
+  "needs": [
+    {
+      "item": "Baby nappies, size M",
+      "level": "urgent"
+    },
+    {
+      "item": "Blankets",
+      "level": "urgent"
+    },
+    {
+      "item": "Drinking water",
+      "level": "needed"
+    },
+    {
+      "item": "Rice",
+      "level": "enough"
+    }
+  ],
+  "residents": [
+    {
+      "name": "Muhammad Rizki Pratama",
+      "age": 8,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Dedi Kurniawan",
+      "age": 41,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Euis Komalasari",
+      "age": 38,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Asep Saepudin",
+      "age": 52,
+      "status": "health_post",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Nining Suryani",
+      "age": 29,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Ujang Supriatna",
+      "age": 63,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Siti Nurhaliza",
+      "age": 15,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Wawan Hermawan",
+      "age": 35,
+      "status": "collected",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Yayah Rohayati",
+      "age": 70,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Iwan Setiawan",
+      "age": 27,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Lilis Suryani",
+      "age": 33,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Ahmad Fauzi",
+      "age": 4,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Enok Sumiati",
+      "age": 58,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Rudi Hartono",
+      "age": 46,
+      "status": "moved",
+      "since": "2026-12-18",
+      "movedTo": "Posko SDN 2 Cibening"
+    },
+    {
+      "name": "Neneng Hasanah",
+      "age": 24,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Cecep Hidayat",
+      "age": 31,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Popon Rosmiati",
+      "age": 66,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Fajar Nugraha",
+      "age": 19,
+      "status": "staying",
+      "since": "2026-12-19"
+    }
+  ]
+}

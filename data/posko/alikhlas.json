@@ -1,0 +1,122 @@
+{
+  "demo": "Fictional posts and people, made up for this demo. Any likeness to real people is chance.",
+  "id": "alikhlas",
+  "code": "AIK",
+  "name": "Posko Masjid Al-Ikhlas Pasirjaya",
+  "area": "Kampung Pasirjaya, Kecamatan Cimanglid",
+  "address": "Masjid Al-Ikhlas, Gang Pasirjaya 3",
+  "deskHours": "06.00 to 22.00 WIB",
+  "updated": "2026-12-19T20:10:00+07:00",
+  "needs": [
+    {
+      "item": "Medicine for diarrhoea",
+      "level": "urgent"
+    },
+    {
+      "item": "Prayer mats",
+      "level": "needed"
+    },
+    {
+      "item": "Instant noodles",
+      "level": "enough"
+    }
+  ],
+  "residents": [
+    {
+      "name": "Sitti Rachmawati",
+      "age": 34,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Bambang Sutrisno",
+      "age": 55,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Sri Wahyuni",
+      "age": 48,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Agus Salim",
+      "age": 36,
+      "status": "health_post",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Dewi Lestari",
+      "age": 22,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Hendra Gunawan",
+      "age": 44,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Tuti Alawiyah",
+      "age": 61,
+      "status": "collected",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Yusuf Maulana",
+      "age": 12,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Rina Marlina",
+      "age": 30,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Joni Iskandar",
+      "age": 39,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Imas Masitoh",
+      "age": 57,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Dadang Sunarya",
+      "age": 68,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Ani Suhaeni",
+      "age": 26,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Mochammad Ilham",
+      "age": 21,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Ratna Sari",
+      "age": 7,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Engkus Kusnadi",
+      "age": 50,
+      "status": "staying",
+      "since": "2026-12-19"
+    }
+  ]
+}

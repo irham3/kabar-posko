@@ -6,3 +6,10 @@ dist/
 .dev.vars
 *.log
 .DS_Store
+
+# Local tooling, not part of the project
+AGENTS.md
+CLAUDE.md
+.agents/
+.claude/
+.irham-workflow/

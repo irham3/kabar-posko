@@ -1,0 +1,14 @@
+{
+  "env": "prod",
+  "hub": { "origin": "https://kabar-posko.pages.dev", "network": "kabar_posko" },
+  "posko": [
+    { "id": "sukamaju", "origin": "https://posko-sukamaju.pages.dev" },
+    { "id": "alikhlas", "origin": "https://posko-alikhlas.pages.dev" },
+    { "id": "cibening", "origin": "https://posko-cibening.pages.dev" }
+  ],
+  "llmRouter": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "publisher_funded": false
+  }
+}
