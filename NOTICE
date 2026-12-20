@@ -1,0 +1,12 @@
+Kabar Posko
+Copyright 2026 Irham Tri Ahmadi
+
+This product includes the agentify-website runtime, scripts and test support from
+https://github.com/cognizant-ai-labs/agentic-web (commit 588a6b1), licensed under the
+Apache License, Version 2.0. They are kept unchanged in vendor/agentify-website/.
+
+Fonts: Atkinson Hyperlegible Next (Braille Institute of America) and IBM Plex Mono
+(IBM Corp.), both under the SIL Open Font License 1.1, installed through @fontsource.
+
+Animation: GSAP (GreenSock standard licence, free for this use), Motion (MIT) and
+Lenis (MIT), installed through npm.
