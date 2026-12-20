@@ -1,0 +1,25 @@
+# The hub's publisher-funded model router. Deploying it is the owner's step (see
+# docs/deploy.md): it spends the owner's money once UPSTREAM_KEY is set.
+name = "kabar-posko-llm"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# An OpenAI-compatible provider. Only these models may be used.
+UPSTREAM_URL = "https://api.otari.ai/api/v1"
+ALLOWED_MODELS = "alibaba/qwen3.8-flash"
+ALLOWED_ORIGINS = "https://kabar-posko.pages.dev"
+# Hard caps, in estimated tokens (prompt characters / 4 + max_tokens).
+DAILY_TOKEN_CAP = "400000"
+VISITOR_TOKEN_CAP = "60000"
+MAX_TOKENS = "1200"
+MAX_BODY_BYTES = "60000"
+# UPSTREAM_KEY is a secret: `npx wrangler secret put UPSTREAM_KEY`. Never put it here.
+
+[[durable_objects.bindings]]
+name = "DAILY_BUDGET"
+class_name = "DailyBudget"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyBudget"]
