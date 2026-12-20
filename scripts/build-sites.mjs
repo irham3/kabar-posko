@@ -178,7 +178,9 @@ class SiteBuilder {
     const vendor = path.join(out, "shared/vendor");
     await mkdir(vendor, { recursive: true });
     for (const file of ["gsap/dist/gsap.min.js", "gsap/dist/ScrollTrigger.min.js", "motion/dist/motion.js", "lenis/dist/lenis.mjs"]) {
-      await cp(path.join(modules, file), path.join(vendor, path.basename(file)));
+      // The maps are not shipped, so drop the comment that points at them.
+      const code = await readFile(path.join(modules, file), "utf8");
+      await writeFile(path.join(vendor, path.basename(file)), code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
     }
   }
 
