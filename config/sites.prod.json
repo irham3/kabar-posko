@@ -7,8 +7,8 @@
     { "id": "cibening", "origin": "https://posko-cibening.pages.dev" }
   ],
   "llmRouter": {
-    "base_url": "https://kabar-posko-llm.REPLACE-WITH-WORKERS-SUBDOMAIN.workers.dev/v1",
+    "base_url": "https://api.otari.ai/api/v1",
     "byok_router": "https://api.otari.ai/api/v1",
-    "publisher_funded": true
+    "publisher_funded": false
   }
 }

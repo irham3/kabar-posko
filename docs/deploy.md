@@ -5,7 +5,7 @@ Every step here is the owner's. Nothing in the repository deploys, pushes or spe
 ## 1. Four static sites
 
 1. Create four Cloudflare Pages projects with the names in `config/sites.prod.json` (`kabar-posko`, `posko-sukamaju`, `posko-alikhlas`, `posko-cibening`), or change the origins there to the names you get.
-2. Run `npm run build:prod`. The build stops while the proxy URL in that file still says `REPLACE`; either deploy the proxy first (step 2) or set `publisher_funded` to `false` and the `base_url` to `https://api.otari.ai/api/v1`.
+2. Run `npm run build:prod`. The config ships with visitors' own keys (`publisher_funded` false); step 2 changes that.
 3. Upload each folder: `dist/hub` to `kabar-posko`, `dist/sukamaju` to `posko-sukamaju`, and so on. Pages reads each `_headers` file, which sets the CORS and sandbox-worker headers the runtime needs.
 4. Check each site with the conformance checker from a checkout of `cognizant-ai-labs/agentic-web`:
    `node conformance/check_site.mjs https://kabar-posko.pages.dev/`
@@ -16,7 +16,7 @@ The proxy spends the owner's money on every hub chat. Its caps are in `proxy/wra
 
 1. Open a Mozilla Otari account (the upstream already set in `wrangler.toml`) and create a key with its own spending limit. Note the account email for the Devpost form.
 2. In `proxy/`, run `npx wrangler deploy`, then `npx wrangler secret put UPSTREAM_KEY` and paste the key when wrangler asks. Never put the key in a file.
-3. Put the Worker URL plus `/v1` in `config/sites.prod.json` as `llmRouter.base_url`, rebuild and redeploy the hub.
+3. Put the Worker URL plus `/v1` in `config/sites.prod.json` as `llmRouter.base_url`, set `publisher_funded` to `true`, rebuild and redeploy the hub.
 4. Lower `DAILY_TOKEN_CAP` to whatever a day of judging should cost at most. Once the cap is spent, visitors see a message asking for their own key.
 
 ## 3. Owner checklist for the challenge
