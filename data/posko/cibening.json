@@ -1,0 +1,114 @@
+{
+  "demo": "Fictional posts and people, made up for this demo. Any likeness to real people is chance.",
+  "id": "cibening",
+  "code": "CBN",
+  "name": "Posko SDN 2 Cibening",
+  "area": "Desa Cibening, Kecamatan Cimanglid",
+  "address": "SD Negeri 2 Cibening, Jl. Cibening 40",
+  "deskHours": "08.00 to 20.00 WIB",
+  "updated": "2026-12-19T18:45:00+07:00",
+  "needs": [
+    {
+      "item": "Clean clothes for children",
+      "level": "urgent"
+    },
+    {
+      "item": "Sanitary pads",
+      "level": "urgent"
+    },
+    {
+      "item": "Cooking gas",
+      "level": "needed"
+    },
+    {
+      "item": "Drinking water",
+      "level": "enough"
+    }
+  ],
+  "residents": [
+    {
+      "name": "Djoko Santoso",
+      "age": 67,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Rudi Hartono",
+      "age": 46,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Sumarni",
+      "age": 64,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Teguh Prasetyo",
+      "age": 37,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Wulan Sari",
+      "age": 28,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Hadi Purnomo",
+      "age": 59,
+      "status": "health_post",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Nur Aini",
+      "age": 3,
+      "status": "staying",
+      "since": "2026-12-17"
+    },
+    {
+      "name": "Slamet Riyadi",
+      "age": 72,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Yanti Susanti",
+      "age": 32,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Eko Saputra",
+      "age": 25,
+      "status": "collected",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Kartini",
+      "age": 45,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Bayu Aji",
+      "age": 16,
+      "status": "staying",
+      "since": "2026-12-18"
+    },
+    {
+      "name": "Suharti",
+      "age": 53,
+      "status": "staying",
+      "since": "2026-12-19"
+    },
+    {
+      "name": "Gilang Ramadhan",
+      "age": 10,
+      "status": "staying",
+      "since": "2026-12-19"
+    }
+  ]
+}
