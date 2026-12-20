@@ -4,7 +4,7 @@
 
 Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.
 
-[![CI](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml/badge.svg)](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
 
