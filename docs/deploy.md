@@ -14,14 +14,15 @@ Every step here is the owner's. Nothing in the repository deploys, pushes or spe
 
 The proxy spends the owner's money on every hub chat. Its caps are in `proxy/wrangler.toml`.
 
-1. Open an account with an OpenAI-compatible provider and create a key with its own spending limit.
+1. Open a Mozilla Otari account (the upstream already set in `wrangler.toml`) and create a key with its own spending limit. Note the account email for the Devpost form.
 2. In `proxy/`, run `npx wrangler deploy`, then `npx wrangler secret put UPSTREAM_KEY` and paste the key when wrangler asks. Never put the key in a file.
 3. Put the Worker URL plus `/v1` in `config/sites.prod.json` as `llmRouter.base_url`, rebuild and redeploy the hub.
 4. Lower `DAILY_TOKEN_CAP` to whatever a day of judging should cost at most. Once the cap is spent, visitors see a message asking for their own key.
 
 ## 3. Owner checklist for the challenge
 
-- Register on Devpost (handled by the main session).
+- Register on Devpost (done 20 Dec 2026).
+- Test the hub chat through Otari and write down one real problem met with it, for the Devpost form.
 - Create the public GitHub repository and push `feat/kabar-posko` through an issue and pull request.
 - Deploy the four sites and, if wanted, the proxy.
 - Record the demo video in your own voice from `docs/submission.md`, upload it to YouTube.

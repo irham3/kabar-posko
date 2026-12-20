@@ -38,9 +38,16 @@ Volunteers use the same posko page: paste the WhatsApp list of new arrivals and 
 - Desk drafts live in one browser until a volunteer publishes the next list.
 - One family message reaches at most four posko, the runtime's partner limit.
 
+### Otari (required fields, owner fills in)
+
+Kabar Posko uses Mozilla Otari: it is the default model route in every site's manifest (`byok_router`), and the capped proxy forwards to it. The form needs:
+
+- Otari account email: TODO (owner).
+- One or two sentences on a problem met with Otari: TODO. Write it from real use while testing the deployed sites; do not invent one.
+
 ### Built with
 
-JavaScript, HTML, CSS, the agentify-website reference runtime, Cloudflare Pages, Cloudflare Workers (optional capped proxy), GSAP, Motion, Lenis.
+JavaScript, HTML, CSS, the agentify-website reference runtime, Mozilla Otari, Cloudflare Pages, Cloudflare Workers (optional capped proxy), GSAP, Motion, Lenis.
 
 ### Links
 
