@@ -44,7 +44,7 @@ Volunteers use the same posko page: paste the WhatsApp list of new arrivals and 
 
 ### Otari (required fields, owner fills in)
 
-Kabar Posko uses Mozilla Otari: it is the default model route in every site's manifest (`byok_router`), and the capped proxy forwards to it. The form needs:
+Kabar Posko uses Mozilla Otari: it is the default model route in every site's manifest (`byok_router`), and the optional capped proxy in `proxy/`, not deployed, forwards to it. The form needs:
 
 - Otari account email: TODO (owner).
 - One or two sentences on a problem met with Otari: TODO. Write it from real use while testing the deployed sites; do not invent one.
