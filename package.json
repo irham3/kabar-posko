@@ -6,14 +6,14 @@
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "build": "node scripts/build-sites.mjs --env local",
     "build:prod": "node scripts/build-sites.mjs --env prod",
     "serve": "node scripts/serve-all.mjs",
     "lint": "eslint .",
-    "test": "node --test tests/ proxy/tests/",
+    "test": "node --test \"tests/*.test.mjs\" \"proxy/tests/*.test.mjs\"",
     "check": "npm run lint && npm test && npm run build",
     "pretest": "npm run build --silent"
   },
