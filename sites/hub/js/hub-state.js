@@ -244,6 +244,25 @@ export class HubState {
   }
 
   /**
+   * Sum up a search in one line. A posko that did not answer is never counted as "no match".
+   *
+   * :param results: The results on the board, each with an outcome.
+   * :return: The line for the family.
+   */
+  static searchSummary(results) {
+    const count = outcome => results.filter(result => result.outcome === outcome).length;
+    const found = count("match");
+    const failed = count("failed");
+    if (failed === results.length) {
+      return "No posko answered, so nothing was searched. Check your connection and ask again.";
+    }
+    const silent = failed ? ` ${failed} did not answer, so ask again or go to that desk.` : "";
+    return found
+      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match. Check at the desk before you travel.${silent}`
+      : `No match on the boards that answered. Boards change every day; try another spelling or ask again later.${silent}`;
+  }
+
+  /**
    * Ask every posko's published board directly, without the assistant.
    *
    * @param query {name, age}.

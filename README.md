@@ -16,7 +16,7 @@ After a flood or an earthquake in Indonesia, displaced people sleep in evacuatio
 
 Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub asks each posko in turn, after the family agrees to the call, and puts the answers on one board.
 
-Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here each list stays on its posko's site. The hub receives answers to a family's question, never the list, and the list goes offline when the posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
+Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here the full list stays with its posko, which publishes only a shortened board on its own site. The hub stores no copy: its search form reads those public boards in the family's browser, and its chat asks each posko's assistant one question. A board goes offline when its posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
 
 ## Try it
 

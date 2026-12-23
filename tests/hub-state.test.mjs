@@ -25,3 +25,11 @@ test("a result needs board codes of that posko", () => {
   assert.equal(hub.recordResult({ posko: "cibening", outcome: "match", matches: [{ board: "cbn-001", name: "Djoko S.", status: "staying" }] }).ok, true);
   assert.equal(hub.state().results[0].matches[0].board, "CBN-001");
 });
+
+test("a posko that did not answer is never reported as no match", () => {
+  const summary = (...outcomes) => HubState.searchSummary(outcomes.map(outcome => ({ outcome })));
+  assert.match(summary("failed", "failed"), /^No posko answered/);
+  assert.match(summary("no_match", "failed"), /1 did not answer/);
+  assert.match(summary("match", "failed"), /^1 posko has a possible match.*1 did not answer/);
+  assert.doesNotMatch(summary("match", "no_match"), /did not answer/);
+});

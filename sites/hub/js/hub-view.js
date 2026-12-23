@@ -196,7 +196,7 @@ export class HubView {
     const status = document.getElementById("notice-status");
     try {
       await navigator.clipboard.writeText(HubView.app.hub.noticeFor(language, document.getElementById("search-phone").value));
-      status.textContent = "Copied. Paste it in your WhatsApp group.";
+      status.textContent = "Copied. Paste it in your group chat.";
     } catch {
       status.textContent = "Could not copy. Select the text and copy it yourself.";
     }
@@ -292,10 +292,7 @@ export class HubView {
     hub.startSearch(nameField.value);
     HubView.renderResults();
     await hub.searchBoards({ name: nameField.value, age }, fetch);
-    const found = Object.values(hub.results).filter(result => result.outcome === "match").length;
-    status.textContent = found
-      ? `${found} ${found === 1 ? "posko has" : "posko have"} a possible match. Check at the desk before you travel.`
-      : "No posko has a match yet. Boards change every day; try another spelling or ask again later.";
+    status.textContent = HubState.searchSummary(Object.values(hub.results));
     HubView.renderResults();
     if (button) {
       button.disabled = false;

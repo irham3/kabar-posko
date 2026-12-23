@@ -211,10 +211,9 @@ class SiteBuilder {
       .sort()
       .map(name => `    <link rel="modulepreload" href="runtime/${name}">`)
       .join("\n");
-    for (const file of await SiteBuilder.files(out, ".html")) {
-      const html = await readFile(file, "utf8");
-      await writeFile(file, html.replace("</head>", `${links}\n  </head>`));
-    }
+    const page = path.join(out, "index.html");
+    const html = await readFile(page, "utf8");
+    await writeFile(page, html.replace("</head>", `${links}\n  </head>`));
   }
 
   /**

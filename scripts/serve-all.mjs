@@ -88,7 +88,8 @@ class StaticSite {
       response.writeHead(200, { ...this.headersFor(urlPath), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
       response.end(body);
     } catch {
-      response.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
+      response.writeHead(404, { ...this.headersFor(urlPath), "Content-Type": TYPES[".html"] });
+      response.end(await readFile(path.join(this.dir, "404.html")));
     }
   }
 
