@@ -17,7 +17,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; }
 main { position: relative; z-index: 1; }
 
 .site-head.over { position: absolute; inset: 0 0 auto; z-index: 3; border: 0; }
-.site-head .wordmark, .site-head .head-link { color: #f7efe0; text-shadow: 0 2px 10px #000; }
+.site-head .wordmark, .site-head .head-link, .site-head .role, .site-head .role span { color: #f7efe0; text-shadow: 0 2px 10px #000; }
 .site-head .wordmark { font-family: var(--display); font-weight: 400; }
 
 .scene { position: relative; min-height: 100svh; padding: clamp(72px, 10vh, 120px) clamp(18px, 6vw, 96px); display: grid; align-content: center; gap: clamp(24px, 4vh, 48px); }

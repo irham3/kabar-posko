@@ -4,7 +4,7 @@
   "posko": [
     { "id": "sukamaju", "origin": "http://localhost:8081" },
     { "id": "alikhlas", "origin": "http://localhost:8082" },
-    { "id": "cibening", "origin": "http://[::1]:8083" }
+    { "id": "cibening", "origin": "http://localhost:8083" }
   ],
   "llmRouter": {
     "base_url": "https://api.otari.ai/api/v1",

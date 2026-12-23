@@ -87,7 +87,20 @@ p { margin: 0; text-wrap: pretty; }
 .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 600; }
 .wordmark svg { width: 20px; height: 20px; }
-.head-link { color: var(--text-2); font-size: 0.9375rem; }
+.head-link { color: var(--text-2); font-size: 0.9375rem; margin-left: auto; }
+.role { display: flex; align-items: center; gap: 4px; font-size: 0.875rem; white-space: nowrap; }
+.role span { color: var(--text-2); margin-right: 4px; }
+.role a, .role button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none;
+  color: inherit; font: inherit; text-decoration: none; cursor: pointer; border-bottom: 2px solid transparent;
+}
+.role :is(a, button):hover { border-bottom-color: var(--line-strong); }
+.role :is([aria-current="page"], [aria-pressed="true"]) { border-bottom-color: currentcolor; font-weight: 600; }
+[data-view="family"] #desk { display: none; }
+@media (width < 640px) {
+  .site-head .wrap { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+  .role { width: 100%; }
+}
 
 .demo-note {
   background: var(--raised);
