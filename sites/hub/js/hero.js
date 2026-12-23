@@ -85,11 +85,13 @@ class Village {
       return;
     }
     const floor = this.heroEnd.getBoundingClientRect().bottom;
+    const column = window.innerWidth / this.plates.length;
     this.plates.forEach(plate => {
       const id = SPOTS[Number(plate.dataset.spot)];
       const [x, y] = this.world.screen(this.spots[id].clone().setY(PLATE_HEIGHT[id]));
       const half = plate.offsetWidth / 2 + 8;
-      const left = Math.min(window.innerWidth - half, Math.max(half, x));
+      // A phone has no room for three plates over their buildings, so each keeps to its third.
+      const left = tall() ? column * (Number(plate.dataset.spot) + 0.5) : Math.min(window.innerWidth - half, Math.max(half, x));
       plate.style.transform = `translate(${left}px, ${Math.max(floor + plate.offsetHeight, y)}px) translate(-50%, -100%)`;
     });
   }
@@ -152,7 +154,7 @@ class Village {
       const result = results[id];
       plate.dataset.state = result?.outcome ?? "idle";
       const match = result?.matches?.[0];
-      plate.querySelector("small").textContent = match ? `${match.name} · ${match.board}` : PLATE_TEXT[result?.outcome] ?? "";
+      plate.querySelector("small").textContent = match ? `${match.name} · ${match.board}` : PLATE_TEXT[result?.outcome] ?? App.hub.partners[Number(plate.dataset.spot)]?.kind ?? "";
     });
     if (asked) {
       SPOTS.forEach((id, index) => this.send(id, index * 0.3));
