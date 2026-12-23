@@ -1,4 +1,5 @@
 // Draws the hub page: the result board, the leads, the notice and the posko list.
+import { wibTime } from "../shared/js/browser-store.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { HubState } from "./hub-state.js";
 
@@ -49,6 +50,7 @@ export class HubView {
     const cards = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]));
     board.replaceChildren(...cards);
     MotionKit.enter(cards.filter(card => before.get(card.dataset.posko) !== card.dataset.signature));
+    HubView.renderRole();
     HubView.onResults(hub.results);
   }
 
@@ -196,15 +198,15 @@ export class HubView {
     const status = document.getElementById("notice-status");
     try {
       await navigator.clipboard.writeText(HubView.app.hub.noticeFor(language, document.getElementById("search-phone").value));
-      status.textContent = "Copied. Paste it in your WhatsApp group.";
+      status.textContent = "Copied. Paste it in your group chat.";
     } catch {
       status.textContent = "Could not copy. Select the text and copy it yourself.";
     }
   }
 
   /**
-   * Hang one banner per posko: its link, desk hours and what it is short of, read from the
-   * posko's own public board. A posko that does not answer keeps its link and area.
+   * Hang one banner per posko: its link, desk hours and what it is short of. These facts
+   * come with the hub, so no posko is contacted before the family asks.
    */
   static renderPoskoList() {
     const list = document.getElementById("posko-links");
@@ -216,43 +218,42 @@ export class HubView {
       link.href = partner.site;
       link.textContent = partner.name;
       title.append(link);
-      const area = document.createElement("p");
-      area.textContent = partner.area;
-      item.append(title, area);
-      HubView.fillNeeds(partner, item, area);
+      const hours = document.createElement("p");
+      hours.textContent = `Desk open ${partner.deskHours}. List of ${wibTime(partner.updated)}.`;
+      const rows = document.createElement("ul");
+      rows.append(...partner.needs.map(HubView.need));
+      item.append(title, hours, rows);
       return item;
     }));
   }
 
   /**
-   * Add a posko's desk hours and needs to its banner.
+   * One line of a posko's needs.
    *
-   * :param partner: The posko.
-   * :param item: Its banner.
-   * :param area: The banner's subtitle.
+   * :param need: {item, level}.
+   * :return: The list item.
    */
-  static async fillNeeds(partner, item, area) {
-    try {
-      const response = await fetch(new URL("posko-data.json", partner.site));
-      if (!response.ok) {
-        return;
-      }
-      const { deskHours, needs } = await response.json();
-      area.textContent = `Desk open ${deskHours}`;
-      const rows = document.createElement("ul");
-      rows.append(...needs.map(need => {
-        const row = document.createElement("li");
-        row.className = need.level;
-        const what = document.createElement("span");
-        what.textContent = need.item;
-        const level = document.createElement("em");
-        level.textContent = need.level;
-        row.append(what, level);
-        return row;
-      }));
-      item.append(rows);
-    } catch {
-      // The banner keeps the posko's link and area.
+  static need(need) {
+    const row = document.createElement("li");
+    row.className = need.level;
+    const what = document.createElement("span");
+    what.textContent = need.item;
+    const level = document.createElement("em");
+    level.textContent = need.level;
+    row.append(what, level);
+    return row;
+  }
+
+  /**
+   * Point the "Posko volunteer" role at the posko with a match, with its board code, so one
+   * person can follow a match from the family's side to the desk.
+   */
+  static renderRole() {
+    const { hub } = HubView.app;
+    const partner = hub.partners.find(item => hub.results[item.id]?.matches?.length);
+    if (partner) {
+      const code = hub.results[partner.id].matches[0].board;
+      document.getElementById("role-volunteer").href = `${partner.site}?view=volunteer&board=${encodeURIComponent(code)}#desk`;
     }
   }
 
@@ -292,10 +293,7 @@ export class HubView {
     hub.startSearch(nameField.value);
     HubView.renderResults();
     await hub.searchBoards({ name: nameField.value, age }, fetch);
-    const found = Object.values(hub.results).filter(result => result.outcome === "match").length;
-    status.textContent = found
-      ? `${found} ${found === 1 ? "posko has" : "posko have"} a possible match. Check at the desk before you travel.`
-      : "No posko has a match yet. Boards change every day; try another spelling or ask again later.";
+    status.textContent = HubState.searchSummary(Object.values(hub.results));
     HubView.renderResults();
     if (button) {
       button.disabled = false;

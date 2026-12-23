@@ -32,9 +32,48 @@ export class PoskoView {
     for (const id of ["arrivals-text", "handover-board", "handover-by", "handover-id"]) {
       $(id).addEventListener("input", PoskoView.clearError);
     }
+    PoskoView.startRole();
     PoskoView.render();
     MotionKit.startScroll();
     MotionKit.revealOnScroll("#board-list li");
+    if (location.hash === "#desk") {
+      $("desk").scrollIntoView({ behavior: "instant" });
+    }
+  }
+
+  /**
+   * Wire the demo role switch, and fill in the board code a hub match brought along.
+   */
+  static startRole() {
+    const code = new URLSearchParams(location.search).get("board");
+    if (code) {
+      document.getElementById("handover-board").value = code.slice(0, 12);
+    }
+    const role = document.getElementById("role");
+    role.hidden = false;
+    role.addEventListener("click", event => {
+      const chosen = event.target.closest("button")?.dataset.role;
+      if (chosen) {
+        PoskoView.showRole(chosen);
+        document.getElementById(chosen === "volunteer" ? "desk" : "board-section").scrollIntoView();
+      }
+    });
+    PoskoView.showRole(document.documentElement.dataset.view);
+  }
+
+  /**
+   * Show the page for one role and keep it in the address.
+   *
+   * :param view: "family" or "volunteer".
+   */
+  static showRole(view) {
+    document.documentElement.dataset.view = view;
+    for (const button of document.querySelectorAll("#role button")) {
+      button.setAttribute("aria-pressed", String(button.dataset.role === view));
+    }
+    const address = new URL(location.href);
+    address.searchParams.set("view", view);
+    history.replaceState(null, "", address);
   }
 
   /**

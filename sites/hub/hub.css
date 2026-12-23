@@ -17,7 +17,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; }
 main { position: relative; z-index: 1; }
 
 .site-head.over { position: absolute; inset: 0 0 auto; z-index: 3; border: 0; }
-.site-head .wordmark, .site-head .head-link { color: #f7efe0; text-shadow: 0 2px 10px #000; }
+.site-head .wordmark, .site-head .head-link, .site-head .role, .site-head .role span { color: #f7efe0; text-shadow: 0 2px 10px #000; }
 .site-head .wordmark { font-family: var(--display); font-weight: 400; }
 
 .scene { position: relative; min-height: 100svh; padding: clamp(72px, 10vh, 120px) clamp(18px, 6vw, 96px); display: grid; align-content: center; gap: clamp(24px, 4vh, 48px); }
@@ -174,3 +174,14 @@ main { position: relative; z-index: 1; }
   .leads li .button { grid-column: 1 / -1; justify-self: start; }
 }
 .site-head .wordmark img { filter: invert(0.92) sepia(0.25); }
+
+/* The 404 page. */
+@media (min-width: 860px) {
+  .missing { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); column-gap: clamp(32px, 7vw, 112px); align-content: center; }
+  .missing .white { grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: center; min-height: 260px; }
+}
+.missing h1 { font-size: clamp(2.2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.04; }
+.missing .white h2 { margin: 0 0 8px; font: 700 1.35rem var(--hand); color: var(--red); }
+.missing .missing-path { margin: 0; font-size: 1.45rem; color: var(--pen); }
+.missing .button, .missing .button:hover { background: var(--lamp); color: #241402; }
+.missing-ways a:not(.button) { color: var(--lamp); }

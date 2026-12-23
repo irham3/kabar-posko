@@ -117,12 +117,16 @@ class SiteBuilder {
       site: `${posko.origin}/`,
       network: `${posko.origin}/posko_${posko.id}`,
       tool: `posko_${posko.id}`,
+      deskHours: posko.data.deskHours,
+      needs: posko.data.needs,
+      updated: posko.data.updated,
     }));
     const tokens = {
       SITE_URL: siteUrl,
+      VOLUNTEER_URL: `${partners.at(-1).site}?view=volunteer#desk`,
       PARTNER_TOOLS: partners.map(partner => `"${partner.network}"`).join(", "),
       LINK_LABELS: partners.map(partner => `"${partner.network}": "${partner.name}"`).join(",\n        "),
-      PARTNER_LINES: partners.map(partner => `- ${partner.tool} is ${partner.name} (${partner.area}).`).join("\n"),
+      PARTNER_LINES: partners.map(partner => `- ${partner.tool} is ${partner.name}.`).join("\n"),
       JSON_LD: SiteBuilder.jsonLd({
         "@context": "https://schema.org",
         "@type": "WebApplication",
@@ -148,8 +152,9 @@ class SiteBuilder {
       description: "Ask every posko at once whether a missing relative is registered there.",
       agentTools: ["get_hub_state", "name_variants", "record_result", "pin_lead", "remove_lead", "show_notice"],
       peers: partners.map(partner => partner.origin),
+      peerNote: `Asks the visitor on a consent card before each call. Partners: ${partners.map(partner => `${partner.name} (${partner.origin}) answers from its own public board`).join("; ")}.`,
     });
-    await this.writeHostFiles(out, siteUrl, network, []);
+    await this.writeHostFiles(out, siteUrl, network, [], partners.map(partner => partner.origin));
     this.buildNetwork(out, network);
   }
 
@@ -211,17 +216,16 @@ class SiteBuilder {
       .sort()
       .map(name => `    <link rel="modulepreload" href="runtime/${name}">`)
       .join("\n");
-    for (const file of await SiteBuilder.files(out, ".html")) {
-      const html = await readFile(file, "utf8");
-      await writeFile(file, html.replace("</head>", `${links}\n  </head>`));
-    }
+    const page = path.join(out, "index.html");
+    const html = await readFile(page, "utf8");
+    await writeFile(page, html.replace("</head>", `${links}\n  </head>`));
   }
 
   /**
    * Write agent-manifest.json and links.json.
    *
    * @param out The site folder.
-   * @param site {brand, network, frontMan, description, agentTools, peers}.
+   * @param site {brand, network, frontMan, description, agentTools, peers, peerNote}.
    */
   async writeManifest(out, site) {
     const hocon = await readFile(path.join(out, `${site.network}.hocon`), "utf8");
@@ -247,9 +251,7 @@ class SiteBuilder {
       peer_policy: {
         mode: "closed",
         deny_origins: [],
-        note: site.peers.length
-          ? "Calls the posko sites in allowed_peers after the visitor agrees on a consent card."
-          : "Local agents and page-local actions only.",
+        note: site.peerNote ?? "Local agents and page-local actions only.",
       },
       agent_mcp: {
         protocol: `${PROTOCOL}-agent-mcp/v1`,
@@ -291,8 +293,9 @@ class SiteBuilder {
    * @param siteUrl The site's address, ending in "/".
    * @param network The network name.
    * @param publicData Extra data files other sites may read.
+   * @param partners Origins of the partner sites the page may load a bridge from.
    */
-  async writeHostFiles(out, siteUrl, network, publicData) {
+  async writeHostFiles(out, siteUrl, network, publicData, partners = []) {
     const cors = ["/agent-manifest.json", `/${network}.network.json`, "/links.json", "/agent-mcp.json",
       `/.well-known/${PROTOCOL}.json`, `/.well-known/${PROTOCOL}-agent.json`, ...publicData.map(file => `/${file}`)];
     const page = [
@@ -301,10 +304,26 @@ class SiteBuilder {
       "  Referrer-Policy: strict-origin-when-cross-origin",
       "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
     ];
+    // Only this site's own code runs. connect-src stays open to any https address, because
+    // the visitor picks the AI provider, and to a model on their own computer.
+    const policy = [
+      "default-src 'none'", "script-src 'self'", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:", "font-src 'self'", `connect-src 'self' https: http://localhost:* http://127.0.0.1:* ${partners.join(" ")}`.trim(),
+      `frame-src 'self' ${partners.join(" ")}`.trim(), "base-uri 'none'", "form-action 'self'", "object-src 'none'",
+      "require-trusted-types-for 'script'", "trusted-types agentify-website",
+    ];
+    const header = `  Content-Security-Policy: ${[...policy, "frame-ancestors 'none'"].join("; ")}`;
+    page.push("/", header, "/index.html", header, "/404.html", header,
+      "/bridge/*", "  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const lines = [...page, ...cors.flatMap(file => [file, "  Access-Control-Allow-Origin: *"]),
       "/runtime/sandbox-worker.js",
       "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"];
     await writeFile(path.join(out, "_headers"), `${lines.join("\n")}\n`);
+    // A host answers any unknown address with 404.html, which no path rule can name, so that
+    // page carries the policy itself.
+    const missing = path.join(out, "404.html");
+    const html = await readFile(missing, "utf8");
+    await writeFile(missing, html.replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy.join("; ")}">`));
     await writeFile(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /bridge/\nSitemap: ${siteUrl}sitemap.xml\n`);
     await writeFile(path.join(out, "sitemap.xml"),
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}</loc></url>\n</urlset>\n`);

@@ -232,6 +232,8 @@ function followScroll(village) {
 /** Draw the village if the browser has WebGL; without it the page keeps a night sky. */
 async function startVillage() {
   try {
+    // Building the village blocks the page for a second or two, so the assistant goes first.
+    await import("../site.js").catch(() => {});
     const village = new Village(await import("./world.js"), MotionKit.reduced());
     village.show("hero");
     village.run();

@@ -22,6 +22,7 @@
     <script defer src="shared/vendor/gsap.min.js"></script>
     <script defer src="shared/vendor/ScrollTrigger.min.js"></script>
     <script defer src="shared/vendor/motion.js"></script>
+    <script src="js/role.js"></script>
     <script type="module" src="js/app.js"></script>
     <script type="module" src="site.js"></script>
   </head>
@@ -31,6 +32,11 @@
         <a class="wordmark" href="{{HUB_URL}}"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko
         </a>
         <a class="head-link" href="{{HUB_URL}}">Search every posko</a>
+        <div class="role" id="role" role="group" aria-label="Demo role" hidden>
+          <span>View as</span>
+          <button type="button" data-role="family">Family</button>
+          <button type="button" data-role="volunteer">Posko volunteer</button>
+        </div>
       </div>
     </header>
     <p class="demo-note"><span class="wrap">Demo: this posko and everyone on its board are fictional.</span></p>
@@ -78,25 +84,10 @@
         <ul class="needs" id="needs-list"></ul>
       </section>
 
-      <section class="block assistant" id="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask this posko</h2>
-        <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers add arrivals and record hand-overs.</p>
-        <p class="assistant-note">Your messages and this board's public data go to the AI provider in the settings below. A hand-over is recorded only after you confirm it.</p>
-        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
-        <div id="agent-app" data-lenis-prevent>
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>
-
       <section class="block" id="desk" aria-labelledby="desk-title">
         <div class="block-head">
           <h2 id="desk-title">For volunteers at the desk</h2>
-          <p>What you add here stays in this browser until you publish the next list.</p>
+          <p>What you add here stays in this browser until you publish the next list. This is a demo role, not a login: anyone can open it.</p>
         </div>
         <div class="grid-2">
           <form id="arrivals-form" class="panel" aria-labelledby="arrivals-title" method="post" action="#desk">
@@ -104,7 +95,7 @@
             <div>
               <label for="arrivals-text">Paste the list of new arrivals</label>
               <textarea id="arrivals-text" name="text" maxlength="4000" aria-describedby="arrivals-hint arrivals-error" required></textarea>
-              <p class="hint" id="arrivals-hint">One person per line, numbered or with an age, as in a WhatsApp message: "3. Bu Siti Rahmawati, 34 th".</p>
+              <p class="hint" id="arrivals-hint">One person per line, numbered or with an age, as in a chat message: "3. Bu Siti Rahmawati, 34 th".</p>
               <p class="field-error" id="arrivals-error" aria-live="polite"></p>
             </div>
             <div class="form-actions">
@@ -142,6 +133,21 @@
           <p class="hint" id="publish-summary"></p>
           <div><button class="button quiet" type="button" id="download-list">Download posko-data.json</button></div>
           <p class="hint">Replace posko-data.json on this site with the downloaded file. The file has shortened names and name hashes only.</p>
+        </div>
+      </section>
+
+      <section class="block assistant" id="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask this posko</h2>
+        <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers add arrivals and record hand-overs.</p>
+        <p class="assistant-note">Your messages and this board's public data go to the AI provider in the settings below. A hand-over is recorded only after you confirm it.</p>
+        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
+        <div id="agent-app" data-lenis-prevent>
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
         </div>
       </section>
     </main>

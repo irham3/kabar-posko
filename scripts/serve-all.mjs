@@ -74,7 +74,8 @@ class StaticSite {
    * @param response The response.
    */
   async handle(request, response) {
-    let urlPath = decodeURIComponent(new URL(request.url, this.origin).pathname);
+    const asked = decodeURIComponent(new URL(request.url, this.origin).pathname);
+    let urlPath = asked;
     if (urlPath.endsWith("/")) {
       urlPath += "index.html";
     }
@@ -85,10 +86,11 @@ class StaticSite {
     }
     try {
       const body = await readFile(file);
-      response.writeHead(200, { ...this.headersFor(urlPath), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+      response.writeHead(200, { ...this.headersFor(asked), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
       response.end(body);
     } catch {
-      response.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
+      response.writeHead(404, { ...this.headersFor(asked), "Content-Type": TYPES[".html"] });
+      response.end(await readFile(path.join(this.dir, "404.html")));
     }
   }
 
