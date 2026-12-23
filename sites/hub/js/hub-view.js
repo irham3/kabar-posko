@@ -1,5 +1,6 @@
 // Draws the hub page: the result board, the leads, the notice and the posko list.
 import { wibTime } from "../shared/js/browser-store.js";
+import { openForms } from "../shared/js/form-ready.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { HubState } from "./hub-state.js";
 
@@ -18,6 +19,7 @@ export class HubView {
     document.getElementById("copy-id").addEventListener("click", () => HubView.copy("indonesian"));
     document.getElementById("copy-en").addEventListener("click", () => HubView.copy("english"));
     document.getElementById("search-phone").addEventListener("input", HubView.renderNotice);
+    openForms();
     HubView.renderPoskoList();
     HubView.render();
     MotionKit.startScroll();
