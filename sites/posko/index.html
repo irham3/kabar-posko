@@ -10,14 +10,17 @@
     <meta property="og:title" content="{{POSKO_NAME}} on Kabar Posko">
     <meta property="og:description" content="Who is registered at {{POSKO_NAME}}, desk hours and needs. Shortened names only; hand-over at the desk with an ID.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#e9e3d3">
+    <meta name="theme-color" content="#0b1524">
     <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
     <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
     <meta property="og:image:alt" content="A flooded village at night with three lit evacuation posts and the question: who are you looking for?">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="shared/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
+    <link rel="stylesheet" href="shared/css/village.css">
+    <link rel="stylesheet" href="posko.css">
     <script type="application/ld+json">{{JSON_LD}}</script>
     <script defer src="shared/vendor/gsap.min.js"></script>
     <script defer src="shared/vendor/ScrollTrigger.min.js"></script>
@@ -25,9 +28,11 @@
     <script src="js/role.js"></script>
     <script type="module" src="js/app.js"></script>
     <script type="module" src="site.js"></script>
+    <script type="module" src="js/scene.js"></script>
   </head>
-  <body>
-    <header class="site-head">
+  <body data-posko="{{POSKO_ID}}">
+    <div class="stage" id="stage" aria-hidden="true"><canvas></canvas></div>
+    <header class="site-head over">
       <div class="wrap">
         <a class="wordmark" href="{{HUB_URL}}"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko
         </a>
@@ -39,57 +44,62 @@
         </div>
       </div>
     </header>
-    <p class="demo-note"><span class="wrap">Demo: this posko and everyone on its board are fictional.</span></p>
-
-    <main class="wrap">
-      <section class="intro posko-intro" aria-labelledby="posko-title">
-        <h1 id="posko-title">{{POSKO_NAME}}</h1>
-        <p class="lede">The public board of this evacuation post. Names are shortened and ages are given as a range. To collect someone, come to the desk with an ID and their board code.</p>
-        <ul class="facts" id="posko-facts">
-          <li><strong>Where</strong> {{ADDRESS}}, {{AREA}}</li>
-          <li><strong>Desk hours</strong> {{DESK_HOURS}}</li>
-          <li><strong>Board updated</strong> <span id="board-updated">{{UPDATED}}</span></li>
-        </ul>
+    <main>
+      <section class="scene front" aria-labelledby="posko-title">
+        <div class="post">
+          <div class="sign">
+            <p class="kind">{{KIND}}, now an evacuation post</p>
+            <h1 id="posko-title">{{POSKO_TITLE}}</h1>
+            <dl id="posko-facts">
+              <dt>Where</dt><dd>{{ADDRESS}}, {{AREA}}</dd>
+              <dt>Desk hours</dt><dd>{{DESK_HOURS}}</dd>
+              <dt>Board updated</dt><dd id="board-updated">{{UPDATED}}</dd>
+            </dl>
+          </div>
+          <search>
+            <form id="board-search" class="look" action="#board-section" method="get">
+              <div class="line">
+                <label for="board-name">Look for a name on this board</label>
+                <input type="search" id="board-name" name="name" maxlength="80" placeholder="e.g. Joko Santoso" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="board-name-hint">
+                <button class="button" type="submit" disabled data-wait>Find on this board</button>
+              </div>
+              <div class="below">
+                <p class="hint" id="board-name-hint">Old and new spellings match. Demo: everyone here is invented.</p>
+                <button class="plain" type="reset">Show everyone</button>
+                <p class="status-line" id="board-status" role="status"></p>
+              </div>
+            </form>
+          </search>
+        </div>
       </section>
 
-      <section class="block" id="board-section" aria-labelledby="board-title">
-        <div class="block-head">
-          <h2 id="board-title">Who is registered here</h2>
-          <p id="board-counts" role="status"></p>
-        </div>
-        <search>
-          <form id="board-search" class="grid-2" action="#board-section" method="get">
-            <div>
-              <label for="board-name">Name</label>
-              <input type="search" id="board-name" name="name" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="board-name-hint">
-              <p class="hint" id="board-name-hint">Old and new spellings match, such as Djoko and Joko.</p>
-            </div>
-            <div class="form-actions">
-              <button class="button" type="submit" disabled data-wait>Find on this board</button>
-              <button class="button quiet" type="reset">Show everyone</button>
-            </div>
-          </form>
-        </search>
-        <p class="status-line" id="board-status" role="status"></p>
-        <div class="sheet">
+      <section class="scene board-place" id="board-section" aria-labelledby="board-title">
+        <div class="planks">
+          <div class="block-head">
+            <h2 id="board-title">Who is registered here</h2>
+            <p id="board-counts" role="status"></p>
+          </div>
           <ul class="board" id="board-list"></ul>
+          <p class="board-foot">Names are shortened and ages are a range. To collect someone, come to the desk with an ID and their board code.</p>
         </div>
       </section>
 
-      <section class="block" id="needs-section" aria-labelledby="needs-title">
-        <div class="block-head">
-          <h2 id="needs-title">What this posko needs</h2>
-          <p>Bring donations to the desk during desk hours.</p>
+      <section class="scene short-place" id="needs-section" aria-labelledby="needs-title">
+        <div class="cloth">
+          <div class="block-head">
+            <h2 id="needs-title">What this posko needs</h2>
+            <p>Bring donations to the desk during desk hours.</p>
+          </div>
+          <ul class="needs" id="needs-list"></ul>
         </div>
-        <ul class="needs" id="needs-list"></ul>
       </section>
 
-      <section class="block" id="desk" aria-labelledby="desk-title">
-        <div class="block-head">
+      <section class="scene desk-place" id="desk" aria-labelledby="desk-title">
+        <div class="copy">
           <h2 id="desk-title">For volunteers at the desk</h2>
           <p>What you add here stays in this browser until you publish the next list. This is a demo role, not a login: anyone can open it.</p>
         </div>
-        <div class="grid-2">
+        <div class="papers">
           <form id="arrivals-form" class="panel" aria-labelledby="arrivals-title" method="post" action="#desk">
             <h3 id="arrivals-title">Add arrivals</h3>
             <div>
@@ -127,16 +137,16 @@
             <p class="field-error" id="handover-error" aria-live="polite"></p>
             <button class="button" type="submit" disabled data-wait>Record hand-over</button>
           </form>
-        </div>
-        <div class="panel">
-          <h3>Publish the next list</h3>
-          <p class="hint" id="publish-summary"></p>
-          <div><button class="button quiet" type="button" id="download-list">Download posko-data.json</button></div>
-          <p class="hint">Replace posko-data.json on this site with the downloaded file. The file has shortened names and name hashes only.</p>
+          <div class="panel publish">
+            <h3>Publish the next list</h3>
+            <p class="hint" id="publish-summary"></p>
+            <div><button class="button quiet" type="button" id="download-list">Download posko-data.json</button></div>
+            <p class="hint">Replace posko-data.json on this site with the downloaded file. The file has shortened names and name hashes only.</p>
+          </div>
         </div>
       </section>
 
-      <section class="block assistant" id="assistant" aria-labelledby="assistant-heading">
+      <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask this posko</h2>
         <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers add arrivals and record hand-overs.</p>
         <p class="assistant-note">Your messages and this board's public data go to the AI provider in the settings below. A hand-over is recorded only after you confirm it.</p>
@@ -153,7 +163,7 @@
     </main>
 
     <footer class="site-foot">
-      <div class="wrap">
+      <div class="wrap foot">
         <p>Published with the Kabar Posko kit. This page is an open agentic website: its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and other sites may ask it questions.</p>
         <p>Families can search every posko at once on <a href="{{HUB_URL}}">Kabar Posko</a>.</p>
       </div>

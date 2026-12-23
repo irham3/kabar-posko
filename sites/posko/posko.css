@@ -1,0 +1,144 @@
+/* One posko: the visitor stands in front of its own building in the flooded village. The
+   public list hangs there on the board that place would really use: pinned slips on
+   plywood at the village hall, chalk at the mosque, a whiteboard at the school. */
+:root { --sign: #3b2415; --sign-edge: #7a5230; --sign-ink: #f7e9cc; --sign-soft: #e0c49a; --cloth: linear-gradient(165deg, #2468c9, #1d57b0 45%, #17468f); }
+[data-posko="alikhlas"] { --sign: #0f3d2e; --sign-edge: #c9a558; --sign-ink: #f6f0dc; --sign-soft: #dcc98f; --cloth: linear-gradient(165deg, #1d7a58, #14614a 45%, #0e4b39); }
+[data-posko="cibening"] { --sign: #7c1f1a; --sign-edge: #efe6d2; --sign-ink: #fff6e6; --sign-soft: #f3d3bd; }
+[data-posko="sukamaju"] { --cloth: linear-gradient(165deg, #b5501a, #9a3f12 45%, #7f330e); }
+
+/* The painted sign and the slip that asks this board one name. */
+.front { align-content: end; justify-items: end; gap: 20px; padding-bottom: clamp(32px, 7vh, 72px); }
+[data-posko="cibening"] .front { justify-items: start; }
+[data-posko="alikhlas"] .front { justify-items: center; }
+.post { width: min(500px, 100%); display: grid; gap: 20px; }
+[data-posko="alikhlas"] .post { width: min(980px, 100%); grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; }
+.sign { position: relative; background: var(--sign); color: var(--sign-ink); border: 3px solid var(--sign-edge); border-radius: 4px; padding: 20px 24px; box-shadow: 0 26px 44px -18px #000; }
+.sign::before, .sign::after { content: ""; position: absolute; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--sign-edge); box-shadow: inset 0 -2px 2px #0006; }
+.sign::before { left: 9px; }
+.sign::after { right: 9px; }
+.sign h1 { font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); line-height: 1.04; letter-spacing: -0.01em; }
+[data-posko="alikhlas"] .sign h1 { font-size: clamp(1.7rem, 1.2rem + 1.7vw, 2.7rem); }
+.sign .kind { color: var(--sign-soft); margin-bottom: 4px; }
+.sign dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 16px 0 0; font-size: 0.95rem; }
+.sign dt { color: var(--sign-soft); }
+.sign dd { margin: 0; }
+.look { background: #f1e7cd; color: var(--ink); border-radius: 6px; box-shadow: 0 18px 40px -12px #000c; rotate: -0.6deg; }
+.look .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.look label { padding: 10px 20px 0; margin: 0; font-weight: 400; font-size: 0.875rem; color: #55584e; }
+.look input[type="search"] { margin: 0 20px 10px; width: auto; min-width: 0; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid #1d243055; border-radius: 0; background: none; color: var(--pen); font: 700 1.75rem/1.4 var(--hand); caret-color: var(--red); }
+.look input[type="search"]::placeholder { color: #55584e; font-weight: 400; opacity: 1; }
+.look input[type="search"]:focus-visible { outline: 0; border-color: var(--pen); box-shadow: 0 2px 0 var(--pen); }
+.look .button { grid-column: 2; grid-row: 1 / span 2; max-width: 8.5em; line-height: 1.2; border-radius: 0 6px 0 0; border-left: 2px dashed #1d243055; background: var(--lamp); color: #241402; }
+.look .button:hover { background: #ffc57f; }
+.look .below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 6px 20px 8px; border-top: 2px dashed #1d243033; }
+.look .hint { margin: 0; }
+.look .status-line { flex-basis: 100%; min-height: 0; color: var(--ink); font-weight: 600; }
+.look .status-line:empty { display: none; }
+.plain { font: inherit; font-size: 0.9375rem; font-weight: 600; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* The board itself. */
+.board-place { align-content: start; justify-items: center; }
+.planks { width: min(1120px, 100%); padding: clamp(18px, 3vw, 36px); }
+.planks .block-head { margin-bottom: 20px; }
+.planks h2 { font-size: clamp(1.7rem, 1.2rem + 1.8vw, 2.6rem); }
+.planks .tag { justify-self: start; }
+.board .who { font: 700 1.35rem/1.25 var(--hand); }
+.board .meta { font-size: 0.9375rem; }
+.board-foot { margin-top: 24px; max-width: 62ch; }
+[data-posko="sukamaju"] .board-foot { width: fit-content; padding: 10px 16px; background: #f1e7cd; }
+
+[data-posko="cibening"] .planks { background: linear-gradient(170deg, #f7f8f4, #dfe3dd); color: #14202c; border: 12px solid #8b939b; border-radius: 10px; box-shadow: 0 34px 60px -22px #000; }
+[data-posko="cibening"] .planks h2 { font: 700 clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem) var(--hand); color: var(--red); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+[data-posko="cibening"] .planks .block-head p { font: 400 1.15rem var(--hand); color: #14202c; }
+[data-posko="cibening"] .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+[data-posko="cibening"] .board li { border-bottom: 1px solid #14202c26; }
+[data-posko="cibening"] .board .who { color: var(--pen); }
+[data-posko="cibening"] .board li.hit { background: #ffe27a; box-shadow: 0 0 0 8px #ffe27a; border-color: transparent; }
+
+[data-posko="alikhlas"] .planks { background: #17352b radial-gradient(120% 80% at 20% 10%, #ffffff12, transparent 60%); color: #f4f1e3; border: 14px solid #6b4522; border-radius: 4px; box-shadow: 0 34px 60px -22px #000, inset 0 0 40px #0007; }
+[data-posko="alikhlas"] .planks .block-head p, [data-posko="alikhlas"] .board .meta { color: #d5dfd4; }
+[data-posko="alikhlas"] .board li { grid-template-columns: 112px minmax(0, 1fr) minmax(0, auto); padding: 14px 0; border-bottom: 2px dashed #f4f1e340; }
+[data-posko="alikhlas"] .board .who { font-size: 1.6rem; color: #fff8dc; }
+[data-posko="alikhlas"] .board li.hit { background: #f4f1e3; box-shadow: 0 0 0 10px #f4f1e3; border-color: transparent; }
+[data-posko="alikhlas"] .board li.hit .who { color: #14312a; }
+[data-posko="alikhlas"] .board li.hit .meta { color: #2f4038; }
+
+[data-posko="sukamaju"] .planks { background: repeating-linear-gradient(90deg, transparent 0 219px, #5b3a1a66 219px 222px), linear-gradient(175deg, #b3844f, #94663a); color: #21130a; border: 10px solid #5b3a1a; border-radius: 3px; box-shadow: 0 34px 60px -22px #000; }
+[data-posko="sukamaju"] .planks .block-head { background: #f1e7cd; padding: 12px 20px; rotate: -0.4deg; box-shadow: 0 8px 14px -8px #000a; }
+[data-posko="sukamaju"] .planks .block-head p { color: #3b3a30; }
+[data-posko="sukamaju"] .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 24px 20px; }
+[data-posko="sukamaju"] .board li { position: relative; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; padding: 26px 16px 14px; border: 0; background: #fbf6e6 repeating-linear-gradient(transparent 0 27px, #4a77b52e 27px 28px); box-shadow: 0 10px 14px -8px #000b; rotate: -0.8deg; }
+[data-posko="sukamaju"] .board li:nth-child(3n) { rotate: 1.1deg; }
+[data-posko="sukamaju"] .board li:nth-child(4n + 2) { rotate: 0.4deg; background-color: #f6e9bf; }
+[data-posko="sukamaju"] .board li::before { content: ""; position: absolute; left: calc(50% - 6px); top: 7px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a86, #b3341b 60%); box-shadow: 0 3px 3px #0006; }
+[data-posko="sukamaju"] .board .who { color: var(--pen); }
+[data-posko="sukamaju"] .board li.hit { background: #ffd968; }
+
+/* What is short, written on a tarpaulin tied up by its corners. */
+.short-place { min-height: 78svh; justify-items: center; }
+.cloth { position: relative; width: min(860px, 100%); padding: 40px clamp(22px, 5vw, 56px) 36px; background: var(--cloth); color: #fff; border-radius: 3px; transform-origin: 50% 0; box-shadow: 0 34px 50px -20px #000d; }
+.cloth::before, .cloth::after { content: ""; position: absolute; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: var(--night); border: 3px solid #b9c2cc; }
+.cloth::before { left: 12px; }
+.cloth::after { right: 12px; }
+.cloth h2 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem); }
+.cloth .block-head p { color: #fff; }
+.cloth .needs { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0 48px; }
+.cloth .needs li { align-items: baseline; gap: 16px; padding: 12px 0; background: none; border: 0; border-top: 1px solid #ffffff47; border-radius: 0; font: 400 1.4rem/1.25 var(--hand); }
+.cloth .level { font: 600 0.875rem var(--font); color: #fff; padding: 2px 8px; border: 1px solid #fff; border-radius: 3px; white-space: nowrap; }
+.cloth .level-urgent { background: #ffd23f; border-color: #ffd23f; color: #3a2600; }
+.cloth .level-enough { border-color: transparent; padding-inline: 0; }
+
+/* The desk: the volunteer's papers. */
+.desk-place { justify-items: center; }
+.desk-place .copy { justify-self: start; max-width: 34rem; }
+.papers { position: relative; z-index: 1; width: min(1120px, 100%); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.papers .panel { border: 0; border-radius: 3px; padding: 24px; }
+.papers h3 { font: 400 1.5rem/1.15 var(--display); }
+.papers :is(input, select, textarea) { background: #fffdf5; }
+#arrivals-form { background: #f1e7cd; }
+#arrivals-form textarea { min-height: 226px; padding: 7px 14px; border: 0; border-radius: 0; background: repeating-linear-gradient(#f9f2dd 0 39px, #4a77b566 39px 40px) local; color: var(--pen); font: 400 1.25rem/40px var(--hand); }
+#handover-form { background: #e7cf98; padding-top: 56px; clip-path: polygon(14% 0, 86% 0, 100% 44px, 100% 100%, 0 100%, 0 44px); }
+#handover-form::before { content: ""; position: absolute; top: 16px; left: calc(50% - 11px); width: 22px; height: 22px; border-radius: 50%; background: #22160a; box-shadow: 0 0 0 6px #b99b62; }
+#handover-form { position: relative; }
+#handover-form .field-error, #arrivals-form .field-error { color: #6d3603; }
+#handover-form #handover-board { font: 500 1.35rem var(--mono); }
+.publish { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; }
+.publish > div { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+
+.site-foot { position: relative; z-index: 1; margin: 0; border: 0; padding: 56px 0 40px; background: linear-gradient(transparent, rgb(4 9 18 / 0.86) 45%); }
+
+@media (max-width: 960px) {
+  [data-posko="cibening"] .board { grid-template-columns: minmax(0, 1fr); }
+  [data-posko="alikhlas"] .post { width: min(500px, 100%); grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .front { padding-top: 45svh; }
+  .sign { padding: 20px; }
+  .look .line { grid-template-columns: minmax(0, 1fr); }
+  .look .button { grid-column: 1; grid-row: auto; max-width: none; border-left: 0; border-radius: 0; border-top: 2px dashed #1d243055; }
+  .planks { padding: 16px; }
+  [data-posko="cibening"] .planks { border-width: 8px; }
+  [data-posko="alikhlas"] .planks { border-width: 10px; }
+  .board li, [data-posko="alikhlas"] .board li { grid-template-columns: 1fr; gap: 4px; }
+  [data-posko="sukamaju"] .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  [data-posko="sukamaju"] .board li { padding-inline: 10px; }
+  .papers { grid-template-columns: minmax(0, 1fr); }
+  .publish { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .publish > div { grid-column: 1; grid-row: auto; }
+}
+
+/* The 404 page. */
+.missing { align-content: center; }
+.missing .planks { width: min(560px, 100%); }
+.missing .button { background: var(--lamp); color: #241402; }
+.missing-ways a:not(.button) { color: var(--lamp); }
+.missing h1 { font-family: var(--display); font-size: clamp(2.2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.04; }
+
+@media (max-height: 560px) and (min-width: 700px) {
+  .front { padding: 60px 24px 16px; }
+  .post, [data-posko="alikhlas"] .post { width: min(720px, 100%); grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 14px; align-items: end; }
+  .sign { padding: 12px 18px; }
+  .sign h1, [data-posko="alikhlas"] .sign h1 { font-size: 1.6rem; }
+  .sign dl { margin-top: 8px; font-size: 0.875rem; gap: 2px 12px; }
+  .look input[type="search"] { font-size: 1.3rem; }
+}

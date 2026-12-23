@@ -12,7 +12,6 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Board } from "../sites/shared/js/board.js";
-import { contours } from "./contours.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
@@ -66,7 +65,11 @@ class SiteBuilder {
     const network = `posko_${posko.id}`;
     const siteUrl = `${posko.origin}/`;
     const tokens = {
+      POSKO_ID: posko.id,
       POSKO_NAME: posko.data.name,
+      // A word joiner after each hyphen keeps a name such as Al-Ikhlas on one line.
+      POSKO_TITLE: posko.data.name.replaceAll("-", "-\u2060"),
+      KIND: posko.data.kind,
       AREA: posko.data.area,
       ADDRESS: posko.data.address,
       DESK_HOURS: posko.data.deskHours,
@@ -83,7 +86,6 @@ class SiteBuilder {
       }),
     };
     await this.copySite("posko", out, tokens, network);
-    await writeFile(path.join(out, "contours.svg"), contours(posko.id));
     await writeFile(path.join(out, "posko-data.json"), `${JSON.stringify(await Board.publish(posko.data), null, 2)}\n`);
     await writeFile(path.join(out, "bridge", "callers.js"),
       `// Written by scripts/build-sites.mjs from config/sites.${this.config.env}.json.\nexport const CALLERS = ${JSON.stringify([this.config.hub.origin])};\n`);
@@ -140,11 +142,6 @@ class SiteBuilder {
       }),
     };
     await this.copySite("hub", out, tokens, network);
-    // The village is the one bundled file: only the parts of three.js it uses are shipped.
-    await bundle({ entryPoints: [path.join(ROOT, "sites/hub/js/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof", allowOverwrite: true });
-    for (const source of ["kit.js", "terrain.js"]) {
-      await rm(path.join(out, "js", source));
-    }
     await writeFile(path.join(out, "partners.json"), `${JSON.stringify(partners, null, 2)}\n`);
     await this.writeManifest(out, {
       brand: "Kabar Posko",
@@ -199,6 +196,9 @@ class SiteBuilder {
       const code = await readFile(path.join(modules, file), "utf8");
       await writeFile(path.join(vendor, path.basename(file)), code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
     }
+    // The village is the one bundled file: only the parts of three.js it uses are shipped.
+    await bundle({ entryPoints: [path.join(ROOT, "sites/shared/village/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof" });
+    await rm(path.join(out, "shared/village"), { recursive: true });
     await SiteBuilder.preloadRuntime(out);
   }
 

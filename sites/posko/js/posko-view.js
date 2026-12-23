@@ -124,11 +124,8 @@ export class PoskoView {
     meta.textContent = `Age ${entry.ageBand} · here since ${wibTime(entry.since)}${entry.movedTo ? ` · now at ${entry.movedTo}` : ""}`;
     who.append(name, meta);
     const status = document.createElement("span");
-    status.className = `meta status-${entry.status}`;
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    dot.setAttribute("aria-hidden", "true");
-    status.append(dot, Board.STATUS[entry.status]);
+    status.className = "meta";
+    status.textContent = Board.STATUS[entry.status];
     item.append(tag, who, status);
     return item;
   }
