@@ -20,4 +20,16 @@ Looked at on 20 December 2026. Ideas were taken, not layouts or assets.
 | The people under the roofs | The evacuees on that posko's list | They stay in the building, as the list does |
 | Water, rain, palms, hills, smoke | The flood and the place | Setting only |
 
+## The posko pages
+
+Each page stands in front of its own building in the same village. The public list hangs on the board that place would use.
+
+| Posko | Sign | Board |
+| --- | --- | --- |
+| Village hall, Sukamaju | Brown wooden sign | Plywood with pinned paper slips |
+| Mosque, Al-Ikhlas | Green sign with a gold edge | Chalkboard |
+| School, Cibening | Red school sign | Whiteboard with marker names in two columns |
+
+The needs hang on a tarpaulin tied by its corners. The volunteer desk has lined paper for arrivals and a manila tag for a hand-over. Without WebGL the village is left out and every word stays.
+
 The type is Atkinson Hyperlegible Next, designed for low-vision readers, with IBM Plex Mono for board codes and hashes. Both are self-hosted.

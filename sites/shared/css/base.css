@@ -102,22 +102,7 @@ p { margin: 0; text-wrap: pretty; }
   .role { width: 100%; }
 }
 
-.demo-note {
-  background: var(--raised);
-  border-bottom: 1px solid var(--line);
-  color: var(--text-2);
-  font-size: 0.875rem;
-  padding: 8px 0;
-}
-
-/* Page intro */
-.intro { padding: 48px 0 32px; display: grid; gap: 16px; }
-.intro .lede { color: var(--text-2); font-size: 1.125rem; max-width: 62ch; }
-.facts { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--text-2); font-size: 0.9375rem; margin: 0; padding: 0; list-style: none; }
-.facts strong { color: var(--text); font-weight: 600; }
-
 section { scroll-margin-top: 24px; }
-.block { padding: 32px 0; border-top: 1px solid var(--line); display: grid; gap: 16px; }
 .block-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
 .block-head p { color: var(--text-2); }
 
@@ -166,16 +151,6 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 
 .status-line { color: var(--text-2); font-size: 0.9375rem; min-height: 1.5em; }
 
-/* Paper sheet: the board content people read */
-.sheet {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 12px;
-  padding: 20px 24px;
-  box-shadow: 0 1px 0 rgb(32 35 31 / 0.18), 0 10px 24px -18px rgb(32 35 31 / 0.6);
-}
-.sheet a { color: var(--accent-ink); }
-.sheet .muted { color: var(--ink-2); }
 
 /* Signature: the board-code tag, a manila luggage tag with a punched hole */
 .tag {
@@ -207,11 +182,6 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 .tag.large { font-size: 1.5rem; padding: 4px 16px 4px 28px; clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%); }
 .tag.large::before { left: 13px; width: 7px; height: 7px; margin-top: -3.5px; }
 
-.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
-.status-staying { color: #3d7a49; }
-.status-health_post { color: #946318; }
-.status-collected { color: var(--ink-2); }
-.status-moved { color: var(--accent-ink); }
 
 /* Board rows */
 .board { list-style: none; margin: 0; padding: 0; }
@@ -231,8 +201,6 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 
 .needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .needs li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.level { font-size: 0.875rem; color: var(--text-2); }
-.level-urgent { color: var(--warn); }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 12px; align-content: start; }
@@ -256,7 +224,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
   --ns-muted: #55584e;
 }
 .assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; margin-top: 16px; }
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
 #agent-app .ns-chat { background: var(--ns-bg); }
 #agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; min-height: 0; }
 #agent-app input, #agent-app select, #agent-app textarea { min-height: 0; width: auto; }
@@ -274,6 +242,33 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
+/* The runtime ships browser-default controls, 11px text and emoji. Give them the page's
+   type, sizes a thumb can hit, and drawn marks. */
+#agent-app :is(button, input, select, textarea) { font-family: var(--font); font-size: 1rem; border-radius: 4px; }
+#agent-app :is(button, select, input:not([type="checkbox"], [type="radio"])) { min-height: 44px; }
+#agent-app summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 0.9375rem; cursor: pointer; }
+#agent-app summary::before { content: ""; width: 7px; height: 7px; border: solid currentcolor; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate 140ms var(--ease); }
+#agent-app details[open] > summary::before { rotate: 45deg; }
+#agent-app :is(.ns-hint, .ns-arole, .ns-aaddr, .ns-settings-body, .ns-settings-body label, .ns-key-providers) { font-size: 0.875rem; line-height: 1.5; }
+#agent-app .ns-settings-body a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+#agent-app .ns-key-providers a { flex-flow: row wrap; max-width: 11rem; border-radius: 4px; }
+#agent-app .ns-key-providers a > :last-child { flex-basis: 100%; font-size: 0.8125rem; }
+#agent-app .ns-settings-body label { margin-top: 12px; }
+#agent-app .ns-start-actions { gap: 10px; }
+#agent-app .ns-header { border-bottom: 2px dashed var(--ns-border); padding-inline: 0; }
+#agent-app .ns-title { font: 400 1.35rem var(--display, var(--font)); }
+#agent-app .ns-llmbadge { border: 3px double currentcolor; border-radius: 4px; background: none; color: #93230c; font-size: 0.875rem; padding: 2px 10px; rotate: -1.5deg; }
+#agent-app :is(.ns-chat, .ns-agents, .ns-key-help) { border-radius: 4px; }
+#agent-app .ns-key-help { background: var(--ns-msgbg); border-color: var(--ns-border); }
+#agent-app :is(.ns-settings-body, .ns-key-help) a, #agent-app :is(.ns-settings-body, .ns-key-help) a * { color: #174f8c; }
+#agent-app .ns-hint.warn { color: #93230c; }
+#agent-app .ns-msg { font-size: 1rem; line-height: 1.55; border-radius: 4px; }
+#agent-app .ns-agents h3 { font: 600 1rem var(--font); text-transform: none; letter-spacing: 0; color: var(--ns-fg); }
+#agent-app .ns-anode { align-items: flex-start; background: #e9d9ad; border: 0; border-radius: 4px 8px 8px 4px; padding: 10px 12px 10px 28px; position: relative; }
+#agent-app .ns-anode::before { content: ""; position: absolute; left: 11px; top: 17px; width: 8px; height: 8px; border-radius: 50%; background: #4d3d1b; }
+#agent-app .ns-anode .ns-aname { font-size: 0.9375rem; white-space: normal; }
+#agent-app .ns-anode .ns-aicon { display: none; }
+#agent-app .ns-anode :is(.ns-arole, .ns-aaddr) { color: #4d4327; }
 
 /* The confirmation dialog, shared by the assistant and the page's own forms */
 .assistant-review {
@@ -300,16 +295,13 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); overflow: hidden; overscroll-be
   .board li .tag { grid-column: 1 / -1; justify-self: start; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
-  .sheet { padding: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-.demo-note .wrap { display: block; }
 .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
-#board-search .form-actions { padding-top: 28px; }
 .button.small { min-height: 40px; padding: 0 14px; font-size: 0.9375rem; }
 
 .leads { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -320,20 +312,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); overflow: hidden; overscroll-be
 #notice-body[hidden] { display: none; }
 #posko-links a { font-weight: 600; }
 
-@media (max-width: 760px) {
-  #board-search .form-actions { padding-top: 0; }
-}
 .match .tag.large { justify-self: start; }
-
-/* Posko header: the contour lines of the ground it stands on, with its board code. */
-.posko-intro { position: relative; isolation: isolate; padding: 72px 0 40px; }
-.posko-intro::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: url("../../contours.svg") center / cover no-repeat; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35) 30%, #000 75%); mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.35) 30%, #000 75%); }
-.posko-intro h1 { font-size: clamp(2.25rem, 1.2rem + 3.6vw, 3.75rem); letter-spacing: -0.02em; max-width: 14ch; }
-.posko-intro .facts li { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 12px; }
 
 /* The 404 pages. */
 .missing-path { overflow-wrap: anywhere; }
 .missing-ways .button { text-decoration: none; }
 .missing-ways .button:hover { color: var(--bg); }
-.missing-page { min-height: calc(100svh - 57px); align-content: start; }
 .missing-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
