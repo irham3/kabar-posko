@@ -3,6 +3,7 @@
 import { AssistantMount } from "../shared/js/assistant-mount.js";
 import { Board } from "../shared/js/board.js";
 import { wibTime } from "../shared/js/browser-store.js";
+import { openForms } from "../shared/js/form-ready.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { PoskoDesk } from "./posko-desk.js";
 
@@ -32,6 +33,7 @@ export class PoskoView {
     for (const id of ["arrivals-text", "handover-board", "handover-by", "handover-id"]) {
       $(id).addEventListener("input", PoskoView.clearError);
     }
+    openForms();
     PoskoView.startRole();
     PoskoView.render();
     MotionKit.startScroll();
