@@ -4,15 +4,17 @@
 
 Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![CI](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/irham3/kabar-posko/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
+
+**Try it in one press, no key needed:** open the hub and press **Joko Santoso, 67**.
 
 ![The hub: a search field over a 3D flooded village at night with three lit evacuation posts](docs/screenshots/1-hub-hero.png)
 
 ## The problem
 
-After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling chat groups. Each posko already keeps a list.
+After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling chat groups. Each posko already keeps a list. After the Sumatra floods of late 2025, the Indonesian Red Cross (PMI) [opened a tracing service](https://www.idntimes.com/news/indonesia/pmi-buka-layanan-pemulihan-hubungan-keluarga-untuk-korban-banjir-sumatra-00-kb4l4-kqdw2b) for people separated from their families, with a contact in each of three provinces.
 
 Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub asks each posko in turn, after the family agrees to the call, and puts the answers on one board.
 
@@ -104,12 +106,19 @@ To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/s
 
 ## Limits
 
+- It needs an internet connection at the posko and for the family. It does not help while the network is down.
 - Anyone can read the public board, and someone with a list of names could test them against its hashes.
 - Two desks on two laptops do not see each other's drafts.
 - The runtime allows four partner calls per message, so one message asks at most four posko.
 - A match is a lead, not an identification.
 
 More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). How to give another posko a site is in [docs/reuse.md](docs/reuse.md). Design sources are in [docs/design-references.md](docs/design-references.md).
+
+## What comes next
+
+1. Run the chat with a real model and record what it does. So far the tests use scripted model replies.
+2. Try it with a volunteer at a real posko desk. No one has used it in the field yet.
+3. Let a posko publish its next list from the page. Today a volunteer downloads a file and replaces it on the site.
 
 ## License
 

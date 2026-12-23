@@ -111,6 +111,7 @@ class SiteBuilder {
     const partners = poskos.map(posko => ({
       id: posko.id,
       name: posko.data.name,
+      kind: posko.data.kind,
       code: posko.data.code,
       area: posko.data.area,
       origin: posko.origin,

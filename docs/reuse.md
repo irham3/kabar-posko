@@ -6,7 +6,7 @@ Everything here is Apache 2.0.
 
 One JSON file becomes a static site with a public board, a desk assistant and a bridge that other agentic sites can call. It needs no server.
 
-1. Copy `data/posko/sukamaju.json` to `data/posko/<id>.json`. Change `id`, `code` (three letters), the address, the needs and the residents.
+1. Copy `data/posko/sukamaju.json` to `data/posko/<id>.json`. Change `id`, `code` (three letters), `kind` (such as "School"), the address, the needs and the residents.
 2. Add `{ "id": "<id>", "origin": "http://localhost:8084" }` to `posko` in `config/sites.local.json`.
 3. Run `npm run build`. The site is in `dist/<id>/`, and the hub lists and calls it.
 
