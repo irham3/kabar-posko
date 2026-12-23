@@ -312,12 +312,18 @@ class SiteBuilder {
       `frame-src 'self' ${partners.join(" ")}`.trim(), "base-uri 'none'", "form-action 'self'", "object-src 'none'",
       "require-trusted-types-for 'script'", "trusted-types agentify-website",
     ];
-    page.push("/", `  Content-Security-Policy: ${[...policy, "frame-ancestors 'none'"].join("; ")}`,
+    const header = `  Content-Security-Policy: ${[...policy, "frame-ancestors 'none'"].join("; ")}`;
+    page.push("/", header, "/index.html", header, "/404.html", header,
       "/bridge/*", "  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'");
     const lines = [...page, ...cors.flatMap(file => [file, "  Access-Control-Allow-Origin: *"]),
       "/runtime/sandbox-worker.js",
       "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"];
     await writeFile(path.join(out, "_headers"), `${lines.join("\n")}\n`);
+    // A host answers any unknown address with 404.html, which no path rule can name, so that
+    // page carries the policy itself.
+    const missing = path.join(out, "404.html");
+    const html = await readFile(missing, "utf8");
+    await writeFile(missing, html.replace("<head>", `<head>\n    <meta http-equiv="Content-Security-Policy" content="${policy.join("; ")}">`));
     await writeFile(path.join(out, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /bridge/\nSitemap: ${siteUrl}sitemap.xml\n`);
     await writeFile(path.join(out, "sitemap.xml"),
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}</loc></url>\n</urlset>\n`);
