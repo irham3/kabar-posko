@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { HubState } from "../dist/hub/js/hub-state.js";
 
-const PARTNERS = [{ id: "cibening", code: "CBN", name: "Posko SDN 2 Cibening", area: "Cibening", site: "http://[::1]:8083/", tool: "posko_cibening" }];
+const PARTNERS = [{ id: "cibening", code: "CBN", name: "Posko SDN 2 Cibening", area: "Cibening", site: "http://localhost:8083/", tool: "posko_cibening" }];
 const memory = () => {
   const map = new Map();
   return { get: key => map.get(key) ?? null, set: (key, value) => map.set(key, value) };
