@@ -12,17 +12,19 @@ Every evacuation post publishes its own small agentic page, so a family can ask 
 
 ## The problem
 
-After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling WhatsApp groups. Each posko already keeps a list.
+After a flood or an earthquake in Indonesia, displaced people sleep in evacuation posts (*posko*): village halls, mosques, schools. Families look for a missing relative by walking from one posko to the next or by scrolling chat groups. Each posko already keeps a list.
 
 Kabar Posko turns that list into an [open agentic website](https://github.com/cognizant-ai-labs/agentic-web): a public board with shortened names and board codes, plus a desk assistant. A hub asks each posko in turn, after the family agrees to the call, and puts the answers on one board.
 
-Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here the full list stays with its posko, which publishes only a shortened board on its own site. The hub stores no copy: its search form reads those public boards in the family's browser, and its chat asks each posko's assistant one question. A board goes offline when its posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
+Earlier tools such as Google Person Finder gathered the records in one store per crisis. Here the full list stays with its posko, which publishes only a shortened board on its own site. The hub stores no copy of a board, only each posko's address, desk hours and needs. Its search form reads those public boards in the family's browser, and its chat asks each posko's assistant one question. A board goes offline when its posko closes. It is a tool for posko desks and Red Cross (PMI) tracing volunteers, not a replacement for official data.
 
 ## Try it
 
 1. Open [the hub](https://kabar-posko.pages.dev/).
 2. Press **Joko Santoso, 67** under the search field.
 3. Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
+
+Then press **Posko volunteer** under "View as" to see the same match from the desk, with its code filled in.
 
 This search needs no AI key. The chat assistants do: open **AI model settings** under a chat and add your own key for any OpenAI-compatible provider. The posko, the people and the needs are invented, and the pages say so.
 
@@ -65,12 +67,16 @@ sequenceDiagram
 | Resolved network definition | [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) |
 | Runtime in the browser, chat, own-key settings | "Ask the assistant" on every page, running the reference runtime |
 | Calls other agentic sites, with consent | The hub asks the three posko networks |
+| Both roles in one demo | "View as" on every page: family or posko volunteer |
+| The visitor's key goes only to the AI provider | [Recorded traffic](docs/submission.md#where-the-key-goes) |
 | Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
-| Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/` |
+| Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/`, and [prompt-injection results](THREAT-MODEL.md#prompt-injection) |
 | Design | A live 3D village follows the search and each section shows what stays at the posko; it works on a phone and without motion |
-| Potential impact | Families and posko volunteers after a disaster in Indonesia. No field test yet |
+| Potential impact | Families and posko volunteers after a disaster in Indonesia, and [parts others can reuse](docs/reuse.md). No field test yet |
 | Quality of the idea | A query travels to the data instead of the data travelling to a registry |
 | Demo video | Not recorded yet |
+
+Each requirement with its evidence is in [docs/submission.md](docs/submission.md).
 
 ## Real and simulated
 
@@ -92,7 +98,7 @@ npm ci && npm run build
 npm run serve
 ```
 
-The hub is at http://127.0.0.1:8080/, the posko at `localhost:8081`, `localhost:8082` and `[::1]:8083`. `npm test` and `npm run lint` check the code.
+The hub is at http://127.0.0.1:8080/, the posko at `localhost:8081`, `localhost:8082` and `localhost:8083`. `npm test` and `npm run lint` check the code.
 
 To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/sites.local.json` or `config/sites.prod.json`. The build writes a static site for it; full names and exact ages never leave the build.
 
@@ -103,7 +109,7 @@ To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/s
 - The runtime allows four partner calls per message, so one message asks at most four posko.
 - A match is a lead, not an identification.
 
-More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). Design sources are in [docs/design-references.md](docs/design-references.md).
+More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). How to give another posko a site is in [docs/reuse.md](docs/reuse.md). Design sources are in [docs/design-references.md](docs/design-references.md).
 
 ## License
 
