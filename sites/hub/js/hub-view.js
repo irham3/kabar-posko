@@ -66,7 +66,7 @@ export class HubView {
   static card(partner, result) {
     const outcome = result ? result.outcome : "idle";
     const item = document.createElement("li");
-    item.className = `result-card sheet outcome-${outcome}`;
+    item.className = `result-card outcome-${outcome}`;
     item.dataset.posko = partner.id;
     item.dataset.signature = JSON.stringify(result || null);
     const head = document.createElement("div");

@@ -67,6 +67,9 @@ body {
 
 a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { color: var(--text); }
+/* Underlines mark links inside running text. Links that stand alone show one only on hover. */
+:is(.head-link, h3 > a):not(:hover) { text-decoration: none; }
+h3 > a::after { content: ""; display: inline-block; width: 0.4em; height: 0.4em; margin-left: 0.4em; border: solid currentcolor; border-width: 2px 2px 0 0; rotate: 45deg; vertical-align: 0.12em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 h1, h2, h3 { font-weight: 600; line-height: 1.2; margin: 0; text-wrap: balance; }
@@ -251,6 +254,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 #agent-app details[open] > summary::before { rotate: 45deg; }
 #agent-app :is(.ns-hint, .ns-arole, .ns-aaddr, .ns-settings-body, .ns-settings-body label, .ns-key-providers) { font-size: 0.875rem; line-height: 1.5; }
 #agent-app .ns-settings-body a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
+#agent-app .ns-settings-body a:not(p a, :hover) { text-decoration: none; }
 #agent-app .ns-key-providers a { flex-flow: row wrap; max-width: 11rem; border-radius: 4px; }
 #agent-app .ns-key-providers a > :last-child { flex-basis: 100%; font-size: 0.8125rem; }
 #agent-app .ns-settings-body label { margin-top: 12px; }

@@ -2,7 +2,7 @@
    a request slip, the arrivals book, the whiteboard, reply slips, a claim tag, tarpaulins. */
 /* Hero: the search is a paper request slip. */
 .hero { align-content: start; justify-items: center; padding-top: clamp(64px, 9vh, 100px); }
-.hero-top { display: grid; justify-items: center; gap: 12px; text-align: center; width: min(960px, 100%); }
+.hero-top { display: grid; justify-items: center; gap: 12px; padding-bottom: 10px; text-align: center; width: min(960px, 100%); }
 .hero h1 { font-size: clamp(2.6rem, 1rem + 4.4vw, 5rem); line-height: 1.02; letter-spacing: -0.02em; text-shadow: 0 4px 30px #02060d; }
 .hero search { width: min(680px, 100%); }
 .ask { background: #f1e7cd; color: var(--ink); border-radius: 6px; box-shadow: 0 18px 40px -12px #000c; rotate: -0.6deg; text-align: left; }
@@ -21,7 +21,10 @@
 .lede, .try, .hero .status-line, .variants { color: #dbe3ee; font-size: 0.95rem; text-shadow: 0 0 8px #000, 0 0 16px #000; margin: 0; }
 .hero .status-line:empty, .variants:empty { display: none; }
 .hero .status-line { color: #fff; font-weight: 600; }
-.chip { font: inherit; font-weight: 600; min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--lamp); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.chip { font: inherit; font-weight: 600; position: relative; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 4px; background: #f1e7cd; color: var(--ink); text-shadow: none; cursor: pointer; }
+.chip::after { content: ""; position: absolute; inset: -6px 0; }
+.chip:hover { background: var(--lamp); }
+.chip:active { transform: scale(0.98); }
 
 /* Name plates over the posko, and the light that carries the question. */
 .plate { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; text-align: center; transition: opacity 0.4s; }
@@ -63,7 +66,8 @@
 .slips { display: grid; justify-items: center; gap: 16px; width: 100%; }
 .sent { background: #f1e7cd; color: var(--pen); border-radius: 4px; padding: 10px 26px; font: 700 1.4rem var(--hand); box-shadow: 0 20px 34px -14px #000d; text-align: center; }
 .result-board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 56rem; gap: 18px; align-items: start; justify-content: center; width: 100%; }
-.result-card { display: grid; gap: 8px; background: #f1e7cd; border-radius: 4px; box-shadow: 0 20px 34px -14px #000d; }
+.result-card { display: grid; gap: 8px; padding: 20px 24px; background: #f1e7cd; color: var(--ink); border-radius: 4px; box-shadow: 0 20px 34px -14px #000d; }
+.result-card .muted { color: var(--ink-2); }
 .card-head { display: grid; justify-items: start; gap: 8px; }
 .card-head h3 { font: 400 1.05rem var(--display); }
 .card-head h3 a { color: var(--ink); }
@@ -153,8 +157,9 @@
 .missing h1 { font-size: clamp(2.2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.04; }
 .missing .white h2 { margin: 0 0 8px; font: 700 1.35rem var(--hand); color: var(--red); }
 .missing .missing-path { margin: 0; font-size: 1.45rem; color: var(--pen); }
-.missing .button, .missing .button:hover { background: var(--lamp); color: #241402; }
-.missing-ways a:not(.button) { color: var(--lamp); }
+.missing .button:not(.quiet), .missing .button:not(.quiet):hover { background: var(--lamp); color: #241402; }
+.missing .button.quiet { color: var(--lamp); border-color: currentcolor; }
+.missing .button.quiet:hover { background: var(--lamp); color: #241402; }
 
 /* On a short, wide screen the notes sit over the lit buildings, so they get a painted board. */
 @media (max-height: 560px) and (min-width: 700px) {
