@@ -27,7 +27,8 @@ class BridgeActions {
       availability: "bridge",
       // Only what the public page shows, so every site may read it.
       callerOrigins: ["*"],
-      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      // Small models often add an argument here. A read that ignores it is better than a refusal.
+      inputSchema: { type: "object", properties: {} },
       execute: BridgeActions.state,
     });
     actions.register({

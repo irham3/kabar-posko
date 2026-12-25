@@ -65,7 +65,7 @@
               </div>
               <div class="below">
                 <p class="hint" id="board-name-hint">Old and new spellings match. Demo: everyone here is invented.</p>
-                <button class="plain" type="reset">Show everyone</button>
+                <button class="plain" type="reset" id="clear-search" hidden>Clear the search</button>
                 <p class="status-line" id="board-status" role="status"></p>
               </div>
             </form>
@@ -140,8 +140,8 @@
           <div class="panel publish">
             <h3>Publish the next list</h3>
             <p class="hint" id="publish-summary"></p>
-            <div><button class="button quiet" type="button" id="download-list">Download posko-data.json</button></div>
-            <p class="hint">Replace posko-data.json on this site with the downloaded file. The file has shortened names and name hashes only.</p>
+            <div><button class="button quiet" type="button" id="download-list">Download the public list</button></div>
+            <p class="hint">Give the file to whoever looks after this website. It replaces the current posko-data.json, and holds shortened names and name hashes only.</p>
           </div>
         </div>
       </section>
@@ -149,8 +149,10 @@
       <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask this posko</h2>
         <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers add arrivals and record hand-overs.</p>
-        <p class="assistant-note">Your messages and this board's public data go to the AI provider in the settings below. A hand-over is recorded only after you confirm it.</p>
+        <p class="assistant-note">Your messages and this board's public data go to the AI provider you choose. A hand-over is recorded only after you confirm it.</p>
         <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
+        <details class="assistant-setup" id="assistant-setup">
+          <summary>Set up the assistant</summary>
         <div id="agent-app" data-lenis-prevent>
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -159,6 +161,7 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        </details>
       </section>
     </main>
 

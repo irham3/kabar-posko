@@ -3,7 +3,7 @@
 import { AssistantMount } from "./shared/js/assistant-mount.js";
 
 AssistantMount.configure({
-  greeting: "Tell me who you are looking for, with their name and about how old they are. I will ask each posko after you agree, put every answer on the board above, and can write a notice to share.",
+  greeting: "Tell me who you are looking for, with their name and about how old they are. I will ask each posko after you agree, and can write a notice to share.",
   dialogs: {},
   reviewDetails: () => ({}),
 });

@@ -2,7 +2,7 @@
    a request slip, the arrivals book, the whiteboard, reply slips, a claim tag, tarpaulins. */
 /* Hero: the search is a paper request slip. */
 .hero { align-content: start; justify-items: center; padding-top: clamp(64px, 9vh, 100px); }
-.hero-top { display: grid; justify-items: center; gap: 12px; text-align: center; width: min(960px, 100%); }
+.hero-top { display: grid; justify-items: center; gap: 12px; padding-bottom: 10px; text-align: center; width: min(960px, 100%); }
 .hero h1 { font-size: clamp(2.6rem, 1rem + 4.4vw, 5rem); line-height: 1.02; letter-spacing: -0.02em; text-shadow: 0 4px 30px #02060d; }
 .hero search { width: min(680px, 100%); }
 .ask { background: #f1e7cd; color: var(--ink); border-radius: 6px; box-shadow: 0 18px 40px -12px #000c; rotate: -0.6deg; text-align: left; }
@@ -21,7 +21,10 @@
 .lede, .try, .hero .status-line, .variants { color: #dbe3ee; font-size: 0.95rem; text-shadow: 0 0 8px #000, 0 0 16px #000; margin: 0; }
 .hero .status-line:empty, .variants:empty { display: none; }
 .hero .status-line { color: #fff; font-weight: 600; }
-.chip { font: inherit; font-weight: 600; min-height: 40px; padding: 0 6px; border: 0; background: none; color: var(--lamp); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.chip { font: inherit; font-weight: 600; position: relative; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 4px; background: #f1e7cd; color: var(--ink); text-shadow: none; cursor: pointer; }
+.chip::after { content: ""; position: absolute; inset: -6px 0; }
+.chip:hover { background: var(--lamp); }
+.chip:active { transform: scale(0.98); }
 
 /* Name plates over the posko, and the light that carries the question. */
 .plate { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; white-space: nowrap; text-align: center; transition: opacity 0.4s; }
@@ -30,10 +33,10 @@
 .plate strong { font: 400 0.95rem var(--display); color: #f7e9cc; }
 .plate small { font-size: 0.8rem; color: #d9b98a; }
 .plate small:empty { display: none; }
+.plate small span { display: inline-block; white-space: nowrap; }
 .plate[data-state="match"] > div { background: #f1e7cd; border-color: var(--lamp); }
 .plate[data-state="match"] strong { color: var(--ink); }
 .plate[data-state="match"] small { color: var(--red); font-weight: 600; }
-.plate[data-state="no_match"] { opacity: 0.6; }
 .orb { position: fixed; z-index: 2; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff3df; box-shadow: 0 0 18px 8px #ffac52aa, 0 0 60px 22px #ff8a2a55; pointer-events: none; }
 
 /* The arrivals book. */
@@ -63,7 +66,8 @@
 .slips { display: grid; justify-items: center; gap: 16px; width: 100%; }
 .sent { background: #f1e7cd; color: var(--pen); border-radius: 4px; padding: 10px 26px; font: 700 1.4rem var(--hand); box-shadow: 0 20px 34px -14px #000d; text-align: center; }
 .result-board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 56rem; gap: 18px; align-items: start; justify-content: center; width: 100%; }
-.result-card { display: grid; gap: 8px; background: #f1e7cd; border-radius: 4px; box-shadow: 0 20px 34px -14px #000d; }
+.result-card { display: grid; gap: 8px; padding: 20px 24px; background: #f1e7cd; color: var(--ink); border-radius: 4px; box-shadow: 0 20px 34px -14px #000d; }
+.result-card .muted { color: var(--ink-2); }
 .card-head { display: grid; justify-items: start; gap: 8px; }
 .card-head h3 { font: 400 1.05rem var(--display); }
 .card-head h3 a { color: var(--ink); }
@@ -116,10 +120,15 @@
 
 
 /* Morning. */
-.dawn { justify-items: center; text-align: center; align-content: space-between; padding-bottom: 32px; background: linear-gradient(transparent 74%, rgb(6 10 18 / 0.84) 90%); }
-.dawn h2 { font-size: clamp(2.4rem, 1rem + 4.5vw, 5rem); text-shadow: 0 4px 30px #1a0d05cc; }
-.dawn p { max-width: 60ch; margin: 12px auto 0; text-shadow: 0 0 8px #000, 0 0 16px #000; }
+/* The scene stays a picture; every word sits on the solid strip under it. */
+.dawn { align-content: end; padding-bottom: 0; }
+.dawn .foot { margin-inline: calc(-1 * clamp(18px, 6vw, 96px)); padding: 28px clamp(18px, 6vw, 96px) 24px; background: #0b1524; display: grid; gap: 8px 64px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.dawn h2 { text-shadow: none; }
+.dawn p { max-width: 60ch; margin: 12px 0 0; text-shadow: none; }
+.dawn .go { margin-block: 16px; color: #20231f; }
 .go { display: inline-block; margin-top: 20px; background: #f1e7cd; color: #20231f; padding: 14px 26px; border-radius: 6px; font-weight: 600; text-decoration: none; box-shadow: 0 16px 30px -12px #000; }
+#see-answers { margin-top: 0; padding: 10px 20px; }
+.go[hidden] { display: none; }
 .go:hover { background: #fff6de; color: #20231f; }
 
 @media (max-width: 960px) {
@@ -139,8 +148,7 @@
   .ask-more label { width: 100%; justify-content: space-between; }
   .plate > div { padding: 4px 6px; }
   .plate strong { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); line-height: 1.2; }
-  .plate[data-state="no_match"] small { display: none; }
-  .plate small { font-size: 0.7rem; white-space: normal; max-width: min(96px, 26vw); }
+  .plate small { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); }
   .leads li { grid-template-columns: auto minmax(0, 1fr); }
   .leads li .button { grid-column: 1 / -1; justify-self: start; }
 }
@@ -153,8 +161,9 @@
 .missing h1 { font-size: clamp(2.2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.04; }
 .missing .white h2 { margin: 0 0 8px; font: 700 1.35rem var(--hand); color: var(--red); }
 .missing .missing-path { margin: 0; font-size: 1.45rem; color: var(--pen); }
-.missing .button, .missing .button:hover { background: var(--lamp); color: #241402; }
-.missing-ways a:not(.button) { color: var(--lamp); }
+.missing .button:not(.quiet), .missing .button:not(.quiet):hover { background: var(--lamp); color: #241402; }
+.missing .button.quiet { color: var(--lamp); border-color: currentcolor; }
+.missing .button.quiet:hover { background: var(--lamp); color: #241402; }
 
 /* On a short, wide screen the notes sit over the lit buildings, so they get a painted board. */
 @media (max-height: 560px) and (min-width: 700px) {

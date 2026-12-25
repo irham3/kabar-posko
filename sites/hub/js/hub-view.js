@@ -66,7 +66,7 @@ export class HubView {
   static card(partner, result) {
     const outcome = result ? result.outcome : "idle";
     const item = document.createElement("li");
-    item.className = `result-card sheet outcome-${outcome}`;
+    item.className = `result-card outcome-${outcome}`;
     item.dataset.posko = partner.id;
     item.dataset.signature = JSON.stringify(result || null);
     const head = document.createElement("div");
@@ -290,12 +290,14 @@ export class HubView {
       button.disabled = true;
     }
     status.textContent = "Asking every posko board...";
-    document.getElementById("search-variants").textContent = variants.variants.length ? `Also matches spellings such as ${variants.variants.slice(0, 4).join(", ")}.` : "";
+    document.getElementById("search-variants").textContent = variants.variants.length ? `Other spellings asked too: ${variants.variants.slice(0, 2).join(", ")}.` : "";
+    document.getElementById("see-answers").hidden = true;
     const { hub } = HubView.app;
     hub.startSearch(nameField.value);
     HubView.renderResults();
     await hub.searchBoards({ name: nameField.value, age }, fetch);
     status.textContent = HubState.searchSummary(Object.values(hub.results));
+    document.getElementById("see-answers").hidden = false;
     HubView.renderResults();
     if (button) {
       button.disabled = false;

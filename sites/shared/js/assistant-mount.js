@@ -61,8 +61,13 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
-        ? "The assistant needs an AI provider key. Add one in AI model settings below."
+        ? "The assistant is off until you add an AI key. Searching on this page works without one."
         : "Assistant connected to this page.";
+      const setup = document.getElementById("assistant-setup");
+      setup.open = !needsKey;
+      if (!needsKey) {
+        setup.querySelector("summary").textContent = "Show or hide the assistant";
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }

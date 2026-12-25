@@ -34,7 +34,9 @@
 .look .hint { margin: 0; }
 .look .status-line { flex-basis: 100%; min-height: 0; color: var(--ink); font-weight: 600; }
 .look .status-line:empty { display: none; }
-.plain { font: inherit; font-size: 0.9375rem; font-weight: 600; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.plain { font: inherit; font-size: 0.9375rem; font-weight: 600; min-height: 44px; padding: 0 14px; border: 1px solid currentcolor; border-radius: 4px; background: none; color: var(--accent); cursor: pointer; }
+.plain:hover { background: var(--accent); color: #fff; }
+.plain:active { transform: scale(0.98); }
 
 /* The board itself. */
 .board-place { align-content: start; justify-items: center; }
@@ -130,8 +132,9 @@
 /* The 404 page. */
 .missing { align-content: center; }
 .missing .planks { width: min(560px, 100%); }
-.missing .button { background: var(--lamp); color: #241402; }
-.missing-ways a:not(.button) { color: var(--lamp); }
+.missing .button:not(.quiet) { background: var(--lamp); color: #241402; }
+.missing .button.quiet { color: var(--lamp); border-color: currentcolor; }
+.missing .button.quiet:hover { background: var(--lamp); color: #241402; }
 .missing h1 { font-family: var(--display); font-size: clamp(2.2rem, 1.2rem + 3vw, 3.75rem); line-height: 1.04; }
 
 @media (max-height: 560px) and (min-width: 700px) {

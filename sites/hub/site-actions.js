@@ -29,9 +29,10 @@ class SiteActions {
     };
     actions.register({
       name: "get_hub_state",
-      description: "Read the posko this hub can ask (id, tool name, name, area, link), the last search, each posko's result on the board, the family's pinned leads and whether a notice is shown. Changes nothing. Call it before asking posko or recording results.",
+      description: "Read the posko this hub can ask (id, tool name, name, area, link), the last search, each posko's result on the board, the family's pinned leads and whether a notice is shown. Changes nothing. A search does not need it first: ask the posko tools, then call this for their links.",
       effect: "read",
-      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      // Small models often add an argument here. A read that ignores it is better than a refusal.
+      inputSchema: { type: "object", properties: {} },
       execute: () => App.hub.state(),
     });
     actions.register({
@@ -90,8 +91,8 @@ class SiteActions {
       },
     });
     actions.register({
-      name: "remove_lead",
-      description: "Only when the family asks: remove a pinned lead by its board code.",
+      name: "unpin_lead",
+      description: "Only when the family asks: unpin a lead by its board code. They can pin it again.",
       effect: "write",
       inputSchema: {
         type: "object",

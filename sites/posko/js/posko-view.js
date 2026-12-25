@@ -70,6 +70,9 @@ export class PoskoView {
    */
   static showRole(view) {
     document.documentElement.dataset.view = view;
+    // A volunteer came for the desk, so it goes ahead of the public board.
+    document.getElementById(view === "volunteer" ? "board-section" : "assistant").before(document.getElementById("desk"));
+    globalThis.ScrollTrigger?.refresh();
     for (const button of document.querySelectorAll("#role button")) {
       button.setAttribute("aria-pressed", String(button.dataset.role === view));
     }
@@ -165,6 +168,7 @@ export class PoskoView {
     }
     input.removeAttribute("aria-invalid");
     PoskoView.hits = new Set(found.matches.map(match => match.board));
+    document.getElementById("clear-search").hidden = false;
     status.textContent = found.matches.length
       ? `${found.matches.length + found.more} possible ${found.matches.length + found.more === 1 ? "match" : "matches"}, highlighted below. Check at the desk before you travel.`
       : "No one on this board matches that name. Try another spelling, or search every posko.";
@@ -181,6 +185,7 @@ export class PoskoView {
   static onReset() {
     PoskoView.hits = new Set();
     document.getElementById("board-status").textContent = "";
+    document.getElementById("clear-search").hidden = true;
     queueMicrotask(PoskoView.render);
   }
 
