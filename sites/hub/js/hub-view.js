@@ -290,12 +290,14 @@ export class HubView {
       button.disabled = true;
     }
     status.textContent = "Asking every posko board...";
-    document.getElementById("search-variants").textContent = variants.variants.length ? `Also matches spellings such as ${variants.variants.slice(0, 4).join(", ")}.` : "";
+    document.getElementById("search-variants").textContent = variants.variants.length ? `Other spellings asked too: ${variants.variants.slice(0, 2).join(", ")}.` : "";
+    document.getElementById("see-answers").hidden = true;
     const { hub } = HubView.app;
     hub.startSearch(nameField.value);
     HubView.renderResults();
     await hub.searchBoards({ name: nameField.value, age }, fetch);
     status.textContent = HubState.searchSummary(Object.values(hub.results));
+    document.getElementById("see-answers").hidden = false;
     HubView.renderResults();
     if (button) {
       button.disabled = false;

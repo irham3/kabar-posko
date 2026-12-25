@@ -206,7 +206,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 .needs li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 12px; align-content: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 20px; display: grid; gap: 12px; align-content: start; }
 
 .site-foot { border-top: 1px solid var(--line); margin-top: 48px; padding: 24px 0 48px; color: var(--muted); font-size: 0.875rem; }
 .site-foot p + p { margin-top: 8px; }
@@ -226,6 +226,11 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
   --ns-msgbg: #ebe5d3;
   --ns-muted: #55584e;
 }
+.assistant-setup > summary { width: fit-content; min-height: 48px; display: flex; align-items: center; padding: 0 20px; border: 1px solid var(--line-strong); border-radius: 6px; font-weight: 600; cursor: pointer; }
+.assistant-setup > summary:hover { background: var(--raised); }
+.assistant-setup[open] > summary { margin-bottom: 20px; }
+/* Without a key there is nothing to chat with yet, so only the key form shows. */
+#agent-app:has(.ns-llmbadge.error[title^="To start"]) .assistant-panels { display: none; }
 .assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; margin-top: 16px; }
 #agent-app.ns-composed-app [data-ns-slot="chat"] { height: 560px; }
 #agent-app .ns-chat { background: var(--ns-bg); }
@@ -261,7 +266,8 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 #agent-app .ns-start-actions { gap: 10px; }
 #agent-app .ns-header { border-bottom: 2px dashed var(--ns-border); padding-inline: 0; }
 #agent-app .ns-title { font: 400 1.35rem var(--display, var(--font)); }
-#agent-app .ns-llmbadge { border: 3px double currentcolor; border-radius: 4px; background: none; color: #93230c; font-size: 0.875rem; padding: 2px 10px; rotate: -1.5deg; }
+#agent-app .ns-llmbadge { border: 3px double currentcolor; border-radius: 4px; background: none; color: #1f5130; font-size: 0.875rem; padding: 2px 10px; rotate: -1.5deg; }
+#agent-app .ns-llmbadge.error { color: #93230c; }
 #agent-app :is(.ns-chat, .ns-agents, .ns-key-help) { border-radius: 4px; }
 #agent-app .ns-key-help { background: var(--ns-msgbg); border-color: var(--ns-border); }
 #agent-app :is(.ns-settings-body, .ns-key-help) a, #agent-app :is(.ns-settings-body, .ns-key-help) a * { color: #174f8c; }

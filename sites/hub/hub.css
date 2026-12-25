@@ -33,10 +33,10 @@
 .plate strong { font: 400 0.95rem var(--display); color: #f7e9cc; }
 .plate small { font-size: 0.8rem; color: #d9b98a; }
 .plate small:empty { display: none; }
+.plate small span { display: inline-block; white-space: nowrap; }
 .plate[data-state="match"] > div { background: #f1e7cd; border-color: var(--lamp); }
 .plate[data-state="match"] strong { color: var(--ink); }
 .plate[data-state="match"] small { color: var(--red); font-weight: 600; }
-.plate[data-state="no_match"] { opacity: 0.6; }
 .orb { position: fixed; z-index: 2; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff3df; box-shadow: 0 0 18px 8px #ffac52aa, 0 0 60px 22px #ff8a2a55; pointer-events: none; }
 
 /* The arrivals book. */
@@ -120,10 +120,15 @@
 
 
 /* Morning. */
-.dawn { justify-items: center; text-align: center; align-content: space-between; padding-bottom: 32px; background: linear-gradient(transparent 74%, rgb(6 10 18 / 0.84) 90%); }
-.dawn h2 { font-size: clamp(2.4rem, 1rem + 4.5vw, 5rem); text-shadow: 0 4px 30px #1a0d05cc; }
-.dawn p { max-width: 60ch; margin: 12px auto 0; text-shadow: 0 0 8px #000, 0 0 16px #000; }
+/* The scene stays a picture; every word sits on the solid strip under it. */
+.dawn { align-content: end; padding-bottom: 0; }
+.dawn .foot { margin-inline: calc(-1 * clamp(18px, 6vw, 96px)); padding: 28px clamp(18px, 6vw, 96px) 24px; background: #0b1524; display: grid; gap: 8px 64px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.dawn h2 { text-shadow: none; }
+.dawn p { max-width: 60ch; margin: 12px 0 0; text-shadow: none; }
+.dawn .go { margin-block: 16px; color: #20231f; }
 .go { display: inline-block; margin-top: 20px; background: #f1e7cd; color: #20231f; padding: 14px 26px; border-radius: 6px; font-weight: 600; text-decoration: none; box-shadow: 0 16px 30px -12px #000; }
+#see-answers { margin-top: 0; padding: 10px 20px; }
+.go[hidden] { display: none; }
 .go:hover { background: #fff6de; color: #20231f; }
 
 @media (max-width: 960px) {
@@ -143,8 +148,7 @@
   .ask-more label { width: 100%; justify-content: space-between; }
   .plate > div { padding: 4px 6px; }
   .plate strong { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); line-height: 1.2; }
-  .plate[data-state="no_match"] small { display: none; }
-  .plate small { font-size: 0.7rem; white-space: normal; max-width: min(96px, 26vw); }
+  .plate small { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); }
   .leads li { grid-template-columns: auto minmax(0, 1fr); }
   .leads li .button { grid-column: 1 / -1; justify-self: start; }
 }

@@ -15,7 +15,7 @@ const SHOTS = {
   question: { eye: [3, 8, 27], at: [3.5, 0.8, -3], drop: 0.04 },
   handover: { eye: [-1, 3.8, 18], at: [2.6, 1.2, 4], drop: 0, tall: { eye: [-2, 6, 20], at: [-1.2, -0.5, 6] } },
   needs: { eye: [0, 15, 35], at: [0, 0, -8], drop: 0 },
-  dawn: { eye: [0, 5.2, 33], at: [0, 4.2, -12], drop: 0.1 },
+  dawn: { eye: [0, 5.2, 33], at: [0, 4.2, -12], drop: -0.14 },
 };
 const LEVELS = { hero: [0.8, 0.8, 0.8], desk: [0.8, 0.25, 0.25], board: [0.25, 0.25, 0.6], handover: [0.4, 0.4, 1], needs: [0.9, 0.9, 0.9], dawn: [0.8, 0.8, 0.8] };
 const PLATE_TEXT = { searching: "Asking…", no_match: "No one by that name", failed: "Did not answer", declined: "Not asked" };
@@ -154,7 +154,8 @@ class Village {
       const result = results[id];
       plate.dataset.state = result?.outcome ?? "idle";
       const match = result?.matches?.[0];
-      plate.querySelector("small").textContent = match ? `${match.name} · ${match.board}` : PLATE_TEXT[result?.outcome] ?? App.hub.partners[Number(plate.dataset.spot)]?.kind ?? "";
+      const lines = match ? [match.name, match.board] : [PLATE_TEXT[result?.outcome] ?? App.hub.partners[Number(plate.dataset.spot)]?.kind ?? ""];
+      plate.querySelector("small").replaceChildren(...lines.flatMap(line => match ? [Object.assign(document.createElement("span"), { textContent: line }), " "] : [line]));
     });
     if (asked) {
       SPOTS.forEach((id, index) => this.send(id, index * 0.3));
@@ -214,8 +215,10 @@ function tellStory() {
   const cut = gsap.timeline({ scrollTrigger: { trigger: ".board-scene", start: "top 45%", end: "bottom 85%", scrub: 0.6 } });
   document.querySelectorAll(".white li").forEach((row, index) => {
     cut.fromTo(row.querySelectorAll(".cut"), { maxWidth: "9em", opacity: 1, "--strike": "0%" }, { "--strike": "100%", duration: 0.5 }, index * 0.5)
-      .to(row.querySelectorAll(".cut"), { maxWidth: 0, opacity: 0, duration: 0.5 }, index * 0.5 + 0.55)
-      .fromTo(row.querySelectorAll(".code, .keep"), { maxWidth: 0, opacity: 0 }, { maxWidth: "6em", opacity: 1, duration: 0.5 }, index * 0.5 + 0.55);
+      .to(row.querySelectorAll(".cut"), { opacity: 0, duration: 0.2 }, index * 0.5 + 0.55)
+      .to(row.querySelectorAll(".cut"), { maxWidth: 0, duration: 0.2 }, index * 0.5 + 0.75)
+      .fromTo(row.querySelectorAll(".code, .keep"), { maxWidth: 0, opacity: 0 }, { maxWidth: "6em", duration: 0.2 }, index * 0.5 + 0.75)
+      .to(row.querySelectorAll(".code, .keep"), { opacity: 1, duration: 0.2 }, index * 0.5 + 0.95);
   });
 }
 

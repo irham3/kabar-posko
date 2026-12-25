@@ -67,6 +67,7 @@
           <p class="try">Try it: <button type="button" class="chip" data-try="Joko Santoso" data-age="67">Joko Santoso, 67</button></p>
           <p class="status-line" id="search-status" role="status"></p>
           <p class="variants" id="search-variants"></p>
+          <a class="go" id="see-answers" href="#results" hidden>See what each posko said</a>
         </div>
       </section>
 
@@ -99,8 +100,8 @@
 
         <section class="scene question" id="results" data-shot="question" aria-labelledby="results-title">
           <div class="copy">
-            <h2 id="results-title">Your question travels. Their lists don't.</h2>
-            <p>Each posko gets the name you typed and an approximate age, and answers for itself. Your phone number is never sent. Old and new spellings match.</p>
+            <h2 id="results-title">Each posko checks its own list</h2>
+            <p>The posko get the name you typed and an approximate age. Your phone number is never sent. Old and new spellings match.</p>
           </div>
           <div class="slips">
             <p class="sent" id="results-for"></p>
@@ -111,8 +112,8 @@
 
       <section class="scene handover" data-shot="handover" aria-labelledby="handover-title">
         <div>
-          <div class="copy"><h2 id="handover-title">A match is a lead. Home is in person.</h2><p>Bring the board code and an ID to the desk. A child also gets a quiet talk first.</p></div>
-          <div class="hang"><div class="claim"><strong>CBN-001</strong><dl><dt>Board name</dt><dd>Djoko S.</dd><dt>Where</dt><dd>the posko desk</dd><dt>Bring</dt><dd>your ID</dd></dl><b class="stamp">ID checked</b></div></div>
+          <div class="copy"><h2 id="handover-title">Take the code and an ID to the desk</h2><p>Two people can share a name, so a volunteer checks the register with you. Before a child leaves with anyone, the volunteer talks with the child too.</p></div>
+          <div class="hang"><div class="claim"><strong>CBN-001</strong><dl><dt>Board name</dt><dd>Djoko S.</dd><dt>Where</dt><dd>the posko desk</dd><dt>Bring</dt><dd>your ID</dd></dl><b class="stamp">Example</b></div></div>
         </div>
       </section>
 
@@ -146,9 +147,11 @@
 
       <section class="assistant" id="assistant" data-shot="needs" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the assistant</h2>
-        <p>The assistant asks each posko's own assistant, one by one, after you agree on a card that shows the question. It puts every answer on the board above and can write a notice to share.</p>
-        <p class="assistant-note">Your messages go to the AI provider in the settings below, and the question each card shows goes to that posko's site. Your phone number never does.</p>
+        <p>The assistant asks each posko's own assistant, one by one, after you agree on a card that shows the question. It can put the answers on the board above and write a notice to share.</p>
+        <p class="assistant-note">Your messages go to the AI provider you choose, and the question each card shows goes to that posko's site. Your phone number never does. A very small model can miss a step. If a posko has no answer in the chat, use the search above.</p>
         <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the search above still works.</p>
+        <details class="assistant-setup" id="assistant-setup">
+          <summary>Set up the assistant</summary>
         <div id="agent-app" data-lenis-prevent>
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -157,17 +160,20 @@
           </div>
           <div data-ns-slot="settings"></div>
         </div>
+        </details>
       </section>
 
       <footer class="scene dawn" data-shot="dawn">
-        <div>
-          <h2>Find them before morning.</h2>
-          <p>Three posts answer one question, and keep their own lists.</p>
-          <a class="go" href="#hub-title">Ask a name</a>
-        </div>
         <div class="foot">
-          <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
+          <div>
+          <h2>Not on a board yet?</h2>
+          <p class="again">Boards change every day. Ask again later, or try an older spelling.</p>
+          <a class="go" href="#hub-title">Ask a name</a>
+          </div>
+          <div>
           <p>A possible match is a lead, not an identification. Hand-over happens only at the posko desk, in person, with an ID. The village, posko and people in this demo are invented.</p>
+          <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
+          </div>
         </div>
       </footer>
     </main>
