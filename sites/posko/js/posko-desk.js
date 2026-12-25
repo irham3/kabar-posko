@@ -46,6 +46,8 @@ export class PoskoDesk {
       "Board code": check.entry.board,
       "Name on the board": check.entry.name,
       "Age": check.entry.ageBand,
+      "Here since": check.entry.since,
+      ...(NameKey.mayBeChild(check.entry.ageBand) && { "Before you confirm": "Find this board code in the register at the desk and check that it is the person in front of you." }),
       "Collected by": args.collectedBy,
       "ID checked at the desk": "Yes",
     };

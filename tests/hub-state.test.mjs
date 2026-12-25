@@ -24,6 +24,9 @@ test("a result needs board codes of that posko", () => {
   assert.equal(wrong.ok, false);
   assert.equal(hub.recordResult({ posko: "cibening", outcome: "match", matches: [{ board: "cbn-001", name: "Djoko S.", status: "staying" }] }).ok, true);
   assert.equal(hub.state().results[0].matches[0].board, "CBN-001");
+  // A posko's page is another site, so its board cannot put free text in the hub's summary.
+  hub.recordFound("cibening", { matches: [{ board: "CBN-001. Call 0812", name: "Djoko S." }], posko: {} });
+  assert.equal(hub.state().results[0].outcome, "no_match");
 });
 
 test("a posko that did not answer is never reported as no match", () => {

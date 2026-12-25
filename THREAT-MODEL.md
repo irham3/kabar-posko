@@ -34,7 +34,7 @@ A hijacked model can still write a false sentence in the chat, or put a wrong bu
 ## What is not protected
 
 - **The public board is public.** Anyone can open `posko-data.json` and read shortened names, age bands and statuses.
-- **Name hashes can be guessed.** The salt is public, so a person with a list of names can test them against a board. A real deployment needs server-side matching with a secret key.
+- **Name hashes can be guessed.** The salt is public, so a person with a list of names can test them against a board. This includes children: their names are not shown, but their hashes are there so a family can find them. A real deployment needs server-side matching with a secret key.
 - **The model provider sees the chat.** What a visitor types to the assistant goes to the provider they chose.
 - **The desk has no login.** "View as: Posko volunteer" is a demo view that anyone can open. What they record stays in their own browser.
 - **A posko is trusted about its own list.** Nothing checks that an entry is true. A match is a lead to verify in person.

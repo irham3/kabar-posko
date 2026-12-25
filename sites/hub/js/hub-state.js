@@ -142,9 +142,11 @@ export class HubState {
       this.results[id] = { outcome: "failed", matches: [], note: "Its page did not answer. Try again later or open the posko's page." };
       return;
     }
+    // Another site wrote this board, so an entry without a real board code is left out.
+    const valid = found.matches.filter(match => HubState.validCode(match.board, this.prefixOf(id)));
     this.results[id] = {
-      outcome: found.matches.length ? "match" : "no_match",
-      matches: found.matches.map(match => ({ board: match.board, name: match.name, ageBand: match.ageBand, status: match.status, ...(match.movedTo ? { movedTo: match.movedTo } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
+      outcome: valid.length ? "match" : "no_match",
+      matches: valid.map(match => ({ board: match.board, name: match.name, ageBand: match.ageBand, status: match.status, ...(match.movedTo ? { movedTo: match.movedTo } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
       note: found.posko.deskHours ? `Desk hours ${found.posko.deskHours}.` : "",
     };
   }
