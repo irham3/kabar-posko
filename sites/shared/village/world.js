@@ -21,7 +21,7 @@ const M = {
   wall: std(0x8c7c66), wall2: std(0x3f6164), white: std(0xc9c6bb, 0.7), clay: std(0x8a3a22, 0.75), zinc: std(0x6d7a80, 0.45, 0.55),
   wood: std(0x5a3a22), earth: std(0x3a2d20, 1), leaf: new THREE.MeshStandardMaterial({ color: 0x1d4a2a, roughness: 0.7, side: THREE.DoubleSide }),
   tarp: new THREE.MeshStandardMaterial({ color: 0x1f5fc4, roughness: 0.45, side: THREE.DoubleSide }), glass: std(0x10161c, 0.2),
-  dome: std(0x1d8a6c, 0.25, 0.65), skin: std(0xb67a53, 0.8), hair: std(0x14100d, 0.6), rubber: std(0xc4521e, 0.6),
+  dome: std(0x1f7a60, 0.62, 0.15), skin: std(0xb67a53, 0.8), hair: std(0x14100d, 0.6), rubber: std(0xc4521e, 0.6),
 };
 
 function mesh(geometry, material, parent, x = 0, y = 0, z = 0) {

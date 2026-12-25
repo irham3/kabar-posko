@@ -214,6 +214,9 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 /* Assistant. The runtime reads these variables for its chat, settings and agents. White
    text sits on --ns-primary and --ns-accent, so both keep 4.5:1 with white. */
 .assistant { display: grid; gap: 12px; }
+/* A clipboard: hardboard edge, steel clip. */
+section.assistant { position: relative; border: 14px solid #7a5230; border-top-width: 34px; border-radius: 10px; }
+section.assistant::before { content: ""; position: absolute; left: calc(50% - 70px); top: -46px; width: 140px; height: 40px; border-radius: 10px 10px 4px 4px; background: radial-gradient(circle at 50% 13px, #3a2614 6px, transparent 7px), linear-gradient(#d3d8dc, #8b939b 70%, #6c747c); box-shadow: 0 6px 8px -3px #0009; }
 .assistant-note { color: var(--muted); font-size: 0.875rem; }
 #agent-app {
   --ns-font: var(--font);

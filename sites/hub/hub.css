@@ -82,6 +82,21 @@
 .child-rule { font-size: 0.9375rem; background: #e9d9ad; border-radius: 4px; padding: 6px 10px; margin-top: 4px; }
 .card-note { font-size: 0.875rem; }
 
+/* Each reply comes on that posko's own board: pinned paper, chalk, whiteboard. */
+.result-card[data-posko="sukamaju"] { position: relative; padding-top: 36px; background: #fbf6e6 repeating-linear-gradient(transparent 0 27px, #4a77b52e 27px 28px); border-radius: 0; rotate: -0.8deg; }
+.result-card[data-posko="sukamaju"]::before { content: ""; position: absolute; left: calc(50% - 7px); top: 10px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9a86, #b3341b 60%); box-shadow: 0 3px 3px #0006; }
+.result-card[data-posko="alikhlas"] { background: #17352b radial-gradient(120% 80% at 20% 10%, #ffffff12, transparent 60%); color: #f4f1e3; border: 10px solid #6b4522; box-shadow: 0 20px 34px -14px #000d, inset 0 0 24px #0006; }
+.result-card[data-posko="alikhlas"] :is(.muted, .card-head a) { color: #e3eadf; }
+.result-card[data-posko="alikhlas"] .outcome { color: #e3eadf; }
+.result-card[data-posko="alikhlas"].outcome-match .outcome { color: #ffd968; }
+.result-card[data-posko="alikhlas"] .match { border-color: #f4f1e340; }
+.result-card[data-posko="alikhlas"] .match .button.quiet { color: #f4f1e3; border-color: #f4f1e380; }
+.result-card[data-posko="alikhlas"] .match .button.quiet:hover { background: #ffffff1f; }
+.result-card[data-posko="alikhlas"] .child-rule { color: var(--ink); }
+.result-card[data-posko="cibening"] { background: linear-gradient(170deg, #f7f8f4, #dfe3dd); border: 8px solid #8b939b; border-radius: 8px; }
+.result-card .match .who { font: 700 1.35rem var(--hand); }
+.result-card:not([data-posko="alikhlas"]) .match .who { color: var(--pen); }
+
 /* The claim tag. */
 .handover { grid-template-columns: 1fr minmax(0, 24rem); align-items: center; }
 .handover > div { grid-column: 2; }
@@ -97,7 +112,28 @@
 
 /* Leads and notice are sheets of paper. */
 .keep-safe { min-height: 70svh; }
-.keep-safe .grid-2 { width: min(1000px, 100%); margin-inline: auto; }
+.keep-safe .grid-2 { width: min(1000px, 100%); margin-inline: auto; align-items: start; }
+
+/* Pinned leads hang from a plank, as evacuee tags do at the desk. */
+.rack { background: linear-gradient(175deg, #4a2d18, #35200f); color: #f6ecd6; border: 1px solid #6b4522; border-radius: 3px; padding: 18px 22px 20px; box-shadow: 0 24px 34px -16px #000d; }
+.rack .hint { color: #e2d3b4; margin-top: 4px; }
+.rack .leads { gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); margin: 16px 0 -96px; }
+.rack .leads li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; margin-bottom: 24px; padding: 44px 16px 18px; background: #e7cf98; color: #2b1d0b; text-align: center; clip-path: polygon(24% 0, 76% 0, 100% 26px, 100% 100%, 0 100%, 0 26px); }
+.rack .leads li::before { content: ""; position: absolute; top: 12px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #22160a; box-shadow: 0 0 0 4px #b99b62; }
+.rack .leads .tag { background: none; clip-path: none; padding: 0; font: 400 1.6rem var(--display); }
+.rack .leads .tag::before { display: none; }
+.rack .leads a { color: inherit; }
+.rack .leads .button { grid-column: auto; justify-self: center; color: inherit; border-color: #5e471f; }
+.rack .leads .blank { max-width: 15rem; min-height: 124px; align-content: center; color: #5e471f; }
+
+/* The notice is a poster: taped up, with the number on strips to tear off. */
+.poster { position: relative; background: #fbf6e6; color: var(--ink); padding: 28px 24px 0; display: grid; gap: 12px; rotate: 0.6deg; box-shadow: 0 24px 34px -16px #000d; }
+.poster::before, .poster::after { content: ""; position: absolute; top: -12px; width: 84px; height: 26px; background: #e6d9a8d9; rotate: -5deg; }
+.poster::before { left: 18px; }
+.poster::after { right: 18px; rotate: 6deg; }
+.tear { display: grid; grid-template-columns: repeat(7, 1fr); margin: 8px -24px 0; border-top: 2px dashed #1d243055; }
+.tear span { writing-mode: vertical-rl; justify-self: stretch; display: grid; place-items: center; height: 116px; overflow: hidden; white-space: nowrap; font: 700 1rem var(--hand); color: var(--pen); }
+.tear span + span { border-left: 1px solid #1d243055; }
 
 /* What each posko is short of, hung up as tarpaulins. */
 .shortage { min-height: 100svh; }
@@ -149,8 +185,7 @@
   .plate > div { padding: 4px 6px; }
   .plate strong { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); line-height: 1.2; }
   .plate small { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); }
-  .leads li { grid-template-columns: auto minmax(0, 1fr); }
-  .leads li .button { grid-column: 1 / -1; justify-self: start; }
+  .rack { margin-bottom: 88px; }
 }
 
 /* The 404 page. */

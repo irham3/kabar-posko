@@ -144,8 +144,8 @@ export class HubView {
     const leads = HubView.app.hub.leads();
     if (!leads.length) {
       const empty = document.createElement("li");
-      empty.className = "hint";
-      empty.textContent = "No leads pinned yet.";
+      empty.className = "blank";
+      empty.textContent = "No leads pinned yet";
       list.replaceChildren(empty);
       return;
     }
@@ -179,11 +179,16 @@ export class HubView {
   static renderNotice() {
     const { hub } = HubView.app;
     const body = document.getElementById("notice-body");
+    const phone = document.getElementById("search-phone").value;
+    document.getElementById("notice-tear").replaceChildren(...Array.from({ length: 7 }, () => {
+      const strip = document.createElement("span");
+      strip.textContent = phone.trim() || "your number";
+      return strip;
+    }));
     body.hidden = !hub.notice;
     if (!hub.notice) {
       return;
     }
-    const phone = document.getElementById("search-phone").value;
     document.getElementById("notice-id").textContent = hub.noticeFor("indonesian", phone);
     document.getElementById("notice-en").textContent = hub.noticeFor("english", phone);
     document.getElementById("notice-hint").textContent = phone.trim()

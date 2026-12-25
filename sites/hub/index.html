@@ -119,12 +119,12 @@
 
       <section class="scene keep-safe" data-shot="handover" aria-label="Your leads and notice">
         <div class="grid-2">
-          <section class="panel" id="leads" aria-labelledby="leads-title">
+          <section class="rack" id="leads" aria-labelledby="leads-title">
             <h2 id="leads-title">Your leads</h2>
             <p class="hint">Pinned in this browser. Bring the board code and an ID to the desk.</p>
             <ul class="leads" id="lead-list"></ul>
           </section>
-          <section class="panel" id="notice" aria-labelledby="notice-title">
+          <section class="poster" id="notice" aria-labelledby="notice-title">
           <h2 id="notice-title">Notice to share</h2>
           <p class="hint" id="notice-hint">Ask the assistant to write a notice for group chats. Your phone number is added here, in this browser.</p>
           <div id="notice-body" hidden>
@@ -136,6 +136,7 @@
             <button class="button quiet" type="button" id="copy-en">Copy the English notice</button>
             <p class="status-line" id="notice-status" role="status"></p>
           </div>
+          <div class="tear" id="notice-tear" aria-hidden="true"></div>
           </section>
         </div>
       </section>
