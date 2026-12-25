@@ -28,7 +28,7 @@ Earlier tools such as Google Person Finder gathered the records in one store per
 
 Then press **Posko volunteer** under "View as" to see the same match from the desk, with its code filled in.
 
-This search needs no AI key. The chat assistants do: open **AI model settings** under a chat and add your own key for any OpenAI-compatible provider. The posko, the people and the needs are invented, and the pages say so.
+This search needs no AI key. The chat assistants do: press **Set up the assistant** and add your own key for any OpenAI-compatible provider, or point it at a model on your own computer. The posko, the people and the needs are invented, and the pages say so.
 
 ![The answer: one posko has a possible match, shown over its building and on its reply slip](docs/screenshots/4-hub-results.png)
 
@@ -86,7 +86,7 @@ Each requirement with its evidence is in [docs/submission.md](docs/submission.md
 | --- | --- |
 | Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
 | Board search, name matching, hand-over rules | Real code with tests |
-| Model calls | Real, with the visitor's own key. The capped proxy in `proxy/` is not deployed |
+| Model calls | Real, with the visitor's own key. [Tried with a small local model](docs/submission.md#runs-with-a-real-model), not yet with Otari. The capped proxy in `proxy/` is not deployed |
 | Posko lists, people, the village | Invented demo data |
 | Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
 
@@ -116,7 +116,7 @@ More in [THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](SECURITY.md). How t
 
 ## What comes next
 
-1. Run the chat with a real model and record what it does. So far the tests use scripted model replies.
+1. Run the chat on larger models, starting with Otari's default. So far it has run on one very small local model, which missed the board code in one of six searches.
 2. Try it with a volunteer at a real posko desk. No one has used it in the field yet.
 3. Let a posko publish its next list from the page. Today a volunteer downloads a file and replaces it on the site.
 
