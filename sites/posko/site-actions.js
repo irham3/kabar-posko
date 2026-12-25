@@ -30,7 +30,8 @@ class SiteActions {
       name: "get_posko_state",
       description: "Read this posko's name, address, desk hours, when the board was last updated, what it needs, how many people are registered by status, the page link, and what is waiting in this browser. Changes nothing. Call it before answering about the posko itself.",
       effect: "read",
-      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      // Small models often add an argument here. A read that ignores it is better than a refusal.
+      inputSchema: { type: "object", properties: {} },
       execute: () => App.desk.state(App.link),
     };
   }

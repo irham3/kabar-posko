@@ -129,6 +129,7 @@ class SiteBuilder {
       VOLUNTEER_URL: `${partners.at(-1).site}?view=volunteer#desk`,
       PARTNER_TOOLS: partners.map(partner => `"${partner.network}"`).join(", "),
       LINK_LABELS: partners.map(partner => `"${partner.network}": "${partner.name}"`).join(",\n        "),
+      ASK_TOOLS: partners.map(partner => partner.tool).join(", "),
       PARTNER_LINES: partners.map(partner => `- ${partner.tool} is ${partner.name}.`).join("\n"),
       JSON_LD: SiteBuilder.jsonLd({
         "@context": "https://schema.org",
@@ -148,7 +149,7 @@ class SiteBuilder {
       network,
       frontMan: "cari_kerabat",
       description: "Ask every posko at once whether a missing relative is registered there.",
-      agentTools: ["get_hub_state", "name_variants", "record_result", "pin_lead", "remove_lead", "show_notice"],
+      agentTools: ["get_hub_state", "name_variants", "record_result", "pin_lead", "unpin_lead", "show_notice"],
       peers: partners.map(partner => partner.origin),
       peerNote: `Asks the visitor on a consent card before each call. Partners: ${partners.map(partner => `${partner.name} (${partner.origin}) answers from its own public board`).join("; ")}.`,
     });

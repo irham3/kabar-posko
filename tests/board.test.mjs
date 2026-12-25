@@ -28,6 +28,9 @@ test("a search in the new spelling finds the old spelling, with its status", asy
   );
   const tooYoung = await Board.find(board, { name: "Joko Santoso", age: 30 });
   assert.equal(tooYoung.matches.length, 0);
+  // An assistant gets the careful wording with a match, and only then.
+  assert.equal(found.answerWith, Board.POSSIBLE_MATCH);
+  assert.equal("answerWith" in tooYoung, false);
 });
 
 test("a child match carries the hand-over rule, and a moved person says where", async () => {

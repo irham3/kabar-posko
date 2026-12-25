@@ -31,6 +31,12 @@ export class Board {
   };
 
   /**
+   * How an assistant must word a match. It travels with the result, because a small model
+   * otherwise turns a match on a name into "registered" or "confirmed".
+   */
+  static POSSIBLE_MATCH = "Call this a possible match. Two people can share a name, so only the desk can confirm who it is.";
+
+  /**
    * What a family must do before a child is handed over.
    */
   static CHILD_RULE = "Someone who may match is a child, or has no age recorded. Hand-over happens only at the desk, in person, after an ID check and a talk with the child.";
@@ -175,7 +181,7 @@ export class Board {
    *
    * :param board: The public board.
    * :param query: {name, age}; age is optional.
-   * :return: A promise of {ok: true, posko, matches, more} or {ok: false, reason, field}.
+   * :return: A promise of {ok: true, posko, matches, more, answerWith?} or {ok: false, reason, field}.
    */
   static async find(board, query) {
     const wanted = await Board.hashedKeys(query.name, board.id);
@@ -197,6 +203,7 @@ export class Board {
       posko: { id: board.id, name: board.name, deskHours: board.deskHours, updated: board.updated },
       matches,
       more: Math.max(0, scored.length - matches.length),
+      ...(matches.length && { answerWith: Board.POSSIBLE_MATCH }),
     };
   }
 
