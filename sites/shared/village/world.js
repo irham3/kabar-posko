@@ -127,6 +127,10 @@ const SKY = new THREE.ShaderMaterial({
     }`,
 });
 
+// The scene draws about 30 times a second: the page stays open for a long time, and 60 only adds heat.
+// A little under 1/30 s, so a frame that comes slightly early is not skipped.
+const FRAME_GAP = 0.028;
+
 export function createWorld(canvas, still) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
@@ -346,6 +350,7 @@ export function createWorld(canvas, still) {
   addEventListener("pointermove", e => { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; });
 
   function render(seconds) {
+    if (seconds - last < FRAME_GAP) return;
     const t = still ? 4 : seconds, dt = Math.min(0.05, seconds - last); last = seconds;
     const w = canvas.clientWidth, h = canvas.clientHeight, key = `${w}x${h}`;
     if (key !== size) { size = key; const ratio = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); composer.setPixelRatio(ratio); composer.setSize(w, h); camera.aspect = w / h; }
