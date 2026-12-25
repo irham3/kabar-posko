@@ -61,6 +61,8 @@ sequenceDiagram
 | Family phone number | no | no | no |
 | Name hash | yes | yes, salted with a public salt | no |
 
+The optional assistants send your chat to the AI provider you choose. On a posko site that includes full names in a list of arrivals pasted into the chat. The arrivals form does the same job without a model and keeps the list in the browser.
+
 ## Challenge requirements
 
 | Requirement or criterion | Where it is met |
@@ -107,7 +109,7 @@ To add a posko, copy `data/posko/sukamaju.json`, edit it and add it to `config/s
 ## Limits
 
 - It needs an internet connection at the posko and for the family. It does not help while the network is down.
-- Anyone can read the public board, and someone with a list of names could test them against its hashes.
+- Anyone can read the public board, and someone with a list of names could test them against its hashes, children's names included.
 - Two desks on two laptops do not see each other's drafts.
 - The runtime allows four partner calls per message, so one message asks at most four posko.
 - A match is a lead, not an identification.

@@ -28,9 +28,9 @@ test("titles are not part of the key, and different names stay apart", () => {
 
 test("the board shows a masked name and an age band, never the full name or age", () => {
   assert.equal(NameKey.display("Siti Rahmawati", 34), "Siti R.");
-  assert.equal(NameKey.display("Muhammad Rizki Pratama", 8), "Muhammad (child)");
+  assert.equal(NameKey.display("Muhammad Rizki Pratama", 8), "Child, name withheld");
   assert.equal(NameKey.display("Sumarni", 64), "Sum…");
-  assert.equal(NameKey.display("Adi", 9), "A… (child)");
+  assert.equal(NameKey.display("Darto", null), "Name withheld, age not recorded");
   assert.equal(NameKey.ageBand(17), "13-17");
   assert.equal(NameKey.ageBand(18), "18-29");
   assert.equal(NameKey.ageBand(60), "60+");

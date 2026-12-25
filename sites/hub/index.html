@@ -59,11 +59,11 @@
               </div>
               <div class="ask-more">
                 <label for="search-age">Their age (optional) <input type="text" id="search-age" name="age" inputmode="numeric" maxlength="3" autocomplete="off"></label>
-                <label for="search-phone">Phone for your notice (optional) <input type="tel" id="search-phone" maxlength="20" autocomplete="tel"></label>
+                <label for="search-phone">Your phone, for a notice (optional) <input type="tel" id="search-phone" maxlength="20" autocomplete="tel"></label>
               </div>
             </form>
           </search>
-          <p class="lede">Each evacuation post (<i lang="id">posko</i>) keeps its own list. This demo asks three invented ones, and only after you press the button.</p>
+          <p class="lede">After a flood, each evacuation post (<i lang="id">posko</i>) keeps its own list of people. This page asks all of them, by search or through <a href="#agents">AI agents that question each posko's own agent</a>. The three posko in this demo are invented.</p>
           <p class="try">Try it: <button type="button" class="chip" data-try="Joko Santoso" data-age="67">Joko Santoso, 67</button></p>
           <p class="status-line" id="search-status" role="status"></p>
           <p class="variants" id="search-variants"></p>
@@ -74,34 +74,34 @@
       <div id="how">
         <section class="scene desk" data-shot="desk" aria-labelledby="desk-title">
           <div>
-            <div class="copy"><h2 id="desk-title">The list stays in the book at the desk</h2><p>A volunteer writes down who arrives. Full names and exact ages stay with that posko and are never published or sent to this hub.</p></div>
+            <div class="copy"><h2 id="desk-title">The list stays in the book at the desk</h2><p>A volunteer writes down who arrives. Full names and exact ages stay with that posko and are never published or sent to Kabar Posko.</p></div>
             <div class="ledger"><h3>Arrivals, an example page</h3><ul>
               <li><span>Djoko Santoso</span><span>67</span><span>staying</span></li>
-              <li><span>Siti Aminah</span><span>34</span><span>staying</span></li>
-              <li><span>Budi Hartono</span><span>41</span><span>staying</span></li>
-              <li><span>Kartini</span><span>62</span><span>staying</span></li>
+              <li><span>Rudi Hartono</span><span>46</span><span>staying</span></li>
+              <li><span>Sumarni</span><span>64</span><span>staying</span></li>
+              <li><span>Teguh Prasetyo</span><span>37</span><span>staying</span></li>
             </ul></div>
           </div>
         </section>
 
         <section class="scene board-scene" data-shot="board" aria-labelledby="board-title">
           <div class="copy">
-            <h2 id="board-title">The board outside says less</h2>
-            <p>What goes online is a board code, a shortened name, an age band and a hash of the name's spelling.</p>
-            <dl class="hash"><dt>Anyone can read</dt><dd id="example-public">CBN-001 · Djoko S. · 60+</dd><dt>Name hash</dt><dd class="mono" id="example-hash">computed in your browser</dd></dl>
+            <h2 id="board-title">The public board shows less</h2>
+            <p>What goes online is a board code, a shortened name, an age range and a scrambled code of the name, used only for matching.</p>
+            <dl class="hash"><dt>Anyone can read</dt><dd id="example-public">CBN-001 · Djoko S. · 60+</dd><dt>Scrambled name</dt><dd class="mono" id="example-hash">computed in your browser</dd></dl>
           </div>
           <div class="white"><h3>Who is here</h3><ul>
               <li><span class="code">CBN-001&nbsp;&nbsp;</span>Djoko S<span class="cut">antoso</span><span class="keep">.</span><span class="age"><span class="cut">67</span><span class="keep">60+</span></span></li>
-              <li><span class="code">CBN-002&nbsp;&nbsp;</span>Siti A<span class="cut">minah</span><span class="keep">.</span><span class="age"><span class="cut">34</span><span class="keep">18-59</span></span></li>
-              <li><span class="code">CBN-003&nbsp;&nbsp;</span>Budi H<span class="cut">artono</span><span class="keep">.</span><span class="age"><span class="cut">41</span><span class="keep">18-59</span></span></li>
-              <li><span class="code">CBN-004&nbsp;&nbsp;</span>Kar<span class="cut">tini</span><span class="keep">…</span><span class="age"><span class="cut">62</span><span class="keep">60+</span></span></li>
+              <li><span class="code">CBN-002&nbsp;&nbsp;</span>Rudi H<span class="cut">artono</span><span class="keep">.</span><span class="age"><span class="cut">46</span><span class="keep">40-49</span></span></li>
+              <li><span class="code">CBN-003&nbsp;&nbsp;</span>Sum<span class="cut">arni</span><span class="keep">…</span><span class="age"><span class="cut">64</span><span class="keep">60+</span></span></li>
+              <li><span class="code">CBN-004&nbsp;&nbsp;</span>Teguh P<span class="cut">rasetyo</span><span class="keep">.</span><span class="age"><span class="cut">37</span><span class="keep">30-39</span></span></li>
             </ul></div>
         </section>
 
         <section class="scene question" id="results" data-shot="question" aria-labelledby="results-title">
           <div class="copy">
             <h2 id="results-title">Each posko checks its own list</h2>
-            <p>The posko get the name you typed and an approximate age. Your phone number is never sent. Old and new spellings match.</p>
+            <p>Each posko gets the name you typed and an approximate age. Your phone number is never sent. Older Indonesian spellings match too: Djoko finds Joko.</p>
           </div>
           <div class="slips">
             <p class="sent" id="results-for"></p>
@@ -110,6 +110,25 @@
         </section>
       </div>
 
+      <section class="scene agents" id="agents" data-shot="question" aria-labelledby="agents-title">
+        <div class="copy">
+          <h2 id="agents-title">Or let AI agents ask for you</h2>
+          <p>The search checks the boards for one name. The assistant lets you ask in your own words: it questions each posko's agent, gathers the replies and can write a notice for group chats. Each agent looks only at its own board, and you allow every question before it is sent.</p>
+          <p><a class="go" href="#assistant">Ask the assistant (needs an AI key)</a></p>
+        </div>
+        <figure class="log">
+          <figcaption><strong>A recorded conversation</strong> 25 Dec 2026, this demo on one laptop, model qwen3 1.7B. Answers are shortened, not reworded. <a href="https://github.com/irham3/kabar-posko/blob/main/docs/agent-recording.md">Read all of it</a></figcaption>
+          <ol>
+            <li class="family"><b>Family</b><span>I am looking for my father Joko Santoso, about 67</span></li>
+            <li><b>Assistant, to all three posko</b><span>Is Joko Santoso, about 67, registered? <em>The family allowed all three</em></span></li>
+            <li><b>Balai Desa Sukamaju's agent</b><span>No one on this board matches.</span></li>
+            <li><b>Masjid Al-Ikhlas's agent</b><span>The board does not have a match for this request.</span></li>
+            <li class="found"><b>SDN 2 Cibening's agent</b><span>Board Code: CBN-001 … The name "Djoko S." may match "Joko Santoso" but could be a variation. The desk can confirm the exact identity.</span></li>
+            <li><b>Assistant, to the family</b><span>Bring an ID and the board code CBN-001 to the desk during the specified hours … No matches were found at other poskos</span></li>
+          </ol>
+        </figure>
+      </section>
+
       <section class="scene handover" data-shot="handover" aria-labelledby="handover-title">
         <div>
           <div class="copy"><h2 id="handover-title">Take the code and an ID to the desk</h2><p>Two people can share a name, so a volunteer checks the register with you. Before a child leaves with anyone, the volunteer talks with the child too.</p></div>
@@ -117,17 +136,17 @@
         </div>
       </section>
 
-      <section class="scene keep-safe" data-shot="handover" aria-label="Your leads and notice">
+      <section class="scene keep-safe" id="saved" data-shot="handover" aria-label="Your saved matches and notice" hidden>
         <div class="grid-2">
-          <section class="panel" id="leads" aria-labelledby="leads-title">
-            <h2 id="leads-title">Your leads</h2>
-            <p class="hint">Pinned in this browser. Bring the board code and an ID to the desk.</p>
+          <section class="rack" id="leads" aria-labelledby="leads-title">
+            <h2 id="leads-title">Your saved matches</h2>
+            <p class="hint">Saved in this browser only.</p>
             <ul class="leads" id="lead-list"></ul>
           </section>
-          <section class="panel" id="notice" aria-labelledby="notice-title">
+          <section class="poster" id="notice" aria-labelledby="notice-title">
           <h2 id="notice-title">Notice to share</h2>
-          <p class="hint" id="notice-hint">Ask the assistant to write a notice for group chats. Your phone number is added here, in this browser.</p>
-          <div id="notice-body" hidden>
+          <p class="hint" id="notice-hint"></p>
+          <div id="notice-body">
             <h3 class="notice-lang">Bahasa Indonesia</h3>
             <p class="notice-text" id="notice-id" lang="id"></p>
             <button class="button quiet" type="button" id="copy-id">Copy the Indonesian notice</button>
@@ -136,19 +155,20 @@
             <button class="button quiet" type="button" id="copy-en">Copy the English notice</button>
             <p class="status-line" id="notice-status" role="status"></p>
           </div>
+          <div class="tear" id="notice-tear" aria-hidden="true"></div>
           </section>
         </div>
       </section>
 
       <section class="scene shortage" id="posko-list" data-shot="needs" aria-labelledby="posko-list-title">
-        <div class="copy"><h2 id="posko-list-title">Going there? Carry what is missing.</h2><p>Each posko is its own website, with its own board, assistant and list of what it is short of.</p></div>
+        <div class="copy"><h2 id="posko-list-title">Going there? Bring what they need.</h2><p>Each posko is its own website, with its own board, assistant and list of what it is short of.</p></div>
         <ul class="tarps" id="posko-links"></ul>
       </section>
 
       <section class="assistant" id="assistant" data-shot="needs" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the assistant</h2>
-        <p>The assistant asks each posko's own assistant, one by one, after you agree on a card that shows the question. It can put the answers on the board above and write a notice to share.</p>
-        <p class="assistant-note">Your messages go to the AI provider you choose, and the question each card shows goes to that posko's site. Your phone number never does. A very small model can miss a step. If a posko has no answer in the chat, use the search above.</p>
+        <p>Tell it who you are looking for. It asks each posko's own agent after you allow the question, gathers the answers and can write a notice for group chats. <a href="#agents">See a recorded conversation</a>.</p>
+        <p class="assistant-note">Your messages go to the AI provider you choose, and the question each card shows goes to that posko's site. Your phone number never does. Smaller AI models may skip a posko. If one has no answer in the chat, use the search above.</p>
         <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the search above still works.</p>
         <details class="assistant-setup" id="assistant-setup">
           <summary>Set up the assistant</summary>
@@ -171,8 +191,8 @@
           <a class="go" href="#hub-title">Ask a name</a>
           </div>
           <div>
-          <p>A possible match is a lead, not an identification. Hand-over happens only at the posko desk, in person, with an ID. The village, posko and people in this demo are invented.</p>
-          <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it calls each posko's network by URL. There is no central list of people.</p>
+          <p>A possible match still has to be confirmed at the desk. Hand-over happens only at the posko desk, in person, with an ID. The village, posko and people in this demo are invented.</p>
+          <p>Kabar Posko is an open agentic website. Its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and it contacts each posko's agents at their own web address. There is no central list of people.</p>
           </div>
         </div>
       </footer>

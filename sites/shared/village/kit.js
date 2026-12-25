@@ -290,7 +290,7 @@ export const goods = {
   mat(part, x, y, z, color) {
     part.box(1.5, 0.02, 0.8, color, { at: [x, y, z] });
     for (let i = -3; i <= 3; i++) part.box(0.05, 0.004, 0.8, shade(color, 1.5), { at: [x + i * 0.21, y + 0.013, z] });
-    part.cap(0.09, 0.24, 0xe4ddd0, { at: [x - 0.55, y + 0.08, z], turn: [Math.PI / 2, 0, 0] });
+    part.cap(0.09, 0.24, 0x4d6c92, { at: [x - 0.55, y + 0.08, z], turn: [Math.PI / 2, 0, 0] });
   },
   stove(part, x, y, z) {
     for (const [dx, dz] of [[-0.2, 0], [0.2, 0], [0, -0.2]]) part.box(0.14, 0.14, 0.14, 0x6e3a28, { at: [x + dx, y + 0.07, z + dz] });

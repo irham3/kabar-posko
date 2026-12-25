@@ -127,13 +127,19 @@ export class HubView {
     const pin = document.createElement("button");
     pin.type = "button";
     pin.className = "button quiet small";
-    pin.textContent = "Pin this lead";
+    pin.textContent = "Save this match";
     pin.addEventListener("click", () => {
       HubView.app.hub.pinLead({ posko: partner.id, board: match.board, name: match.name, status: match.status });
       HubView.renderLeads();
+      pin.textContent = "Saved below";
     });
     box.append(tag, who, pin);
     return box;
+  }
+
+  /** Show the saved section once it holds a match or a notice. */
+  static showSaved() {
+    document.getElementById("saved").hidden = document.getElementById("leads").hidden && document.getElementById("notice").hidden;
   }
 
   /**
@@ -142,13 +148,8 @@ export class HubView {
   static renderLeads() {
     const list = document.getElementById("lead-list");
     const leads = HubView.app.hub.leads();
-    if (!leads.length) {
-      const empty = document.createElement("li");
-      empty.className = "hint";
-      empty.textContent = "No leads pinned yet.";
-      list.replaceChildren(empty);
-      return;
-    }
+    document.getElementById("leads").hidden = !leads.length;
+    HubView.showSaved();
     list.replaceChildren(...leads.map(lead => {
       const item = document.createElement("li");
       const tag = document.createElement("span");
@@ -178,12 +179,17 @@ export class HubView {
    */
   static renderNotice() {
     const { hub } = HubView.app;
-    const body = document.getElementById("notice-body");
-    body.hidden = !hub.notice;
+    document.getElementById("notice").hidden = !hub.notice;
+    HubView.showSaved();
     if (!hub.notice) {
       return;
     }
     const phone = document.getElementById("search-phone").value;
+    document.getElementById("notice-tear").replaceChildren(...Array.from({ length: phone.trim() ? 7 : 0 }, () => {
+      const strip = document.createElement("span");
+      strip.textContent = phone;
+      return strip;
+    }));
     document.getElementById("notice-id").textContent = hub.noticeFor("indonesian", phone);
     document.getElementById("notice-en").textContent = hub.noticeFor("english", phone);
     document.getElementById("notice-hint").textContent = phone.trim()

@@ -25,7 +25,7 @@ export class PoskoDesk {
    */
   static HANDOVER_DIALOG = {
     title: "Record this hand-over?",
-    sentence: "The board in this browser will show this person as collected by family. Publish the next list so other families see it.",
+    sentence: "The board in this browser will show this person as collected by family. Export the next list and publish it so other families see it.",
     confirm: "Record hand-over",
     decline: "Don't record",
   };
@@ -46,6 +46,8 @@ export class PoskoDesk {
       "Board code": check.entry.board,
       "Name on the board": check.entry.name,
       "Age": check.entry.ageBand,
+      "Here since": check.entry.since,
+      ...(NameKey.mayBeChild(check.entry.ageBand) && { "Before you confirm": "Find this board code in the register at the desk and check that it is the person in front of you." }),
       "Collected by": args.collectedBy,
       "ID checked at the desk": "Yes",
     };

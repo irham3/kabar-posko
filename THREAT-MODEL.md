@@ -4,12 +4,12 @@
 
 | Asset | How |
 | --- | --- |
-| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name (a one-word name keeps at most three letters), an age band, a status and salted name hashes. |
+| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name (a one-word name keeps at most three letters), an age band, a status and salted name hashes. A list of arrivals pasted into the posko chat goes to the volunteer's AI provider in full; the page says so and points to the form, which keeps it in the browser. |
 | The whole list | The hub asks one question per search and receives only the matches. |
 | The family's phone number | Stays in a page field. The notice carries a slot that the page fills locally. |
 | The visitor's AI key | Kept by the runtime in the browser and sent only to the model router. |
 | Irreversible actions | A hand-over asks for confirmation in the page, outside the model. |
-| Who gets a child | The page tells the desk to check an ID and talk with the child. A person does this, not the software. |
+| Who gets a child | A public board withholds the name of a child, and of anyone with no age recorded. The page tells the desk to check an ID and talk with the child. A person does this, not the software. |
 
 ## Prompt injection
 
@@ -34,7 +34,7 @@ A hijacked model can still write a false sentence in the chat, or put a wrong bu
 ## What is not protected
 
 - **The public board is public.** Anyone can open `posko-data.json` and read shortened names, age bands and statuses.
-- **Name hashes can be guessed.** The salt is public, so a person with a list of names can test them against a board. A real deployment needs server-side matching with a secret key.
+- **Name hashes can be guessed.** The salt is public, so a person with a list of names can test them against a board. This includes children: their names are not shown, but their hashes are there so a family can find them. A real deployment needs server-side matching with a secret key.
 - **The model provider sees the chat.** What a visitor types to the assistant goes to the provider they chose.
 - **The desk has no login.** "View as: Posko volunteer" is a demo view that anyone can open. What they record stays in their own browser.
 - **A posko is trusted about its own list.** Nothing checks that an entry is true. A match is a lead to verify in person.

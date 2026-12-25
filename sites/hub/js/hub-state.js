@@ -142,10 +142,18 @@ export class HubState {
       this.results[id] = { outcome: "failed", matches: [], note: "Its page did not answer. Try again later or open the posko's page." };
       return;
     }
+    // Another site wrote this board, so an entry without a real board code is left out.
+    const valid = found.matches.filter(match => HubState.validCode(match.board, this.prefixOf(id)));
+    if (found.matches.length && !valid.length) {
+      this.results[id] = { outcome: "failed", matches: [], note: "Its board has an entry this page cannot read. Ask at that desk." };
+      return;
+    }
+    const text = value => String(value ?? "").slice(0, 60);
+    const { deskHours } = this.partners.find(partner => partner.id === id);
     this.results[id] = {
-      outcome: found.matches.length ? "match" : "no_match",
-      matches: found.matches.map(match => ({ board: match.board, name: match.name, ageBand: match.ageBand, status: match.status, ...(match.movedTo ? { movedTo: match.movedTo } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
-      note: found.posko.deskHours ? `Desk hours ${found.posko.deskHours}.` : "",
+      outcome: valid.length ? "match" : "no_match",
+      matches: valid.map(match => ({ board: match.board, name: text(match.name), ageBand: text(match.ageBand), status: match.status, ...(match.movedTo ? { movedTo: text(match.movedTo) } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
+      note: deskHours ? `Desk hours ${deskHours}.` : "",
     };
   }
 
@@ -240,7 +248,7 @@ export class HubState {
    * @return {boolean} True for codes such as "SKM-004".
    */
   static validCode(code, prefix) {
-    return new RegExp(`^${prefix}-\\d{3}$`).test(String(code).trim().toUpperCase());
+    return new RegExp(`^${prefix}-\\d{3,6}$`).test(String(code).trim().toUpperCase());
   }
 
   /**
@@ -256,9 +264,10 @@ export class HubState {
     if (failed === results.length) {
       return "No posko answered, so nothing was searched. Check your connection and ask again.";
     }
+    const codes = results.flatMap(result => result.matches ?? []).map(match => match.board).join(", ");
     const silent = failed ? ` ${failed} did not answer, so ask again or go to that desk.` : "";
     return found
-      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match. Check at the desk before you travel.${silent}`
+      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match${codes && `: ${codes}`}. Take the code and your ID to the desk to confirm.${silent}`
       : `No match on the boards that answered. Boards change every day; try another spelling or ask again later.${silent}`;
   }
 
