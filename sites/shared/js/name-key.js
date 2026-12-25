@@ -157,32 +157,29 @@ export class NameKey {
   }
 
   /**
-   * The name a public board shows: the first name and the last name's initial, or the
-   * first name only for a child. A name of one word is the whole name, as many Indonesian
+   * The name a public board shows: the first name and the last name's initial. A child's
+   * name is withheld, and so is one with no age, since that may be a child. A name of one word is the whole name, as many Indonesian
    * names are, so only its first letters are shown.
    *
    * :param name: The full name from the posko's own list.
    * :param age: The age in years, or null when unknown.
-   * :return: The masked name, such as "Siti R.", "Sum…", "Budi (child)" or, with no age,
-   *   "Darto (age not recorded)".
+   * :return: The masked name, such as "Siti R.", "Sum…" or "Child, name withheld".
    */
   static display(name, age) {
     const words = NameKey.nameWords(name);
     if (!words.length) {
       return "Name not recorded";
     }
-    const first = words.length === 1 ? NameKey.shorten(words[0]) : NameKey.capitalise(words[0]);
     if (!Number.isInteger(age)) {
-      // Without an age the person may be a child, so show no more than for a child.
-      return `${first} (age not recorded)`;
+      return "Name withheld, age not recorded";
     }
     if (age < 18) {
-      return `${first} (child)`;
+      return "Child, name withheld";
     }
     if (words.length === 1) {
-      return first;
+      return NameKey.shorten(words[0]);
     }
-    return `${first} ${words[words.length - 1][0].toUpperCase()}.`;
+    return `${NameKey.capitalise(words[0])} ${words[words.length - 1][0].toUpperCase()}.`;
   }
 
   /**

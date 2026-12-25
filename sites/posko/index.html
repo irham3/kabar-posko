@@ -64,7 +64,7 @@
                 <button class="button" type="submit" disabled data-wait>Find on this board</button>
               </div>
               <div class="below">
-                <p class="hint" id="board-name-hint">Old and new spellings match. Demo: everyone here is invented.</p>
+                <p class="hint" id="board-name-hint">Older spellings match too: Djoko finds Joko. Demo: everyone here is invented.</p>
                 <button class="plain" type="reset" id="clear-search" hidden>Clear the search</button>
                 <p class="status-line" id="board-status" role="status"></p>
               </div>
@@ -96,8 +96,8 @@
 
       <section class="scene desk-place" id="desk" aria-labelledby="desk-title">
         <div class="copy">
-          <h2 id="desk-title">For volunteers at the desk</h2>
-          <p>What you add here stays in this browser until you publish the next list. This is a demo role, not a login: anyone can open it.</p>
+          <h2 id="desk-title">Volunteer desk, {{POSKO_TITLE}}</h2>
+          <p>This is the posko's own website, seen as a volunteer. What you add stays in this browser until you export the next list. It is a demo role with no login, so anyone can open it.</p>
         </div>
         <div class="papers">
           <form id="arrivals-form" class="panel" aria-labelledby="arrivals-title" method="post" action="#desk">
@@ -105,7 +105,7 @@
             <div>
               <label for="arrivals-text">Paste the list of new arrivals</label>
               <textarea id="arrivals-text" name="text" maxlength="4000" aria-describedby="arrivals-hint arrivals-error" required></textarea>
-              <p class="hint" id="arrivals-hint">One person per line, numbered or with an age, as in a chat message: "3. Bu Siti Rahmawati, 34 th".</p>
+              <p class="hint" id="arrivals-hint">One person per line, numbered or with an age, as in a chat message: "3. Bu Siti Rahmawati, 34 th" (<i lang="id">th</i> means years).</p>
               <p class="field-error" id="arrivals-error" aria-live="polite"></p>
             </div>
             <div class="form-actions">
@@ -138,18 +138,18 @@
             <button class="button" type="submit" disabled data-wait>Record hand-over</button>
           </form>
           <div class="panel publish">
-            <h3>Publish the next list</h3>
+            <h3>Export the next list</h3>
             <p class="hint" id="publish-summary"></p>
             <div><button class="button quiet" type="button" id="download-list">Download the public list</button></div>
-            <p class="hint">Give the file to whoever looks after this website. It replaces the current posko-data.json, and holds shortened names and name hashes only.</p>
+            <p class="hint">Give the file to whoever looks after this website. It replaces the list on this website. It holds no full names or exact ages.</p>
           </div>
         </div>
       </section>
 
       <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask this posko</h2>
-        <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers add arrivals and record hand-overs.</p>
-        <p class="assistant-note">Your messages and this board's public data go to the AI provider you choose. A hand-over is recorded only after you confirm it.</p>
+        <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers with arrivals and hand-overs.</p>
+        <p class="assistant-note">Your messages and this board's public data go to the AI provider you choose. That includes full names in a list of arrivals pasted into the chat, so add real arrivals with the form on this page: it keeps them in this browser. A hand-over is recorded only after you confirm it.</p>
         <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
         <details class="assistant-setup" id="assistant-setup">
           <summary>Set up the assistant</summary>

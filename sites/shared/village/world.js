@@ -18,7 +18,7 @@ export const light = { sukamaju: 0.7, alikhlas: 0.7, cibening: 0.7, boat: 1, daw
 
 const std = (color, roughness = 0.85, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const M = {
-  wall: std(0x8c7c66), wall2: std(0x3f6164), white: std(0xc9c6bb, 0.7), clay: std(0x8a3a22, 0.75), zinc: std(0x6d7a80, 0.45, 0.55),
+  wall: std(0x8c7c66), wall2: std(0x3f6164), white: std(0xc9c6bb, 0.7), clay: std(0x7d4a35, 0.8), zinc: std(0x6d7a80, 0.45, 0.55),
   wood: std(0x5a3a22), earth: std(0x3a2d20, 1), leaf: new THREE.MeshStandardMaterial({ color: 0x1d4a2a, roughness: 0.7, side: THREE.DoubleSide }),
   tarp: new THREE.MeshStandardMaterial({ color: 0x1f5fc4, roughness: 0.45, side: THREE.DoubleSide }), glass: std(0x10161c, 0.2),
   dome: std(0x1f7a60, 0.62, 0.15), skin: std(0xb67a53, 0.8), hair: std(0x14100d, 0.6), rubber: std(0xc4521e, 0.6),
@@ -163,9 +163,9 @@ export function createWorld(canvas, still) {
   };
   const tent = (group, parent, x, z, turn) => {
     const g = joint(parent, x, 0.32, z); g.rotation.y = turn;
-    roof(g, 2.3, 1.8, 0.7, 2.3, M.tarp, 0, 0.95, 0);
-    for (const sx of [-1.05, 1.05]) for (const sz of [-0.8, 0.8]) cyl(g, 0.03, 0.03, 1, M.wood, sx, 0.5, sz);
-    lantern(group, g, 0, 1.05, 0, 6);
+    roof(g, 2.3, 1.8, 0.7, 2.3, M.tarp, 0, 1.55, 0);
+    for (const sx of [-1.05, 1.05]) for (const sz of [-0.8, 0.8]) cyl(g, 0.03, 0.03, 1.6, M.wood, sx, 0.8, sz);
+    lantern(group, g, 0, 1.6, 0, 6);
     for (let i = 0; i < 3; i++) add(g, { x: -0.65 + i * 0.65, z: rand(-0.3, 0.2), sit: true, scale: 0.9, turn: rand(-0.6, 0.6), act: i === 1 ? "talk" : "idle" });
   };
 

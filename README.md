@@ -61,6 +61,8 @@ sequenceDiagram
 | Family phone number | no | no | no |
 | Name hash | yes | yes, salted with a public salt | no |
 
+The optional assistants send your chat to the AI provider you choose. On a posko site that includes full names in a list of arrivals pasted into the chat. The arrivals form does the same job without a model and keeps the list in the browser.
+
 ## Challenge requirements
 
 | Requirement or criterion | Where it is met |

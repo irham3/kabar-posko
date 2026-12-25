@@ -25,7 +25,7 @@ export class PoskoDesk {
    */
   static HANDOVER_DIALOG = {
     title: "Record this hand-over?",
-    sentence: "The board in this browser will show this person as collected by family. Publish the next list so other families see it.",
+    sentence: "The board in this browser will show this person as collected by family. Export the next list and publish it so other families see it.",
     confirm: "Record hand-over",
     decline: "Don't record",
   };

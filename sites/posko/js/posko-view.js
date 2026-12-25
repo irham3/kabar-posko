@@ -92,7 +92,7 @@ export class PoskoView {
     document.getElementById("board-updated").textContent = wibTime(state.posko.updated);
     const counts = state.counts;
     document.getElementById("board-counts").textContent =
-      `${counts.total} registered: ${counts.staying} staying, ${counts.health_post} at the health post, ${counts.collected} collected, ${counts.moved} moved`;
+      `${counts.total} registered: ${counts.staying} staying, ${counts.health_post} at the health post, ${counts.collected} left with family, ${counts.moved} moved`;
     const list = document.getElementById("board-list");
     list.replaceChildren(...board.residents.map(entry => PoskoView.row(entry, drafts.has(entry.board))));
     const needs = document.getElementById("needs-list");
@@ -170,7 +170,7 @@ export class PoskoView {
     PoskoView.hits = new Set(found.matches.map(match => match.board));
     document.getElementById("clear-search").hidden = false;
     status.textContent = found.matches.length
-      ? `${found.matches.length + found.more} possible ${found.matches.length + found.more === 1 ? "match" : "matches"}, highlighted below. Check at the desk before you travel.`
+      ? `${found.matches.length + found.more} possible ${found.matches.length + found.more === 1 ? "match" : "matches"}, highlighted below. Take the code and your ID to the desk to confirm.`
       : "No one on this board matches that name. Try another spelling, or search every posko.";
     PoskoView.render();
     const first = found.matches[0];

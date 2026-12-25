@@ -256,9 +256,10 @@ export class HubState {
     if (failed === results.length) {
       return "No posko answered, so nothing was searched. Check your connection and ask again.";
     }
+    const codes = results.flatMap(result => result.matches ?? []).map(match => match.board).join(", ");
     const silent = failed ? ` ${failed} did not answer, so ask again or go to that desk.` : "";
     return found
-      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match. Check at the desk before you travel.${silent}`
+      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match${codes && `: ${codes}`}. Take the code and your ID to the desk to confirm.${silent}`
       : `No match on the boards that answered. Boards change every day; try another spelling or ask again later.${silent}`;
   }
 

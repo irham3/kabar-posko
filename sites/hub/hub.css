@@ -21,6 +21,8 @@
 .lede, .try, .hero .status-line, .variants { color: #dbe3ee; font-size: 0.95rem; text-shadow: 0 0 8px #000, 0 0 16px #000; margin: 0; }
 .hero .status-line:empty, .variants:empty { display: none; }
 .hero .status-line { color: #fff; font-weight: 600; }
+.hero .status-line:not(:empty), .variants:not(:empty) { padding: 2px 12px; background: #0b1420d9; border-radius: 4px; }
+.lede a { color: #fff; }
 .chip { font: inherit; font-weight: 600; position: relative; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 4px; background: #f1e7cd; color: var(--ink); text-shadow: none; cursor: pointer; }
 .chip::after { content: ""; position: absolute; inset: -6px 0; }
 .chip:hover { background: var(--lamp); }
@@ -97,6 +99,21 @@
 .result-card .match .who { font: 700 1.35rem var(--hand); }
 .result-card:not([data-posko="alikhlas"]) .match .who { color: var(--pen); }
 
+/* The recorded conversation, written up in the desk's logbook. */
+.agents { grid-template-columns: minmax(0, 24rem) minmax(0, 38rem); justify-content: space-between; align-items: center; gap: 32px clamp(24px, 5vw, 72px); }
+.agents .go { text-shadow: none; }
+.log { margin: 0; padding: 20px 26px 24px; background: #fbf6e6; color: var(--ink); border-radius: 2px 8px 8px 2px; box-shadow: -10px 0 0 #7c1f1a, 0 30px 50px -20px #000; }
+.log figcaption { font-size: 0.875rem; color: var(--ink-2); padding-bottom: 12px; border-bottom: 2px solid #b3341b55; }
+.log figcaption strong { display: block; font: 400 1.15rem var(--display); color: var(--ink); }
+.log a { color: var(--pen); }
+.log ol { list-style: none; margin: 0; padding: 0; }
+.log li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 4px 18px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #4a77b53d; }
+.log li:last-child { border: 0; padding-bottom: 0; }
+.log b { font-size: 0.875rem; font-weight: 600; }
+.log .family span { font: 700 1.3rem/1.3 var(--hand); color: var(--pen); }
+.log .found { background: #ffe27a; box-shadow: 0 0 0 0 transparent, -26px 0 0 #ffe27a, 26px 0 0 #ffe27a; }
+.log em { font-style: normal; font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: #1d6b45; }
+
 /* The claim tag. */
 .handover { grid-template-columns: 1fr minmax(0, 24rem); align-items: center; }
 .handover > div { grid-column: 2; }
@@ -104,15 +121,18 @@
 .hang::before { content: ""; position: absolute; left: 50%; top: -20px; width: 2px; height: 88px; background: #d9b98a; z-index: 1; }
 .claim { position: relative; margin: 56px auto 0; width: min(330px, 100%); padding: 56px 26px 64px; background: #e7cf98; color: #2b1d0b; clip-path: polygon(22% 0, 78% 0, 100% 13%, 100% 100%, 0 100%, 0 13%); transform-origin: 50% 26px; filter: drop-shadow(0 24px 24px #000a); }
 .claim::before { content: ""; position: absolute; top: 16px; left: calc(50% - 12px); width: 24px; height: 24px; border-radius: 50%; background: #22160a; box-shadow: 0 0 0 6px #b99b62; }
-.claim strong { display: block; font: 400 3.2rem var(--display); text-align: center; }
+.claim strong { display: block; font: 500 2.9rem var(--mono); text-align: center; }
 .claim dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 14px 0 0; font-size: 0.95rem; }
 .claim dt { color: #5e471f; }
 .claim dd { margin: 0; font: 700 1.15rem var(--hand); color: var(--pen); }
 .stamp { position: absolute; right: 16px; bottom: 16px; border: 3px double currentColor; border-radius: 6px; padding: 2px 10px; color: #93230c; rotate: -9deg; }
 
 /* Leads and notice are sheets of paper. */
-.keep-safe { min-height: 70svh; }
-.keep-safe .grid-2 { width: min(1000px, 100%); margin-inline: auto; align-items: start; }
+.keep-safe { min-height: 0; }
+.scene[hidden], .rack[hidden], .poster[hidden] { display: none; }
+.poster:has(.tear:empty) { padding-bottom: 24px; }
+.tear:empty { display: none; }
+.keep-safe .grid-2 { width: min(1000px, 100%); margin-inline: auto; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 30rem)); justify-content: center; }
 
 /* Pinned leads hang from a plank, as evacuee tags do at the desk. */
 .rack { background: linear-gradient(175deg, #4a2d18, #35200f); color: #f6ecd6; border: 1px solid #6b4522; border-radius: 3px; padding: 18px 22px 20px; box-shadow: 0 24px 34px -16px #000d; }
@@ -120,11 +140,10 @@
 .rack .leads { gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); margin: 16px 0 -96px; }
 .rack .leads li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; margin-bottom: 24px; padding: 44px 16px 18px; background: #e7cf98; color: #2b1d0b; text-align: center; clip-path: polygon(24% 0, 76% 0, 100% 26px, 100% 100%, 0 100%, 0 26px); }
 .rack .leads li::before { content: ""; position: absolute; top: 12px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #22160a; box-shadow: 0 0 0 4px #b99b62; }
-.rack .leads .tag { background: none; clip-path: none; padding: 0; font: 400 1.6rem var(--display); }
+.rack .leads .tag { background: none; clip-path: none; padding: 0; font: 500 1.6rem var(--mono); }
 .rack .leads .tag::before { display: none; }
 .rack .leads a { color: inherit; }
 .rack .leads .button { grid-column: auto; justify-self: center; color: inherit; border-color: #5e471f; }
-.rack .leads .blank { max-width: 15rem; min-height: 124px; align-content: center; color: #5e471f; }
 
 /* The notice is a poster: taped up, with the number on strips to tear off. */
 .poster { position: relative; background: #fbf6e6; color: var(--ink); padding: 28px 24px 0; display: grid; gap: 12px; rotate: 0.6deg; box-shadow: 0 24px 34px -16px #000d; }
@@ -152,7 +171,7 @@
 .tarp em { font: 600 0.78rem var(--font); padding: 2px 8px; border-radius: 3px; white-space: nowrap; }
 .tarp .urgent em { background: #ffd23f; color: #3a2600; }
 .tarp .needed em { border: 1px solid #fff; }
-.tarp .enough em { color: #cfe0fb; text-decoration: line-through; }
+.tarp .enough em { color: #e3edff; }
 
 
 /* Morning. */
@@ -177,6 +196,7 @@
   .hero { align-content: start; padding-top: 72px; }
   .desk, .handover { grid-template-columns: minmax(0, 1fr); }
   .desk > div, .handover > div { grid-column: 1; }
+  .agents, .log li { grid-template-columns: minmax(0, 1fr); }
   .ledger { font-size: 1rem; }
   .white li { font-size: 1.15rem; }
   .ask-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }

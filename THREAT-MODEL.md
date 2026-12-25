@@ -4,12 +4,12 @@
 
 | Asset | How |
 | --- | --- |
-| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name (a one-word name keeps at most three letters), an age band, a status and salted name hashes. |
+| Full names and exact ages | Removed at build time or at publishing. The public file holds a shortened name (a one-word name keeps at most three letters), an age band, a status and salted name hashes. A list of arrivals pasted into the posko chat goes to the volunteer's AI provider in full; the page says so and points to the form, which keeps it in the browser. |
 | The whole list | The hub asks one question per search and receives only the matches. |
 | The family's phone number | Stays in a page field. The notice carries a slot that the page fills locally. |
 | The visitor's AI key | Kept by the runtime in the browser and sent only to the model router. |
 | Irreversible actions | A hand-over asks for confirmation in the page, outside the model. |
-| Who gets a child | The page tells the desk to check an ID and talk with the child. A person does this, not the software. |
+| Who gets a child | A public board withholds the name of a child, and of anyone with no age recorded. The page tells the desk to check an ID and talk with the child. A person does this, not the software. |
 
 ## Prompt injection
 

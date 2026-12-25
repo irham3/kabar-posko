@@ -36,7 +36,7 @@ test("a search in the new spelling finds the old spelling, with its status", asy
 test("a child match carries the hand-over rule, and a moved person says where", async () => {
   const board = await Board.publish(await source("sukamaju"));
   const child = await Board.find(board, { name: "M. Rizki", age: 8 });
-  assert.equal(child.matches[0].name, "Muhammad (child)");
+  assert.equal(child.matches[0].name, "Child, name withheld");
   assert.equal(child.matches[0].childRule, Board.CHILD_RULE);
   const moved = await Board.find(board, { name: "Rudi Hartono" });
   assert.equal(moved.matches[0].movedTo, "Posko SDN 2 Cibening");
@@ -62,6 +62,6 @@ test("a pasted WhatsApp list becomes arrivals with the next board codes", async 
   const noAge = await Board.find(next, { name: "Budi" });
   assert.equal(noAge.matches[0].childRule, Board.CHILD_RULE);
   const unknown = await Board.entry({ name: "Darto Wiyono", since: "2026-12-20" }, "cibening", "CBN-099");
-  assert.equal(unknown.name, "Darto (age not recorded)");
+  assert.equal(unknown.name, "Name withheld, age not recorded");
   assert.equal((await Board.find({ ...next, residents: [unknown] }, { name: "Darto" })).matches[0].childRule, Board.CHILD_RULE);
 });
