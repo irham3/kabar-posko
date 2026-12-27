@@ -1,5 +1,5 @@
 /* The hub: one night over a flooded village. Words sit on the objects a posko really has:
-   a request slip, the arrivals book, the whiteboard, reply slips, a claim tag, tarpaulins. */
+   a request slip, the whiteboard, reply slips, a claim tag, tarpaulins. */
 /* Hero: the search is a paper request slip. */
 .hero { align-content: start; justify-items: center; padding-top: clamp(64px, 9vh, 100px); }
 .hero-top { display: grid; justify-items: center; gap: 12px; padding-bottom: 10px; text-align: center; width: min(960px, 100%); }
@@ -13,19 +13,19 @@
 .ask-main input[type="search"]:focus-visible { outline: 0; border-color: var(--pen); }
 .ask-main .button { grid-column: 2; grid-row: 1 / span 2; max-width: 9.5em; line-height: 1.2; border-radius: 0 6px 0 0; border-left: 2px dashed #1d243055; background: var(--lamp); color: #241402; }
 .ask-main .button:hover { background: #ffc57f; }
-.ask-more { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 8px 20px 10px; border-top: 2px dashed #1d243033; }
+.ask-more { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 8px 20px 10px; border-top: 2px dashed #1d243033; }
 .ask-more label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; font-size: 0.875rem; color: #55584e; }
 .ask-more input { min-height: 40px; padding: 6px 10px; }
 .ask-more input#search-age { width: 68px; }
-.ask-more input#search-phone { width: 160px; }
-.lede, .try, .hero .status-line, .variants { color: #dbe3ee; font-size: 0.95rem; text-shadow: 0 0 8px #000, 0 0 16px #000; margin: 0; }
+.lede, .hero .status-line, .variants { color: #dbe3ee; font-size: 0.95rem; text-shadow: 0 0 8px #000, 0 0 16px #000; margin: 0; }
 .hero .status-line:empty, .variants:empty { display: none; }
 .hero .status-line { color: #fff; font-weight: 600; }
 .hero .status-line:not(:empty), .variants:not(:empty) { padding: 2px 12px; background: #0b1420d9; border-radius: 4px; }
-.lede a { color: #fff; }
-.chip { font: inherit; font-weight: 600; position: relative; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 4px; background: #f1e7cd; color: var(--ink); text-shadow: none; cursor: pointer; }
+.lede { font-size: 1.15rem; }
+.try { margin: 0; font-size: 0.875rem; color: #55584e; }
+.chip { font: inherit; font-weight: 600; position: relative; min-height: 32px; margin-left: 4px; padding: 0 12px; border: 0; border-radius: 4px; background: #1d2430; color: #f7e9cc; cursor: pointer; }
 .chip::after { content: ""; position: absolute; inset: -6px 0; }
-.chip:hover { background: var(--lamp); }
+.chip:hover { background: #35425c; }
 .chip:active { transform: scale(0.98); }
 
 /* Name plates over the posko, and the light that carries the question. */
@@ -41,15 +41,7 @@
 .plate[data-state="match"] small { color: var(--red); font-weight: 600; }
 .orb { position: fixed; z-index: 2; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #fff3df; box-shadow: 0 0 18px 8px #ffac52aa, 0 0 60px 22px #ff8a2a55; pointer-events: none; }
 
-/* The arrivals book. */
-.desk { grid-template-columns: 1fr minmax(0, 30rem); align-items: center; }
-.desk > div { grid-column: 2; }
-.ledger { margin-top: 28px; position: relative; rotate: 1.2deg; padding: 44px 22px 22px 58px; border-radius: 4px 10px 10px 4px; background: #f1e7cd repeating-linear-gradient(transparent 0 43px, #4a77b53d 43px 44px); color: var(--pen); font: 400 1.2rem/44px var(--hand); box-shadow: 0 30px 50px -20px #000; }
-.ledger::before { content: ""; position: absolute; inset: 0 auto 0 44px; width: 2px; background: #b3341b55; }
-.ledger h3 { position: absolute; top: 8px; left: 58px; font: 400 0.95rem var(--display); color: var(--ink); }
-.ledger ul, .white ul { list-style: none; margin: 0; padding: 0; }
-.ledger li { display: grid; grid-template-columns: 1fr 2.2em 4.5em; gap: 8px; white-space: nowrap; }
-
+.white ul { list-style: none; margin: 0; padding: 0; }
 /* The whiteboard. It rests in its public form; scrolling shows what was cut. */
 .board-scene .white { width: min(560px, 100%); background: linear-gradient(170deg, #f7f8f4, #dfe3dd); color: #14202c; border: 10px solid #8b939b; border-radius: 10px; padding: 18px 22px 22px; box-shadow: 0 34px 60px -22px #000; rotate: -0.8deg; font-family: var(--hand); }
 .white h3 { margin: 0 0 10px; font: 700 1.35rem var(--hand); color: var(--red); text-decoration: underline; text-underline-offset: 6px; }
@@ -58,14 +50,17 @@
 .cut, .code, .keep { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: pre; }
 .cut { --strike: 0%; max-width: 0; opacity: 0; background: linear-gradient(var(--red), var(--red)) no-repeat 0 58% / var(--strike) 3px; }
 .code, .keep { color: var(--pen); }
-.hash { margin: 16px 0 0; }
-.hash dt { font-size: 0.8125rem; color: #b9c6d8; }
-.hash dd { margin: 0 0 8px; font-weight: 600; }
-.hash .mono { font-family: var(--mono); font-weight: 500; font-size: 0.875rem; overflow-wrap: anywhere; }
 
 /* One question out, one reply slip back from each posko. */
-.question { align-content: space-between; }
-.slips { display: grid; justify-items: center; gap: 16px; width: 100%; }
+.question { gap: 20px; }
+.question .copy { max-width: none; }
+.after { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+.after .go { margin: 0; }
+.after .button.quiet { background: #0b1420d9; color: #fff; border-color: #fff9; }
+.after .button.quiet:hover { background: #1c2a40; }
+.see-saved { justify-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 3px; background: rgb(4 9 18 / 0.86); color: #fff; }
+.see-saved[hidden] { display: none; }
+.slips { position: relative; z-index: 1; display: grid; justify-items: center; gap: 16px; width: 100%; }
 .sent { background: #f1e7cd; color: var(--pen); border-radius: 4px; padding: 10px 26px; font: 700 1.4rem var(--hand); box-shadow: 0 20px 34px -14px #000d; text-align: center; }
 .result-board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 56rem; gap: 18px; align-items: start; justify-content: center; width: 100%; }
 .result-card { display: grid; gap: 8px; padding: 20px 24px; background: #f1e7cd; color: var(--ink); border-radius: 4px; box-shadow: 0 20px 34px -14px #000d; }
@@ -102,7 +97,8 @@
 /* The recorded conversation, written up in the desk's logbook. */
 .agents { grid-template-columns: minmax(0, 24rem) minmax(0, 38rem); justify-content: space-between; align-items: center; gap: 32px clamp(24px, 5vw, 72px); }
 .agents .go { text-shadow: none; }
-.log { margin: 0; padding: 20px 26px 24px; background: #fbf6e6; color: var(--ink); border-radius: 2px 8px 8px 2px; box-shadow: -10px 0 0 #7c1f1a, 0 30px 50px -20px #000; }
+.agents .needs-key { width: fit-content; padding: 4px 12px; border-radius: 3px; background: rgb(4 9 18 / 0.86); font-size: 0.95rem; }
+.log { margin: 0; padding: 20px 26px 24px; background: #fbf6e6; color: var(--ink); border-radius: 2px 8px 8px 2px; box-shadow: 0 30px 50px -20px #000; }
 .log figcaption { font-size: 0.875rem; color: var(--ink-2); padding-bottom: 12px; border-bottom: 2px solid #b3341b55; }
 .log figcaption strong { display: block; font: 400 1.15rem var(--display); color: var(--ink); }
 .log a { color: var(--pen); }
@@ -132,13 +128,16 @@
 .scene[hidden], .rack[hidden], .poster[hidden] { display: none; }
 .poster:has(.tear:empty) { padding-bottom: 24px; }
 .tear:empty { display: none; }
+.poster .field { display: grid; gap: 4px; }
+.poster .field input { max-width: 16rem; }
+.poster h2:focus { outline: 0; }
 .keep-safe .grid-2 { width: min(1000px, 100%); margin-inline: auto; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 30rem)); justify-content: center; }
 
 /* Pinned leads hang from a plank, as evacuee tags do at the desk. */
 .rack { background: linear-gradient(175deg, #4a2d18, #35200f); color: #f6ecd6; border: 1px solid #6b4522; border-radius: 3px; padding: 18px 22px 20px; box-shadow: 0 24px 34px -16px #000d; }
 .rack .hint { color: #e2d3b4; margin-top: 4px; }
-.rack .leads { gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); margin: 16px 0 -96px; }
-.rack .leads li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; margin-bottom: 24px; padding: 44px 16px 18px; background: #e7cf98; color: #2b1d0b; text-align: center; clip-path: polygon(24% 0, 76% 0, 100% 26px, 100% 100%, 0 100%, 0 26px); }
+.rack .leads { gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 210px)); margin: 16px 0 0; }
+.rack .leads li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; padding: 44px 16px 18px; background: #e7cf98; color: #2b1d0b; text-align: center; clip-path: polygon(24% 0, 76% 0, 100% 26px, 100% 100%, 0 100%, 0 26px); }
 .rack .leads li::before { content: ""; position: absolute; top: 12px; left: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #22160a; box-shadow: 0 0 0 4px #b99b62; }
 .rack .leads .tag { background: none; clip-path: none; padding: 0; font: 500 1.6rem var(--mono); }
 .rack .leads .tag::before { display: none; }
@@ -177,27 +176,27 @@
 /* Morning. */
 /* The scene stays a picture; every word sits on the solid strip under it. */
 .dawn { align-content: end; padding-bottom: 0; }
+.dawn .links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .dawn .foot { margin-inline: calc(-1 * clamp(18px, 6vw, 96px)); padding: 28px clamp(18px, 6vw, 96px) 24px; background: #0b1524; display: grid; gap: 8px 64px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-.dawn h2 { text-shadow: none; }
-.dawn p { max-width: 60ch; margin: 12px 0 0; text-shadow: none; }
-.dawn .go { margin-block: 16px; color: #20231f; }
-.go { display: inline-block; margin-top: 20px; background: #f1e7cd; color: #20231f; padding: 14px 26px; border-radius: 6px; font-weight: 600; text-decoration: none; box-shadow: 0 16px 30px -12px #000; }
+.dawn p { margin: 0; text-shadow: none; }
+.go { display: inline-block; border: 0; font: inherit; cursor: pointer; margin-top: 20px; background: #f1e7cd; color: #20231f; padding: 14px 26px; border-radius: 6px; font-weight: 600; text-decoration: none; box-shadow: 0 16px 30px -12px #000; }
 #see-answers { margin-top: 0; padding: 10px 20px; }
 .go[hidden] { display: none; }
 .go:hover { background: #fff6de; color: #20231f; }
 
 @media (max-width: 960px) {
   .result-board { grid-template-columns: minmax(0, 1fr); max-width: 22rem; }
+  /* One column shows the answer first. */
+  .outcome-match { order: -1; }
   .tarps { grid-template-columns: minmax(0, 26rem); justify-content: center; }
   .tarp:nth-child(n) { margin-top: 0; }
 }
 @media (max-width: 760px) {
   .scene { align-content: end; }
   .hero { align-content: start; padding-top: 72px; }
-  .desk, .handover { grid-template-columns: minmax(0, 1fr); }
-  .desk > div, .handover > div { grid-column: 1; }
+  .handover { grid-template-columns: minmax(0, 1fr); }
+  .handover > div { grid-column: 1; }
   .agents, .log li { grid-template-columns: minmax(0, 1fr); }
-  .ledger { font-size: 1rem; }
   .white li { font-size: 1.15rem; }
   .ask-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .ask-main .button { grid-column: 1; grid-row: auto; max-width: none; min-height: 48px; border-left: 0; border-radius: 0; border-top: 2px dashed #1d243055; }
@@ -205,7 +204,6 @@
   .plate > div { padding: 4px 6px; }
   .plate strong { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); line-height: 1.2; }
   .plate small { font-size: 0.75rem; white-space: normal; max-width: min(96px, 26vw); }
-  .rack { margin-bottom: 88px; }
 }
 
 /* The 404 page. */
@@ -222,6 +220,6 @@
 
 /* On a short, wide screen the notes sit over the lit buildings, so they get a painted board. */
 @media (max-height: 560px) and (min-width: 700px) {
-  .lede, .try { background: rgb(4 9 18 / 0.86); padding: 4px 14px; border-radius: 3px; }
+  .lede { background: rgb(4 9 18 / 0.86); padding: 4px 14px; border-radius: 3px; font-size: 1rem; }
   .hero-top { gap: 8px; }
 }

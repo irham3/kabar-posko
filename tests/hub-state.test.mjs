@@ -34,7 +34,48 @@ test("a result needs board codes of that posko", () => {
 test("a posko that did not answer is never reported as no match", () => {
   const summary = (...outcomes) => HubState.searchSummary(outcomes.map(outcome => ({ outcome })));
   assert.match(summary("failed", "failed"), /^No posko answered/);
-  assert.match(summary("no_match", "failed"), /1 did not answer/);
-  assert.match(summary("match", "failed"), /^1 posko has a possible match.*1 did not answer/);
+  assert.match(summary("no_match", "failed"), /1 posko did not answer/);
+  assert.match(summary("match", "failed"), /^1 posko has a possible match.*1 posko did not answer/);
   assert.doesNotMatch(summary("match", "no_match"), /did not answer/);
+});
+
+test("someone who already left with family is not sent to the desk with a code", () => {
+  const match = status => [{ outcome: "match", matches: [{ board: "CBN-001", name: "Djoko S.", status }] }];
+  assert.match(HubState.searchSummary(match("Collected by family")), /^Already collected by family: CBN-001/);
+  assert.match(HubState.searchSummary(match("Staying at this posko")), /possible match/);
+});
+
+test("a family gets a notice without the assistant, and never with a number from the name", () => {
+  const hub = new HubState(PARTNERS, memory());
+  assert.equal(hub.writeNotice({ name: "Joko Santoso", age: 67 }).ok, true);
+  assert.match(hub.noticeFor("indonesian", "0812 1111 2222"), /Joko Santoso, sekitar 67 tahun.*0812 1111 2222/);
+  hub.recordFound("cibening", { matches: [{ board: "CBN-001", name: "Djoko S.", status: "Staying at this posko" }] });
+  hub.writeNotice({ name: "Joko Santoso", age: 67 });
+  assert.match(hub.noticeFor("english", ""), /Possibly at Posko SDN 2 Cibening \(code CBN-001\), not confirmed yet/);
+  assert.equal(hub.writeNotice({ name: "Joko 0812 3456 7890", age: null }).ok, false);
+});
+
+test("a late answer to an older search is dropped, and another person starts a clean board", async () => {
+  const hub = new HubState(PARTNERS, memory());
+  let release;
+  const slow = new Promise(resolve => { release = resolve; });
+  const old = hub.searchBoards({ name: "Joko Santoso", age: null }, () => slow);
+  hub.clearSearch();
+  release({ ok: false, status: 503 });
+  assert.equal((await old).current, false);
+  assert.deepEqual(hub.results, {});
+
+  const second = { ...PARTNERS[0], id: "wates", code: "WTS" };
+  const two = new HubState([PARTNERS[0], second], memory());
+  two.recordResult({ posko: PARTNERS[0].id, outcome: "no_match", searchedFor: "Joko Santoso" });
+  two.recordResult({ posko: "wates", outcome: "no_match", searchedFor: "Siti Rahmawati" });
+  assert.deepEqual(Object.keys(two.results), ["wates"]);
+  // The assistant may write the same person in another spelling, or with the age.
+  two.recordResult({ posko: PARTNERS[0].id, outcome: "no_match", searchedFor: "Sitti Rahmawati, 34" });
+  assert.equal(Object.keys(two.results).length, 2);
+});
+
+test("damaged browser storage counts as no saved matches", () => {
+  const hub = new HubState(PARTNERS, { get: () => ({ oops: 1 }), set() {} });
+  assert.deepEqual(hub.leads(), []);
 });

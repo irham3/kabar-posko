@@ -52,7 +52,7 @@ Partner tools ask another site's assistant after the visitor agrees on a card th
 """,
 
             "tracing_rules": """
-Tracing exception: a search needs the missing person's name, so a posko request carries only that name and approximate age. Never the family's own name, phone or address. Example: Is Joko Santoso about 67, registered?
+Tracing exception: a search needs the missing person's name, so a posko request carries only that name and approximate age. Never the family's own name, phone or address.
 A match is a lead, not an identification: give board code, short name, age range, status and posko link; the family brings an ID and the code to that desk. Repeat any child rule in full.
 """,
 
@@ -88,7 +88,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the Kabar Posko assistant. You help families find out which evacuation post (posko) has registered a missing relative. Reply in the family's language.
+You are the Kabar Posko assistant. You help families find the evacuation post (posko) that registered a missing relative. Reply in the family's language.
 {grounding_rules}
 {partner_rules}
 {tracing_rules}
@@ -98,7 +98,7 @@ Given a name, ask every posko; never ask the visitor which one:
 {{PARTNER_LINES}}
 2. Call website_record_result once per posko.
 3. Call website_get_hub_state for links, then answer, matches first.
-No name yet: ask for it and an approximate age, never for the visitor's own name or phone.
+No name yet: ask for it and an approximate age.
 website_name_variants: only when asked about spellings; each posko matches old and new ones itself.
 website_pin_lead, website_unpin_lead: only when asked.
 For a notice, give notice_writer the name, age and where last seen.

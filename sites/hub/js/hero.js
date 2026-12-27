@@ -1,7 +1,6 @@
 // The hub's opening view: the flooded village at night, the sections that move its camera
 // and the demo chip. Everything it shows is also written on the page, so it can fail
 // without loss.
-import { Board } from "../shared/js/board.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { App } from "./app.js";
 
@@ -10,14 +9,13 @@ const PLATE_HEIGHT = { sukamaju: 5, alikhlas: 6.4, cibening: 5.2 };
 // Camera shots: eye, look-at, how far the village sits down the screen; "tall" is for phones.
 const SHOTS = {
   hero: { eye: [0, 9.2, 31], at: [0, 1.6, -4], drop: 0.25, tall: { eye: [0, 10, 36], drop: 0.3 } },
-  desk: { eye: [-7.5, 4.6, 9], at: [-7.6, 1.5, -4.5], drop: 0, tall: { eye: [-11.5, 6, 13], at: [-11.5, 0, -4], drop: -0.08 } },
   board: { eye: [6.5, 4.6, 10], at: [7.2, 1.7, -3], drop: 0, tall: { eye: [11.3, 6, 14], at: [11.3, 0, -3], drop: -0.08 } },
   question: { eye: [3, 8, 27], at: [3.5, 0.8, -3], drop: 0.04 },
   handover: { eye: [-1, 3.8, 18], at: [2.6, 1.2, 4], drop: 0, tall: { eye: [-2, 6, 20], at: [-1.2, -0.5, 6] } },
   needs: { eye: [0, 15, 35], at: [0, 0, -8], drop: 0 },
   dawn: { eye: [0, 5.2, 33], at: [0, 4.2, -12], drop: -0.14 },
 };
-const LEVELS = { hero: [0.8, 0.8, 0.8], desk: [0.8, 0.25, 0.25], board: [0.25, 0.25, 0.6], handover: [0.4, 0.4, 1], needs: [0.9, 0.9, 0.9], dawn: [0.8, 0.8, 0.8] };
+const LEVELS = { hero: [0.8, 0.8, 0.8], board: [0.25, 0.25, 0.6], handover: [0.4, 0.4, 1], needs: [0.9, 0.9, 0.9], dawn: [0.8, 0.8, 0.8] };
 const PLATE_TEXT = { searching: "Asking…", no_match: "No one by that name", failed: "Did not answer", declined: "Not asked" };
 
 const stage = document.getElementById("stage");
@@ -31,12 +29,6 @@ function wireDemo() {
     document.getElementById("search-age").value = chip.dataset.age;
     document.getElementById("search-form").requestSubmit();
   });
-}
-
-/** Show the real hash of the story's made-up example, computed here. */
-async function showExampleHash() {
-  const hashes = await Board.hashedKeys("Djoko Santoso", "cibening");
-  document.getElementById("example-hash").textContent = hashes.join(" ");
 }
 
 /**
@@ -202,9 +194,6 @@ function tellStory() {
     return;
   }
   const { animate, inView, stagger } = Motion;
-  inView(".ledger", () => {
-    animate(".ledger li", { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] }, { delay: stagger(0.28), duration: 0.7, ease: "linear" });
-  }, { amount: 0.35 });
   inView(".claim", () => {
     animate(".claim", { rotate: [-14, 2] }, { type: "spring", bounce: 0.7, duration: 2.2 });
     animate(".claim .stamp", { opacity: [0, 1], scale: [2.8, 1], rotate: [-22, -9] }, { delay: 1, duration: 0.3, ease: "easeIn" });
@@ -252,6 +241,5 @@ async function startVillage() {
 }
 
 wireDemo();
-showExampleHash();
 tellStory();
 await startVillage();

@@ -78,10 +78,6 @@ h2 { font-size: 1.375rem; }
 h3 { font-size: 1.125rem; }
 p { margin: 0; text-wrap: pretty; }
 
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
 
 .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
 
@@ -200,7 +196,7 @@ input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-i
 .board .who { font-weight: 600; }
 .board .meta { color: var(--ink-2); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .board li.hit { background: linear-gradient(#f5efdf, #f5efdf) no-repeat; background-size: calc(100% + 24px) 100%; background-position: -12px 0; }
-.board li.draft .who::after { content: " · draft on this device"; font-weight: 400; color: var(--ink-2); font-size: 0.875rem; }
+.board li.draft .who::after { content: ", draft on this device"; font-weight: 400; color: var(--ink-2); font-size: 0.875rem; }
 
 .needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .needs li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
@@ -315,14 +311,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); overflow: hidden; overscroll-be
 }
 
 .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
-.button.small { min-height: 40px; padding: 0 14px; font-size: 0.9375rem; }
+.button.small { min-height: 44px; padding: 0 14px; font-size: 0.9375rem; }
 
 .leads { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .leads li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .notice-lang { font-size: 0.9375rem; color: var(--text-2); margin-top: 8px; }
 .notice-text { background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 4px 0 8px; white-space: pre-wrap; }
 #notice-body { display: grid; gap: 4px; justify-items: start; }
-#notice-body[hidden] { display: none; }
+#notice-body[hidden], .button[hidden] { display: none; }
 #posko-links a { font-weight: 600; }
 
 .match .tag.large { justify-self: start; }

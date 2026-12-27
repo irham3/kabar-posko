@@ -6,7 +6,7 @@ import { HubState } from "./hub-state.js";
 import { HubView } from "./hub-view.js";
 
 const partners = await loadJson(new URL("../partners.json", import.meta.url), "search-status",
-  "The list of posko could not load. Check your connection and reload the page.");
+  "The list of posko could not load. Check your connection and reload the page.", list => Array.isArray(list) && list.length > 0);
 
 /**
  * The page's hub state and view.

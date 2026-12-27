@@ -80,7 +80,7 @@
             <p id="board-counts" role="status"></p>
           </div>
           <ul class="board" id="board-list"></ul>
-          <p class="board-foot">Names are shortened and ages are a range. To collect someone, come to the desk with an ID and their board code.</p>
+          <p class="board-foot">To collect someone, bring the board code and an ID to the desk.</p>
         </div>
       </section>
 
@@ -97,7 +97,7 @@
       <section class="scene desk-place" id="desk" aria-labelledby="desk-title">
         <div class="copy">
           <h2 id="desk-title">Volunteer desk, {{POSKO_TITLE}}</h2>
-          <p>This is the posko's own website, seen as a volunteer. What you add stays in this browser until you export the next list. It is a demo role with no login, so anyone can open it.</p>
+          <p>Add arrivals, record hand-overs, then download the new public list. This demo desk has no login.</p>
         </div>
         <div class="papers">
           <form id="arrivals-form" class="panel" aria-labelledby="arrivals-title" method="post" action="#desk">
@@ -109,15 +109,15 @@
               <p class="field-error" id="arrivals-error" aria-live="polite"></p>
             </div>
             <div class="form-actions">
-              <button class="button" type="submit" disabled data-wait>Add to the board draft</button>
-              <button class="button quiet" type="button" id="clear-drafts">Remove drafts</button>
+              <button class="button" type="submit" disabled data-wait>Add to this board</button>
+              <button class="button quiet" type="button" id="clear-drafts" hidden>Remove unpublished arrivals</button>
             </div>
           </form>
 
           <form id="handover-form" class="panel" aria-labelledby="handover-title" method="post" action="#desk">
             <h3 id="handover-title">Record a hand-over</h3>
             <div>
-              <label for="handover-board">Board code</label>
+              <label for="handover-board">Code on the board, such as {{CODE}}-001</label>
               <input type="text" id="handover-board" name="board" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" required aria-describedby="handover-error">
             </div>
             <div>
@@ -127,7 +127,7 @@
                 <option value="parent">Parent</option>
                 <option value="guardian">Guardian</option>
                 <option value="spouse">Spouse</option>
-                <option value="adult child">Adult child</option>
+                <option value="adult son or daughter">Adult son or daughter</option>
                 <option value="sibling">Sibling</option>
                 <option value="other relative">Other relative</option>
                 <option value="officer">Officer</option>
@@ -138,21 +138,22 @@
             <button class="button" type="submit" disabled data-wait>Record hand-over</button>
           </form>
           <div class="panel publish">
-            <h3>Export the next list</h3>
+            <h3>Publish the changes</h3>
             <p class="hint" id="publish-summary"></p>
             <div><button class="button quiet" type="button" id="download-list">Download the public list</button></div>
-            <p class="hint">Give the file to whoever looks after this website. It replaces the list on this website. It holds no full names or exact ages.</p>
+            <p class="hint" id="publish-status" role="status"></p>
+            <p class="hint">Give the file to whoever runs this website. Families see the changes once it replaces <code>posko-data.json</code>. It holds no full names or exact ages.</p>
           </div>
         </div>
       </section>
 
       <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask this posko</h2>
-        <p>The assistant searches this board for a name in any spelling, tells you the desk hours and what to bring, and helps volunteers with arrivals and hand-overs.</p>
-        <p class="assistant-note">Your messages and this board's public data go to the AI provider you choose. That includes full names in a list of arrivals pasted into the chat, so add real arrivals with the form on this page: it keeps them in this browser. A hand-over is recorded only after you confirm it.</p>
+        <p>Ask for a name in any spelling, the desk hours or what to bring. Volunteers can add arrivals and hand-overs here too.</p>
         <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
         <details class="assistant-setup" id="assistant-setup">
           <summary>Set up the assistant</summary>
+          <p class="assistant-note">What you write goes to the AI provider you choose, full names included. Add real arrivals with the form on this page: it keeps them in this browser.</p>
         <div id="agent-app" data-lenis-prevent>
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -167,8 +168,8 @@
 
     <footer class="site-foot">
       <div class="wrap foot">
-        <p>Published with the Kabar Posko kit. This page is an open agentic website: its agent network is described in <a href="agent-manifest.json">agent-manifest.json</a>, and other sites may ask it questions.</p>
-        <p>Families can search every posko at once on <a href="{{HUB_URL}}">Kabar Posko</a>.</p>
+        <p>An invented posko, made with the open <a href="https://github.com/irham3/kabar-posko/blob/main/docs/reuse.md">Kabar Posko kit</a>. <a href="agent-manifest.json">Agent manifest</a></p>
+        <p><a href="{{HUB_URL}}">Search every posko at once</a></p>
       </div>
     </footer>
   </body>
