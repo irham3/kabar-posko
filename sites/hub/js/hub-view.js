@@ -4,6 +4,13 @@ import { openForms } from "../shared/js/form-ready.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { HubState } from "./hub-state.js";
 
+// The last search, so a reload or Back does not lose it. It ends with the tab, because
+// families may share a phone or a computer at a posko.
+const LAST_SEARCH = "kabar-posko:hub:search";
+// What the claim tag shows before a search has a match.
+const EXAMPLE = { board: "CBN-001", name: "Djoko S.", where: "Posko SDN 2 Cibening" };
+const byId = id => document.getElementById(id);
+
 /**
  * The hub page's view.
  */
@@ -18,11 +25,19 @@ export class HubView {
     document.getElementById("search-form").addEventListener("submit", HubView.onSearch);
     document.getElementById("copy-id").addEventListener("click", () => HubView.copy("indonesian"));
     document.getElementById("copy-en").addEventListener("click", () => HubView.copy("english"));
-    document.getElementById("search-phone").addEventListener("input", HubView.renderNotice);
+    byId("notice-phone").addEventListener("input", HubView.renderNotice);
+    byId("write-notice").addEventListener("click", HubView.onWriteNotice);
+    byId("clear-search").addEventListener("click", HubView.onClear);
+    byId("open-assistant").addEventListener("click", () => {
+      byId("assistant-setup").open = true;
+      byId("assistant").scrollIntoView();
+      byId("assistant-setup").querySelector("summary").focus({ preventScroll: true });
+    });
     openForms();
     HubView.renderPoskoList();
     HubView.render();
     MotionKit.startScroll();
+    HubView.restore();
   }
 
   /**
@@ -41,19 +56,48 @@ export class HubView {
    */
   static onResults(_results) {}
 
+  /** The "Posko volunteer" link as the page came, before a match changes it. */
+  static deskUrl = null;
+
   /**
    * Draw one card per posko. New or changed cards come in with a short entrance.
    */
   static renderResults() {
     const { hub } = HubView.app;
     const board = document.getElementById("result-board");
-    const before = new Map([...board.children].map(card => [card.dataset.posko, card.dataset.signature]));
-    document.getElementById("results-for").textContent = hub.searchedFor ? `Searched for ${hub.searchedFor}` : "Type a name above to ask.";
-    const cards = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]));
-    board.replaceChildren(...cards);
-    MotionKit.enter(cards.filter(card => before.get(card.dataset.posko) !== card.dataset.signature));
-    HubView.renderRole();
+    const results = byId("results");
+    const asked = Object.keys(hub.results).length > 0;
+    if (results.hidden === asked) {
+      results.hidden = !asked;
+      globalThis.ScrollTrigger?.refresh();
+    }
+    byId("results-for").textContent = hub.searchedFor ? `Searched for ${hub.searchedFor}` : "";
+    byId("write-notice").hidden = !hub.searchedFor;
+    // Only changed cards are replaced, so focus stays where it is while others answer.
+    const changed = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]))
+      .filter((card, index) => board.children[index]?.dataset.signature !== card.dataset.signature);
+    for (const card of changed) {
+      const old = board.querySelector(`[data-posko="${card.dataset.posko}"]`);
+      if (old) {
+        old.replaceWith(card);
+      } else {
+        board.append(card);
+      }
+    }
+    MotionKit.enter(changed);
+    HubView.renderClaim();
     HubView.onResults(hub.results);
+  }
+
+  /**
+   * What a posko's card depends on, so an unchanged card is left alone.
+   *
+   * :param partner: The posko.
+   * :return: A text that differs when the card would.
+   */
+  static signature(partner) {
+    const { hub } = HubView.app;
+    return JSON.stringify([hub.results[partner.id], hub.leads().filter(lead => lead.posko === partner.id).map(lead => lead.board)]);
   }
 
   /**
@@ -68,7 +112,7 @@ export class HubView {
     const item = document.createElement("li");
     item.className = `result-card outcome-${outcome}`;
     item.dataset.posko = partner.id;
-    item.dataset.signature = JSON.stringify(result || null);
+    item.dataset.signature = HubView.signature(partner);
     const head = document.createElement("div");
     head.className = "card-head";
     const title = document.createElement("h3");
@@ -93,6 +137,14 @@ export class HubView {
       note.className = "muted card-note";
       note.textContent = result.note;
       item.append(note);
+    }
+    if (outcome === "failed" && HubView.app.hub.query) {
+      const again = document.createElement("button");
+      again.type = "button";
+      again.className = "button quiet small";
+      again.textContent = "Ask again";
+      again.addEventListener("click", () => HubView.onAskAgain(partner));
+      item.append(again);
     }
     return item;
   }
@@ -127,11 +179,13 @@ export class HubView {
     const pin = document.createElement("button");
     pin.type = "button";
     pin.className = "button quiet small";
-    pin.textContent = "Save this match";
+    const saved = HubView.app.hub.leads().some(lead => lead.board === match.board);
+    pin.textContent = saved ? "Saved below" : "Save this match";
     pin.addEventListener("click", () => {
       HubView.app.hub.pinLead({ posko: partner.id, board: match.board, name: match.name, status: match.status });
       HubView.renderLeads();
       pin.textContent = "Saved below";
+      pin.closest(".result-card").dataset.signature = HubView.signature(partner);
     });
     box.append(tag, who, pin);
     return box;
@@ -149,6 +203,8 @@ export class HubView {
     const list = document.getElementById("lead-list");
     const leads = HubView.app.hub.leads();
     document.getElementById("leads").hidden = !leads.length;
+    byId("see-saved").hidden = !leads.length;
+    byId("see-saved").textContent = `Your saved matches: ${leads.length}`;
     HubView.showSaved();
     list.replaceChildren(...leads.map(lead => {
       const item = document.createElement("li");
@@ -159,7 +215,8 @@ export class HubView {
       const link = document.createElement("a");
       link.href = lead.link;
       link.textContent = lead.poskoName;
-      text.append(`${lead.name}, ${lead.status}, at `, link);
+      const hours = HubView.app.hub.partners.find(partner => partner.id === lead.posko)?.deskHours;
+      text.append(`${lead.name}, at `, link, hours ? `. Desk open ${hours}.` : ".");
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "button quiet small";
@@ -168,6 +225,7 @@ export class HubView {
       remove.addEventListener("click", () => {
         HubView.app.hub.removeLead({ board: lead.board });
         HubView.renderLeads();
+        HubView.renderResults();
       });
       item.append(tag, text, remove);
       return item;
@@ -184,7 +242,7 @@ export class HubView {
     if (!hub.notice) {
       return;
     }
-    const phone = document.getElementById("search-phone").value;
+    const phone = byId("notice-phone").value;
     document.getElementById("notice-tear").replaceChildren(...Array.from({ length: phone.trim() ? 7 : 0 }, () => {
       const strip = document.createElement("span");
       strip.textContent = phone;
@@ -192,9 +250,6 @@ export class HubView {
     }));
     document.getElementById("notice-id").textContent = hub.noticeFor("indonesian", phone);
     document.getElementById("notice-en").textContent = hub.noticeFor("english", phone);
-    document.getElementById("notice-hint").textContent = phone.trim()
-      ? "Your phone number is filled in below, in this browser only."
-      : "Add your phone number in the search form to fill it in, in this browser only.";
   }
 
   /**
@@ -205,8 +260,10 @@ export class HubView {
   static async copy(language) {
     const status = document.getElementById("notice-status");
     try {
-      await navigator.clipboard.writeText(HubView.app.hub.noticeFor(language, document.getElementById("search-phone").value));
-      status.textContent = "Copied. Paste it in your group chat.";
+      await navigator.clipboard.writeText(HubView.app.hub.noticeFor(language, byId("notice-phone").value));
+      status.textContent = byId("notice-phone").value.trim()
+        ? "Copied. Paste it in your group chat."
+        : "Copied without a phone number. Add yours above and copy again.";
     } catch {
       status.textContent = "Could not copy. Select the text and copy it yourself.";
     }
@@ -253,16 +310,112 @@ export class HubView {
   }
 
   /**
-   * Point the "Posko volunteer" role at the posko with a match, with its board code, so one
-   * person can follow a match from the family's side to the desk.
+   * Put the first match on the claim tag, and point the "Posko volunteer" role at that
+   * posko with its board code, so one person can follow a match to the desk.
    */
-  static renderRole() {
+  static renderClaim() {
     const { hub } = HubView.app;
-    const partner = hub.partners.find(item => hub.results[item.id]?.matches?.length);
-    if (partner) {
-      const code = hub.results[partner.id].matches[0].board;
-      document.getElementById("role-volunteer").href = `${partner.site}?view=volunteer&board=${encodeURIComponent(code)}#desk`;
+    const waiting = item => HubState.waiting(hub.results[item.id])[0];
+    const partner = hub.partners.find(waiting);
+    const match = partner ? waiting(partner) : EXAMPLE;
+    byId("claim-stamp").hidden = Boolean(partner);
+    byId("claim-code").textContent = match.board;
+    byId("claim-name").textContent = match.name;
+    byId("claim-where").textContent = partner?.name ?? EXAMPLE.where;
+    HubView.deskUrl ??= byId("role-volunteer").href;
+    byId("role-volunteer").href = !partner ? HubView.deskUrl : `${partner.site}?view=volunteer&board=${encodeURIComponent(match.board)}#desk`;
+  }
+
+  /**
+   * Write a notice from the search on the page and move to it.
+   */
+  static onWriteNotice() {
+    const { hub } = HubView.app;
+    const written = hub.writeNotice({ name: hub.searchedFor, age: hub.query?.age });
+    if (!written.ok) {
+      byId("search-status").textContent = "The name has a long number in it, so no notice was written.";
+      byId("search-name").focus();
+      return;
     }
+    HubView.renderNotice();
+    HubView.remember();
+    byId("notice").scrollIntoView();
+    byId("notice-title").focus({ preventScroll: true });
+  }
+
+  /**
+   * Show the search the assistant is recording when it is about someone else than the
+   * form's, so the page never names two people at once.
+   */
+  static showAssistantSearch() {
+    const { hub } = HubView.app;
+    byId("search-form").reset();
+    byId("search-name").value = hub.searchedFor;
+    byId("search-status").textContent = "These answers came through the assistant.";
+    byId("search-variants").textContent = "";
+    HubView.remember();
+    HubView.renderNotice();
+  }
+
+  /** Forget the search on this page and in this tab. Saved matches stay. */
+  static onClear() {
+    HubView.app.hub.clearSearch();
+    byId("search-form").reset();
+    byId("notice-phone").value = "";
+    byId("search-status").textContent = "";
+    byId("search-variants").textContent = "";
+    byId("see-answers").hidden = true;
+    HubView.remember();
+    HubView.render();
+    byId("search-name").focus();
+  }
+
+  /** Keep the search for a reload of this tab, or drop it once it is cleared. */
+  static remember() {
+    const { hub } = HubView.app;
+    try {
+      if (hub.searchedFor) {
+        sessionStorage.setItem(LAST_SEARCH, JSON.stringify({ name: hub.searchedFor, age: hub.query?.age ?? "", notice: hub.notice }));
+      } else {
+        sessionStorage.removeItem(LAST_SEARCH);
+      }
+    } catch {
+      // Storage is blocked: the search lasts until the page closes.
+    }
+  }
+
+  /** Ask the last search of this tab again after a reload, so its answers are fresh. */
+  static restore() {
+    let last = null;
+    try {
+      last = JSON.parse(sessionStorage.getItem(LAST_SEARCH));
+    } catch {
+      // Blocked or damaged storage: start with an empty form.
+    }
+    if (typeof last?.name !== "string") {
+      return;
+    }
+    byId("search-name").value = last.name;
+    byId("search-age").value = last.age ?? "";
+    if (typeof last.notice?.indonesian === "string" && typeof last.notice.english === "string") {
+      HubView.app.hub.notice = last.notice;
+    }
+    HubView.renderNotice();
+    byId("search-form").requestSubmit();
+  }
+
+  /**
+   * The age in the form.
+   *
+   * :return: A number, null when empty, or NaN when it is not a whole age.
+   */
+  static age() {
+    const text = byId("search-age").value.trim();
+    const age = Number(text);
+    if (text === "") {
+      return null;
+    }
+    return Number.isInteger(age) && age >= 0 && age <= 120 ? age : Number.NaN;
   }
 
   /**
@@ -273,10 +426,9 @@ export class HubView {
   static async onSearch(event) {
     event.preventDefault();
     const nameField = document.getElementById("search-name");
-    const ageText = document.getElementById("search-age").value.trim();
     const status = document.getElementById("search-status");
-    const age = ageText === "" ? null : Number(ageText);
-    if (age !== null && (!Number.isInteger(age) || age < 0 || age > 120)) {
+    const age = HubView.age();
+    if (Number.isNaN(age)) {
       status.textContent = "Give the age as a whole number, or leave it empty.";
       document.getElementById("search-age").setAttribute("aria-invalid", "true");
       document.getElementById("search-age").focus();
@@ -291,22 +443,40 @@ export class HubView {
       return;
     }
     nameField.removeAttribute("aria-invalid");
-    const button = event.submitter;
-    if (button) {
-      button.disabled = true;
-    }
-    status.textContent = "Asking every posko board...";
+    status.textContent = "Asking every posko…";
     document.getElementById("search-variants").textContent = variants.variants.length ? `Other spellings asked too: ${variants.variants.slice(0, 2).join(", ")}.` : "";
     document.getElementById("see-answers").hidden = true;
     const { hub } = HubView.app;
-    hub.startSearch(nameField.value);
-    HubView.renderResults();
-    await hub.searchBoards({ name: nameField.value, age }, fetch);
-    status.textContent = HubState.searchSummary(Object.values(hub.results));
-    document.getElementById("see-answers").hidden = false;
-    HubView.renderResults();
-    if (button) {
-      button.disabled = false;
+    if (hub.searchedFor && (hub.searchedFor !== nameField.value.trim() || (hub.query && hub.query.age !== age))) {
+      hub.notice = null;
+      HubView.renderNotice();
     }
+    const asking = hub.searchBoards({ name: nameField.value, age }, fetch, HubView.onAnswer);
+    HubView.remember();
+    HubView.renderResults();
+    await asking;
+  }
+
+  /** Show one posko's answer, and the outcome once all of them answered or failed. */
+  static onAnswer() {
+    const { hub } = HubView.app;
+    const results = Object.values(hub.results);
+    const waiting = results.filter(result => result.outcome === "searching").length;
+    byId("search-status").textContent = waiting
+      ? `${results.length - waiting} of ${results.length} posko answered. Waiting for the rest.`
+      : HubState.searchSummary(results);
+    byId("see-answers").hidden = waiting > 0;
+    HubView.renderResults();
+  }
+
+  /**
+   * Ask one posko again after it did not answer.
+   *
+   * :param partner: The posko.
+   */
+  static onAskAgain(partner) {
+    HubView.app.hub.askBoard(partner, fetch, HubView.onAnswer);
+    HubView.renderResults();
+    byId("results-title").focus({ preventScroll: true });
   }
 }

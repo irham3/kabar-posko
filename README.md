@@ -23,12 +23,13 @@ Earlier tools such as Google Person Finder gathered the records in one store per
 ## Try it
 
 1. Open [the hub](https://kabar-posko.pages.dev/).
-2. Press **Joko Santoso, 67** under the search field.
+2. Press **Joko Santoso, 67** in the search slip.
 3. Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
+4. Save the match, or press **Write a notice for group chats** and add your phone number. The search and the notice are still there after a reload.
 
 Then press **Posko volunteer** under "View as" to see the same match from the desk, with its code filled in.
 
-This search needs no AI key. The chat assistants do: press **Set up the assistant** and add your own key for any OpenAI-compatible provider, or point it at a model on your own computer. The posko, the people and the needs are invented, and the pages say so.
+This search needs no AI key. The chat assistants do: press **Open the assistant** on the hub, or **Set up the assistant** on a posko page, and add your own key for any OpenAI-compatible provider, or point it at a model on your own computer. The posko, the people and the needs are invented, and the pages say so.
 
 ![The answer: one posko has a possible match, shown over its building and on its reply slip](docs/screenshots/4-hub-results.png)
 
@@ -47,7 +48,7 @@ sequenceDiagram
     H-->>F: Possible match. Bring the code and an ID to the desk
 ```
 
-- **Hub** (`sites/hub/`): the front agent `cari_kerabat` asks each posko network once per message and records each answer. `notice_writer` drafts a notice to share. The phone number is added to the notice in the browser, so it never reaches a model or a posko.
+- **Hub** (`sites/hub/`): the front agent `cari_kerabat` asks each posko network once per message and records each answer. `notice_writer` drafts a notice to share; the page can write a plain one without a model. The phone number is added to the notice in the browser, so it never reaches a model or a posko.
 - **Posko** (`sites/posko/`): `posko_desk` searches the board; `intake_clerk` adds pasted arrivals and records a hand-over, which asks for confirmation first.
 - **Bridge** (`sites/posko/bridge/`): shares `get_posko_state` with any site and `find_person` only with the hub origins in the config.
 - **Name matching** (`sites/shared/js/name-key.js`): old and new Indonesian spellings share one key (Djoko and Joko, Sitti and Siti, Moehammad and Muhammad). Titles such as Bu or Pak are ignored.
@@ -69,7 +70,7 @@ The optional assistants send your chat to the AI provider you choose. On a posko
 | --- | --- |
 | Public `agent-manifest.json` with CORS | [Hub manifest](https://kabar-posko.pages.dev/agent-manifest.json) and one per posko |
 | Resolved network definition | [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) |
-| Runtime in the browser, chat, own-key settings | "Ask the assistant" on every page, running the reference runtime |
+| Runtime in the browser, chat, own-key settings | The assistant on every page, running the reference runtime |
 | Calls other agentic sites, with consent | The hub asks the three posko networks |
 | Both roles in one demo | "View as" on every page: family or posko volunteer |
 | The visitor's key goes only to the AI provider | [Recorded traffic](docs/submission.md#where-the-key-goes) |

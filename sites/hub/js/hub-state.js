@@ -7,6 +7,9 @@ import { NameKey } from "../shared/js/name-key.js";
  * The hub's state: one result card per posko, the family's pinned leads and a notice.
  */
 export class HubState {
+  /** How long a posko may take before the page says it did not answer. */
+  static WAIT_MS = 8000;
+
   /**
    * What a result card can say about one posko.
    */
@@ -31,6 +34,9 @@ export class HubState {
   constructor(partners, store) {
     this.partners = partners;
     this.store = store;
+    // Counts searches, so a late answer to an older one is dropped.
+    this.run = 0;
+    this.query = null;
     this.results = {};
     this.searchedFor = null;
     this.notice = null;
@@ -51,7 +57,7 @@ export class HubState {
    * @return {Array} Each {posko, poskoName, board, name, status, pinnedAt}.
    */
   leads() {
-    return this.store.get("kabar-posko:hub:leads") || [];
+    return Board.coded(this.store.get("kabar-posko:hub:leads"));
   }
 
   /**
@@ -94,6 +100,8 @@ export class HubState {
    * @param name The name searched for.
    */
   startSearch(name) {
+    this.run += 1;
+    this.query = null;
     this.searchedFor = String(name).trim().slice(0, 80);
     this.results = Object.fromEntries(this.partners.map(partner => [partner.id, { outcome: "searching", matches: [] }]));
   }
@@ -120,8 +128,11 @@ export class HubState {
     if (wrong) {
       return { ok: false, reason: `${wrong.board} is not a board code of this posko. Codes here look like ${prefix}-001.`, field: "matches" };
     }
-    if (args.searchedFor) {
-      this.searchedFor = args.searchedFor.trim().slice(0, 80);
+    const name = String(args.searchedFor ?? "").replace(/[\d,].*/, "").trim().slice(0, 80);
+    if (name && !HubState.sameName(name, this.searchedFor)) {
+      // Another person: answers about the last one must not stay beside these.
+      this.clearSearch();
+      this.searchedFor = name;
     }
     this.results[args.posko] = {
       outcome: args.outcome,
@@ -139,7 +150,7 @@ export class HubState {
    */
   recordFound(id, found) {
     if (!found) {
-      this.results[id] = { outcome: "failed", matches: [], note: "Its page did not answer. Try again later or open the posko's page." };
+      this.results[id] = { outcome: "failed", matches: [], note: "It did not answer in time. Ask again, or go to that desk." };
       return;
     }
     // Another site wrote this board, so an entry without a real board code is left out.
@@ -149,9 +160,10 @@ export class HubState {
       return;
     }
     const text = value => String(value ?? "").slice(0, 60);
-    const { deskHours } = this.partners.find(partner => partner.id === id);
+    const { deskHours, name } = this.partners.find(partner => partner.id === id);
     this.results[id] = {
       outcome: valid.length ? "match" : "no_match",
+      at: name,
       matches: valid.map(match => ({ board: match.board, name: text(match.name), ageBand: text(match.ageBand), status: match.status, ...(match.movedTo ? { movedTo: text(match.movedTo) } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
       note: deskHours ? `Desk hours ${deskHours}.` : "",
     };
@@ -216,6 +228,31 @@ export class HubState {
   }
 
   /**
+   * Write the notice from a search, without the assistant.
+   *
+   * @param query {name, age}, with age null when unknown.
+   * @return {object} {ok: true} or a refusal.
+   */
+  writeNotice(query) {
+    const name = String(query.name).trim().slice(0, 80);
+    const known = Number.isInteger(query.age);
+    const lead = this.partners.flatMap(partner => HubState.waiting(this.results[partner.id]).map(match => ({ code: match.board, posko: partner.name })))[0];
+    return this.showNotice({
+      indonesian: `Mencari keluarga: ${name}${known ? `, sekitar ${query.age} tahun` : ""}.${lead ? ` Mungkin ada di ${lead.posko} (kode ${lead.code}), belum dipastikan.` : ""} Jika Anda melihat atau bersama orang ini, tolong hubungi keluarganya di ${HubState.PHONE_SLOTS.indonesian}.`,
+      english: `Looking for ${name}${known ? `, about ${query.age} years old` : ""}.${lead ? ` Possibly at ${lead.posko} (code ${lead.code}), not confirmed yet.` : ""} If you have seen or are with this person, please call the family at ${HubState.PHONE_SLOTS.english}.`,
+    });
+  }
+
+  /** Forget the search, its answers and the notice. Saved matches stay. */
+  clearSearch() {
+    this.run += 1;
+    this.query = null;
+    this.results = {};
+    this.searchedFor = null;
+    this.notice = null;
+  }
+
+  /**
    * A notice with the family's number in its slot, for copying.
    *
    * @param language "indonesian" or "english".
@@ -241,6 +278,19 @@ export class HubState {
   }
 
   /**
+   * Whether two written names can mean one person: any spelling, with or without an age.
+   *
+   * @param one A name.
+   * @param other Another name, or null.
+   * @return {boolean} True when every word of the shorter name is in the longer one.
+   */
+  static sameName(one, other) {
+    const words = text => NameKey.keys(String(text ?? "").replace(/[\d,].*/, ""));
+    const [short, long] = [words(one), words(other)].sort((a, b) => a.length - b.length);
+    return short.length > 0 && short.every(key => long.includes(key));
+  }
+
+  /**
    * Tell whether a text is a board code with the posko's prefix.
    *
    * @param code The code.
@@ -249,6 +299,16 @@ export class HubState {
    */
   static validCode(code, prefix) {
     return new RegExp(`^${prefix}-\\d{3,6}$`).test(String(code).trim().toUpperCase());
+  }
+
+  /**
+   * The matches of one result who have not left with their family yet.
+   *
+   * @param result A posko's result, or undefined.
+   * @return {Array} The matches.
+   */
+  static waiting(result) {
+    return (result?.matches ?? []).filter(match => match.status !== Board.STATUS.collected);
   }
 
   /**
@@ -264,37 +324,64 @@ export class HubState {
     if (failed === results.length) {
       return "No posko answered, so nothing was searched. Check your connection and ask again.";
     }
-    const codes = results.flatMap(result => result.matches ?? []).map(match => match.board).join(", ");
-    const silent = failed ? ` ${failed} did not answer, so ask again or go to that desk.` : "";
+    const matches = results.flatMap(result => result.matches ?? []);
+    const only = found === 1 ? results.find(result => result.outcome === "match").at : "";
+    const codes = `${matches.map(match => match.board).join(", ")}${only ? ` at ${only}` : ""}`;
+    const silent = failed ? ` ${failed} posko did not answer, so ask again or go to that desk.` : "";
+    if (matches.length && !results.some(result => HubState.waiting(result).length)) {
+      return `Already collected by family: ${codes}. Ask that desk who came, before you travel.${silent}`;
+    }
     return found
       ? `${found} posko ${found === 1 ? "has" : "have"} a possible match${codes && `: ${codes}`}. Take the code and your ID to the desk to confirm.${silent}`
       : `No match on the boards that answered. Boards change every day; try another spelling or ask again later.${silent}`;
   }
 
   /**
-   * Ask every posko's published board directly, without the assistant.
+   * Search every posko's board from this page, without the assistant. Each answer is
+   * recorded as it arrives, so a slow posko does not hold back the others.
    *
    * @param query {name, age}.
    * @param fetcher fetch, or a stand-in in tests.
-   * @return {Promise<object>} {ok: true} or the name refusal.
+   * @param onAnswer Called after each posko answered or failed.
+   * @return {Promise<object>} {ok: true, current}, or the name refusal. current is false
+   *   when a newer search replaced this one.
    */
-  async searchBoards(query, fetcher) {
+  async searchBoards(query, fetcher, onAnswer = () => {}) {
     const check = HubState.variants(query);
     if (!check.ok) {
       return check;
     }
     this.startSearch(query.name);
-    await Promise.all(this.partners.map(async partner => {
-      try {
-        const response = await fetcher(new URL("posko-data.json", partner.site));
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        this.recordFound(partner.id, await Board.find(await response.json(), query));
-      } catch {
-        this.recordFound(partner.id, null);
+    this.query = { name: query.name, age: query.age ?? null };
+    const { run } = this;
+    await Promise.all(this.partners.map(partner => this.askBoard(partner, fetcher, onAnswer)));
+    return { ok: true, current: run === this.run };
+  }
+
+  /**
+   * Ask one posko's board the page's current question.
+   *
+   * @param partner The posko.
+   * @param fetcher fetch, or a stand-in in tests.
+   * @param onAnswer Called once it answered or failed, unless a newer search began.
+   */
+  async askBoard(partner, fetcher, onAnswer) {
+    const { run, query } = this;
+    this.results[partner.id] = { outcome: "searching", matches: [] };
+    let found = null;
+    try {
+      const response = await fetcher(new URL("posko-data.json", partner.site), { signal: AbortSignal.timeout(HubState.WAIT_MS) });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
       }
-    }));
-    return { ok: true };
+      found = await Board.find(await response.json(), query);
+    } catch (error) {
+      console.info(`${partner.name} did not answer`, error);
+    }
+    if (run !== this.run) {
+      return;
+    }
+    this.recordFound(partner.id, found);
+    onAnswer();
   }
 }

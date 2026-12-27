@@ -98,6 +98,17 @@ export class Board {
   }
 
   /**
+   * The entries with a board code in a stored list. Browser storage can hold anything,
+   * so a damaged list counts as empty.
+   *
+   * :param stored: What the browser's storage returned.
+   * :return: The usable entries.
+   */
+  static coded(stored) {
+    return Array.isArray(stored) ? stored.filter(entry => typeof entry?.board === "string") : [];
+  }
+
+  /**
    * The next free board code, such as "SKM-031".
    *
    * :param prefix: The posko's code prefix.

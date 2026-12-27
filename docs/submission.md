@@ -9,8 +9,8 @@ Entry for the Open Agentic Web Challenge. Submitted address: https://kabar-posko
 | Requirement | Where it is met | State |
 | --- | --- | --- |
 | Public manifest and network files, readable by other sites | [agent-manifest.json](https://kabar-posko.pages.dev/agent-manifest.json), [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) | Met |
-| The network runs in the visitor's browser on their own key | "Ask the assistant", on the reference runtime, unchanged | Met. Run with a real model on this computer, see [Runs with a real model](#runs-with-a-real-model) |
-| Any OpenAI-compatible provider | "Set up the assistant", then the key, model and address fields | Met with a local Ollama server and with scripted replies on two other addresses |
+| The network runs in the visitor's browser on their own key | The assistant on every page, on the reference runtime, unchanged | Met. Run with a real model on this computer, see [Runs with a real model](#runs-with-a-real-model) |
+| Any OpenAI-compatible provider | "Open the assistant" on the hub or "Set up the assistant" on a posko page, then the key, model and address fields | Met with a local Ollama server and with scripted replies on two other addresses |
 | The visitor's key goes only to the provider | See "Where the key goes" | Met |
 | Consent before another site is contacted | A card per posko in the chat. The search button names what it does, and nothing is fetched from a posko before it is pressed | Met |
 | Partner sites listed and explained | `allowed_peers` and `peer_policy.note` in the manifest, and the table below | Met |
@@ -56,7 +56,7 @@ A headless browser recorded every request while a random test key was saved, a q
 | kabar-posko.pages.dev | 134 | 0 |
 | The three posko sites | 32 each | 0 |
 
-The key was in no address and no cookie. It is kept in this browser's storage for that site. The phone number typed on the hub appeared in no request at all. The three posko pages gave the same result.
+The key was in no address and no cookie. It is kept in this browser's storage for that site. The phone number typed for the notice appeared in no request at all. The three posko pages gave the same result.
 
 ## The four criteria
 

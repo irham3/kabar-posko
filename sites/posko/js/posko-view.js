@@ -2,7 +2,7 @@
 // same desk functions, then render() again, so the page and the chat never disagree.
 import { AssistantMount } from "../shared/js/assistant-mount.js";
 import { Board } from "../shared/js/board.js";
-import { wibTime } from "../shared/js/browser-store.js";
+import { BrowserStore, wibTime } from "../shared/js/browser-store.js";
 import { openForms } from "../shared/js/form-ready.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 import { PoskoDesk } from "./posko-desk.js";
@@ -50,6 +50,8 @@ export class PoskoView {
     const code = new URLSearchParams(location.search).get("board");
     if (code) {
       document.getElementById("handover-board").value = code.slice(0, 12);
+      // The volunteer came for this person, so the hand-over goes first.
+      document.getElementById("arrivals-form").before(document.getElementById("handover-form"));
     }
     const role = document.getElementById("role");
     role.hidden = false;
@@ -98,9 +100,28 @@ export class PoskoView {
     const needs = document.getElementById("needs-list");
     needs.replaceChildren(...state.needs.map(PoskoView.need));
     const device = state.thisDevice;
-    document.getElementById("publish-summary").textContent = device.draftArrivals || device.handovers
-      ? `Waiting in this browser: ${device.draftArrivals} new arrivals and ${device.handovers} hand-overs.`
-      : "Nothing is waiting in this browser. The published board is up to date.";
+    const clashes = desk.clashes();
+    document.getElementById("clear-drafts").hidden = drafts.size === 0;
+    document.getElementById("download-list").disabled = clashes.length > 0;
+    document.getElementById("publish-summary").textContent = PoskoView.summary(device, clashes);
+  }
+
+  /**
+   * What waits in this browser, or why it cannot be published.
+   *
+   * :param device: {draftArrivals, handovers}.
+   * :param clashes: Draft codes that now belong to someone else on the published board.
+   * :return: The line above the download button.
+   */
+  static summary(device, clashes) {
+    if (clashes.length) {
+      return `The published board now uses ${clashes.join(", ")} for someone else. Remove the unpublished arrivals and add those people again.`;
+    }
+    if (!device.draftArrivals && !device.handovers) {
+      return "Nothing is waiting in this browser. The published board is up to date.";
+    }
+    const kept = BrowserStore.unsaved.size ? " This browser cannot store them, so download the list before you close this page." : "";
+    return `Not published yet: arrivals ${device.draftArrivals}, hand-overs ${device.handovers}.${kept}`;
   }
 
   /**
@@ -171,7 +192,13 @@ export class PoskoView {
     document.getElementById("clear-search").hidden = false;
     status.textContent = found.matches.length
       ? `${found.matches.length + found.more} possible ${found.matches.length + found.more === 1 ? "match" : "matches"}, highlighted below. Take the code and your ID to the desk to confirm.`
-      : "No one on this board matches that name. Try another spelling, or search every posko.";
+      : "No one on this board matches that name. Try another spelling, or ";
+    if (!found.matches.length) {
+      const everywhere = document.createElement("a");
+      everywhere.href = document.querySelector(".site-head .head-link").href;
+      everywhere.textContent = "search every posko";
+      status.append(everywhere, ".");
+    }
     PoskoView.render();
     const first = found.matches[0];
     if (first) {
@@ -204,7 +231,7 @@ export class PoskoView {
     }
     field.value = "";
     document.getElementById("arrivals-error").textContent =
-      `Added ${result.added.length} as ${result.codes.join(", ")}.${result.skippedLines ? ` ${result.skippedLines} lines were not people and were left out.` : ""}`;
+      `Added ${result.added.length} as ${result.codes.join(", ")}.${result.skippedLines ? ` Lines left out, not a person: ${result.skippedLines}.` : ""} Next: download the public list.`;
     PoskoView.render();
     MotionKit.enter(result.codes.map(code => document.getElementById(`entry-${code}`)).filter(Boolean));
   }
@@ -212,9 +239,21 @@ export class PoskoView {
   /**
    * Remove this browser's drafts.
    */
-  static onClearDrafts() {
+  static async onClearDrafts() {
+    const waiting = PoskoView.app.desk.drafts();
+    const confirmed = await AssistantMount.ask({
+      title: "Remove the unpublished arrivals?",
+      sentence: "They exist only in this browser, so this cannot be undone.",
+      confirm: "Remove them",
+      decline: "Keep them",
+      details: { "Will be removed": waiting.map(entry => `${entry.board} ${entry.name}`).join(", ") },
+      exact: "clear_drafts (page form)",
+    });
+    if (!confirmed) {
+      return;
+    }
     const { removed } = PoskoView.app.desk.clearDrafts();
-    document.getElementById("arrivals-error").textContent = `Removed ${removed} drafts.`;
+    document.getElementById("arrivals-error").textContent = `Unpublished arrivals removed: ${removed}.`;
     PoskoView.render();
   }
 
@@ -242,7 +281,7 @@ export class PoskoView {
       return;
     }
     const receipt = PoskoView.app.desk.recordHandover(args);
-    document.getElementById("handover-error").textContent = receipt.ok ? `Recorded: ${receipt.board} collected by ${receipt.collectedBy}.` : receipt.reason;
+    document.getElementById("handover-error").textContent = receipt.ok ? `Recorded: ${receipt.board} collected by ${receipt.collectedBy}. Next: download the public list.` : receipt.reason;
     event.target.reset();
     PoskoView.render();
   }
@@ -270,6 +309,7 @@ export class PoskoView {
     link.href = URL.createObjectURL(blob);
     link.download = "posko-data.json";
     link.click();
+    document.getElementById("publish-status").textContent = "Downloaded as posko-data.json.";
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 

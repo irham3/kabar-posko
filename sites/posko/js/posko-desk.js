@@ -1,6 +1,7 @@
 // The posko's rules: what the board says, who may collect whom, and the desk's drafts.
 // No page code here, so the page, the site actions, the bridge and the tests share it.
 import { Board } from "../shared/js/board.js";
+import { wibTime } from "../shared/js/browser-store.js";
 import { NameKey } from "../shared/js/name-key.js";
 
 /**
@@ -13,7 +14,7 @@ export class PoskoDesk {
   /**
    * Who may collect a person at the desk.
    */
-  static COLLECTORS = ["parent", "guardian", "spouse", "adult child", "sibling", "other relative", "officer"];
+  static COLLECTORS = ["parent", "guardian", "spouse", "adult son or daughter", "sibling", "other relative", "officer"];
 
   /**
    * Who may collect a child, or someone with no age recorded.
@@ -25,7 +26,7 @@ export class PoskoDesk {
    */
   static HANDOVER_DIALOG = {
     title: "Record this hand-over?",
-    sentence: "The board in this browser will show this person as collected by family. Export the next list and publish it so other families see it.",
+    sentence: "The board in this browser will show this person as collected by family. Then download the new public list and have it published, so other families see it.",
     confirm: "Record hand-over",
     decline: "Don't record",
   };
@@ -46,7 +47,7 @@ export class PoskoDesk {
       "Board code": check.entry.board,
       "Name on the board": check.entry.name,
       "Age": check.entry.ageBand,
-      "Here since": check.entry.since,
+      "Here since": wibTime(check.entry.since),
       ...(NameKey.mayBeChild(check.entry.ageBand) && { "Before you confirm": "Find this board code in the register at the desk and check that it is the person in front of you." }),
       "Collected by": args.collectedBy,
       "ID checked at the desk": "Yes",
@@ -66,21 +67,36 @@ export class PoskoDesk {
   }
 
   /**
-   * The arrivals drafted in this browser, as public entries.
+   * The arrivals drafted in this browser that are not on the published board yet.
    *
    * @return {Array} The draft entries.
    */
   drafts() {
-    return this.store.get(`${this.prefix}drafts`) || [];
+    const stored = Board.coded(this.store.get(`${this.prefix}drafts`));
+    const same = (one, other) => ["board", "ageBand", "since", "keys"].every(field => JSON.stringify(one[field]) === JSON.stringify(other[field]));
+    return stored.filter(draft => !this.published.residents.some(entry => same(entry, draft)));
   }
 
   /**
-   * The hand-overs recorded in this browser.
+   * Draft codes that the published board has since given to someone else, for example
+   * after another volunteer published first. One code must never name two people.
+   *
+   * @return {string[]} The codes.
+   */
+  clashes() {
+    const published = new Set(this.published.residents.map(entry => entry.board));
+    return this.drafts().map(draft => draft.board).filter(code => published.has(code));
+  }
+
+  /**
+   * The hand-overs recorded in this browser that are not on the published board yet.
    *
    * @return {Array} Each {board, collectedBy, at}.
    */
   handovers() {
-    return this.store.get(`${this.prefix}handovers`) || [];
+    const stored = Board.coded(this.store.get(`${this.prefix}handovers`));
+    const collected = new Set(this.published.residents.filter(entry => entry.status === "collected").map(entry => entry.board));
+    return stored.filter(handover => !collected.has(handover.board));
   }
 
   /**
@@ -162,7 +178,10 @@ export class PoskoDesk {
    * @return {object} {ok: true, removed}.
    */
   clearDrafts() {
-    const removed = this.drafts().length;
+    const codes = this.drafts().map(draft => draft.board);
+    const removed = codes.length;
+    // A code is given out again, so its old hand-over must not mark the next person.
+    this.store.set(`${this.prefix}handovers`, this.handovers().filter(handover => !codes.includes(handover.board)));
     this.store.set(`${this.prefix}drafts`, []);
     return { ok: true, removed };
   }
@@ -183,7 +202,7 @@ export class PoskoDesk {
       return { ok: false, reason: `${entry.board} is already marked as collected.`, field: "board" };
     }
     if (!PoskoDesk.COLLECTORS.includes(args.collectedBy)) {
-      return { ok: false, reason: "Say who is collecting: a parent, guardian, spouse, adult child, sibling, other relative or an officer.", field: "collectedBy" };
+      return { ok: false, reason: "Say who is collecting: a parent, guardian, spouse, adult son or daughter, sibling, other relative or an officer.", field: "collectedBy" };
     }
     if (NameKey.mayBeChild(entry.ageBand) && !PoskoDesk.CHILD_COLLECTORS.includes(args.collectedBy)) {
       return { ok: false, reason: `${entry.board} may be a child. Only a parent, a guardian or an officer may collect a child.`, field: "collectedBy" };

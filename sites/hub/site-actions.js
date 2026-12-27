@@ -64,7 +64,11 @@ class SiteActions {
         },
       },
       execute: args => {
+        const before = App.hub.searchedFor;
         const result = App.hub.recordResult(args);
+        if (App.hub.searchedFor !== before) {
+          App.view.showAssistantSearch();
+        }
         App.view.render();
         return result;
       },

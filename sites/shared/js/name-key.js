@@ -163,7 +163,7 @@ export class NameKey {
    *
    * :param name: The full name from the posko's own list.
    * :param age: The age in years, or null when unknown.
-   * :return: The masked name, such as "Siti R.", "Sum…" or "Child, name withheld".
+   * :return: The masked name, such as "Siti R.", "Sum***" or "Child, name withheld".
    */
   static display(name, age) {
     const words = NameKey.nameWords(name);
@@ -186,11 +186,11 @@ export class NameKey {
    * The first letters of a one-word name: at most three, and never more than half.
    *
    * :param word: A lower-case or capitalised name word.
-   * :return: Such as "Sum…" or "A…".
+   * :return: Such as "Sum***" or "A***".
    */
   static shorten(word) {
     const kept = word.slice(0, Math.min(3, Math.max(1, Math.floor(word.length / 2))));
-    return `${kept[0].toUpperCase()}${kept.slice(1)}…`;
+    return `${kept[0].toUpperCase()}${kept.slice(1)}***`;
   }
 
   /**

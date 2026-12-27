@@ -1,10 +1,11 @@
 // This browser's storage for desk drafts, hand-overs and pinned leads.
 
 /**
- * JSON values in localStorage. When storage is blocked, values last until the page closes.
+ * JSON values in localStorage. When storage is blocked or full, values last until the page closes.
  */
 export class BrowserStore {
-  static memory = new Map();
+  /** Values the browser refused to store. They are newer than what it holds. */
+  static unsaved = new Map();
 
   /**
    * Read a stored value.
@@ -13,11 +14,14 @@ export class BrowserStore {
    * :return: The parsed value, or null.
    */
   static get(key) {
+    if (BrowserStore.unsaved.has(key)) {
+      return BrowserStore.unsaved.get(key);
+    }
     try {
       const text = globalThis.localStorage.getItem(key);
       return text === null ? null : JSON.parse(text);
     } catch {
-      return BrowserStore.memory.has(key) ? BrowserStore.memory.get(key) : null;
+      return null;
     }
   }
 
@@ -28,11 +32,12 @@ export class BrowserStore {
    * :param value: Any JSON value.
    */
   static set(key, value) {
-    BrowserStore.memory.set(key, value);
     try {
       globalThis.localStorage.setItem(key, JSON.stringify(value));
+      BrowserStore.unsaved.delete(key);
     } catch {
-      // Private mode or a full quota: the in-memory copy keeps the page working.
+      // Private mode or a full quota: this copy keeps the page working.
+      BrowserStore.unsaved.set(key, value);
     }
   }
 }

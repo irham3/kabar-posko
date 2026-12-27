@@ -20,7 +20,8 @@ const SHOTS = {
   },
 };
 
-const id = document.body.dataset.posko;
+// A posko added with the kit has no building of its own yet, so it borrows the school.
+const id = document.body.dataset.posko in SHOTS ? document.body.dataset.posko : "cibening";
 const stage = document.getElementById("stage");
 
 /**

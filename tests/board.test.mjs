@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+// The desk comes from dist/, where its shared modules sit beside it (npm test builds first).
+import { PoskoDesk } from "../dist/cibening/js/posko-desk.js";
 import { Board } from "../sites/shared/js/board.js";
 
 const source = async id => JSON.parse(await readFile(new URL(`../data/posko/${id}.json`, import.meta.url), "utf8"));
@@ -64,4 +66,35 @@ test("a pasted WhatsApp list becomes arrivals with the next board codes", async 
   const unknown = await Board.entry({ name: "Darto Wiyono", since: "2026-12-20" }, "cibening", "CBN-099");
   assert.equal(unknown.name, "Name withheld, age not recorded");
   assert.equal((await Board.find({ ...next, residents: [unknown] }, { name: "Darto" })).matches[0].childRule, Board.CHILD_RULE);
+});
+
+test("published drafts are not listed twice, and a code taken by someone else is reported", async () => {
+  const values = new Map();
+  const store = { get: key => values.get(key) ?? null, set: (key, value) => values.set(key, value) };
+  const board = await Board.publish(await source("cibening"));
+  const desk = list => new PoskoDesk(list, store, () => "2026-12-27");
+  const before = desk(board);
+  const { codes } = await before.addArrivals({ text: "1. Bu Siti Rahmawati, 34 th" });
+  before.recordHandover({ board: "CBN-001", collectedBy: "adult son or daughter", idChecked: true });
+  const published = before.nextPublicList();
+  const after = desk(published);
+  assert.equal(after.board().residents.filter(entry => entry.board === codes[0]).length, 1);
+  assert.deepEqual([after.drafts().length, after.handovers().length, after.clashes().length], [0, 0, 0]);
+  const other = await Board.withArrivals(board, [{ name: "Agus Salim", age: 50 }], "2026-12-27");
+  assert.deepEqual(desk(other.board).clashes(), codes);
+});
+
+test("a removed arrival's hand-over does not mark the next person with that code", async () => {
+  const values = new Map();
+  const store = { get: key => values.get(key) ?? null, set: (key, value) => values.set(key, value) };
+  const desk = new PoskoDesk(await Board.publish(await source("cibening")), store, () => "2026-12-27");
+  const { codes } = await desk.addArrivals({ text: "1. Bu Siti Rahmawati, 34 th" });
+  desk.recordHandover({ board: codes[0], collectedBy: "sibling", idChecked: true });
+  desk.clearDrafts();
+  await desk.addArrivals({ text: "1. Agus Salim, 50 th" });
+  assert.equal(desk.board().residents.find(entry => entry.board === codes[0]).status, "staying");
+  // Another volunteer publishes a different Agus under the same code: ours must not vanish.
+  const base = desk.published;
+  const theirs = await Board.withArrivals(base, [{ name: "Agus Wijaya", age: 50 }], "2026-12-27");
+  assert.deepEqual(new PoskoDesk(theirs.board, store, () => "2026-12-27").clashes(), codes);
 });

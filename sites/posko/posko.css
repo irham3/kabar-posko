@@ -125,6 +125,7 @@
   [data-posko="sukamaju"] .board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
   [data-posko="sukamaju"] .board li { padding-inline: 10px; }
   .papers { grid-template-columns: minmax(0, 1fr); }
+  #arrivals-form textarea { min-height: 134px; }
   .publish { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
   .publish > div { grid-column: 1; grid-row: auto; }
 }

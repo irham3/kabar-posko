@@ -6,7 +6,7 @@ import { PoskoDesk } from "./posko-desk.js";
 import { PoskoView } from "./posko-view.js";
 
 const board = await loadJson(new URL("../posko-data.json", import.meta.url), "board-counts",
-  "The board could not load. Check your connection and reload the page, or ask at the desk.");
+  "The board could not load. Check your connection and reload the page, or ask at the desk.", list => Array.isArray(list?.residents) && Array.isArray(list.needs));
 
 /**
  * The page's desk, view and address.
