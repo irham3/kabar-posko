@@ -63,7 +63,7 @@ The key was in no address and no cookie. It is kept in this browser's storage fo
 | Criterion | What to look at |
 | --- | --- |
 | Technological implementation | Four origins, a bridge that shares `find_person` only with the hub, typed actions that check their own input, a strict Content Security Policy, tests for the matching and hand-over rules |
-| Design | One question on the hub, answered on a map by each posko, and pages that work on a phone, without motion and without the 3D village |
+| Design | One question on the hub, answered on a map by each posko, and pages that work on a phone and without motion |
 | Potential impact | Families and volunteers in the first days after a disaster in Indonesia. No field test yet. The parts others can reuse are in [reuse.md](reuse.md) |
 | Quality of the idea | The question travels to each list, and the lists are never merged. Old and new Indonesian spellings of a name match |
 

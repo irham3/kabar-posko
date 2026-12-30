@@ -23,20 +23,13 @@ Redrawn in December 2026 after one reference.
 
 ## The posko pages
 
-| Reference | Taken | Changed |
-| --- | --- | --- |
-| [Dribbble: topographic map website](https://dribbble.com/search/topographic-map-website) | Stacked contour layers as a surface with depth | Light card colours instead of black, and the layers are a live 3D model with posts, routes and water, not a background picture |
-| [Dribbble: layered paper terrain](https://dribbble.com/search/layered-paper-terrain-3d-map) | The feel of cut paper | Modelled as a command-post maquette, lit by one sun with real shadows |
-| [Protomaps](https://protomaps.com/) | A map can be the subject of the page | Ours is an invented district, drawn by the project's own code |
+They share the hub's map, type and colours, so a family that follows a pin sees where it landed. The list of names is the largest thing on the page.
 
-Each page stands in front of its own building in a 3D village. The public list hangs on the board that place would use.
+| Part | What it shows |
+| --- | --- |
+| Map tile | The same map, centred on this shelter's pin |
+| List | Code, shortened name, where the person is now, and age band |
+| Orange row | A possible match for the name you searched |
+| Volunteer desk | Hand-over, arrivals and publishing, above the list in the volunteer view |
 
-| Posko | Sign | Board |
-| --- | --- | --- |
-| Village hall, Sukamaju | Brown wooden sign | Plywood with pinned paper slips |
-| Mosque, Al-Ikhlas | Green sign with a gold edge | Chalkboard |
-| School, Cibening | Red school sign | Whiteboard with marker names in two columns |
-
-The needs hang on a tarpaulin tied by its corners. The volunteer desk has lined paper for arrivals and a manila tag for a hand-over. Without WebGL the village is left out and every word stays.
-
-The type is Atkinson Hyperlegible Next, designed for low-vision readers, with IBM Plex Mono for board codes and hashes. Both are self-hosted.
+The type is Atkinson Hyperlegible Next, designed for low-vision readers and self-hosted.

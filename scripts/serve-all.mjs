@@ -90,7 +90,8 @@ class StaticSite {
       response.end(body);
     } catch {
       response.writeHead(404, { ...this.headersFor(asked), "Content-Type": TYPES[".html"] });
-      response.end(await readFile(path.join(this.dir, "404.html")));
+      // A rebuild empties the folder for a moment, so even this page can be missing.
+      response.end(await readFile(path.join(this.dir, "404.html")).catch(() => "Not found"));
     }
   }
 

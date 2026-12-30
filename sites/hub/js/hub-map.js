@@ -1,19 +1,16 @@
 // The hub's map: the land, one pin per shelter, the questions that travel to them, and the
 // card under the pin that is open. It knows nothing about searches; the view tells it what
 // each pin says.
+import { DISTRICT } from "../shared/js/district.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const WORLD = { width: 2100, height: 1300 };
 const byId = id => document.getElementById(id);
 
 /**
  * The map, its camera and its pins.
  */
 export class HubMap {
-  /** Where the pins stand on map.svg, in the order of the partners. */
-  static SPOTS = [[850, 688], [1310, 318], [1452, 728], [1120, 330], [1290, 560], [880, 330]];
-
   /** The land's height on a phone, where the card sits below it. */
   static PHONE_HEIGHT = 380;
 
@@ -28,7 +25,7 @@ export class HubMap {
     this.openId = null;
     // Questions on their way, by shelter id. A pin changes when its question arrives.
     this.trips = new Map();
-    this.pins = new Map(partners.map((partner, index) => [partner.id, this.addPin(partner, HubMap.SPOTS[index % HubMap.SPOTS.length])]));
+    this.pins = new Map(partners.map((partner, index) => [partner.id, this.addPin(partner, DISTRICT.spots[index % DISTRICT.spots.length])]));
     byId("all-shelters").addEventListener("click", () => this.close());
     new ResizeObserver(() => this.onResize()).observe(byId("map"));
   }
@@ -134,7 +131,7 @@ export class HubMap {
       (width - left - room.side * 2) / Math.max(1, box.right - box.left),
       (height - room.top - room.bottom) / Math.max(1, box.bottom - box.top),
     );
-    let k = Math.max(Math.min(fit, 1), width / WORLD.width, height / WORLD.height);
+    let k = Math.max(Math.min(fit, 1), width / DISTRICT.width, height / DISTRICT.height);
     let x = (left + width) / 2 - (box.left + box.right) / 2 * k;
     let y = room.top + (height - room.top - room.bottom) / 2 - (box.top + box.bottom) / 2 * k;
     if (id) {
@@ -146,8 +143,8 @@ export class HubMap {
     return {
       k,
       // The land may stop behind the text, where the page's own colour covers it.
-      x: Math.min(left * 0.6, Math.max(width - WORLD.width * k, x)),
-      y: Math.min(0, Math.max(height - WORLD.height * k, y)),
+      x: Math.min(left * 0.6, Math.max(width - DISTRICT.width * k, x)),
+      y: Math.min(0, Math.max(height - DISTRICT.height * k, y)),
     };
   }
 

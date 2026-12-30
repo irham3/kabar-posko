@@ -1,14 +1,14 @@
-// Draws the hub's map, an invented flooded district, into sites/hub/map.svg.
+// Draws the hub's map, an invented flooded district, into sites/shared/map.svg.
 //
 // Usage: node scripts/draw-map.mjs
 //
 // The numbers come from a fixed seed, so the same code always draws the same district.
 import { writeFile } from "node:fs/promises";
+import { DISTRICT } from "../sites/shared/js/district.js";
 
-const WIDTH = 2100;
-const HEIGHT = 1300;
-// The same spots as HubMap.SPOTS, so no house stands under a pin.
-const PIN_SPOTS = [[850, 688], [1310, 318], [1452, 728]];
+const { width: WIDTH, height: HEIGHT } = DISTRICT;
+// No house stands under the pin of a shelter that exists.
+const PIN_SPOTS = DISTRICT.spots.slice(0, 3);
 const RIVER = [[1190, -40], [1090, 130], [1000, 300], [1060, 470], [1165, 610], [1110, 790], [985, 930], [1010, 1120], [1100, 1340]];
 const MAIN_ROADS = [
   [[-40, 720], [350, 660], [780, 690], [1110, 672], [1450, 700], [1780, 660], [2140, 720]],
@@ -164,4 +164,4 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEI
 <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${pathsOf(lanes)}" stroke="#fff" stroke-width="6"/><path d="${pathsOf(mainRoads)}" stroke="#d3d7d5" stroke-width="20"/><path d="${pathsOf(mainRoads)}" stroke="#fff" stroke-width="16"/></g>
 <path d="${houses.dry}" fill="#d6dad7"/><path d="${houses.wet}" fill="#b4c8d1"/></svg>
 `;
-await writeFile(new URL("../sites/hub/map.svg", import.meta.url), svg);
+await writeFile(new URL("../sites/shared/map.svg", import.meta.url), svg);

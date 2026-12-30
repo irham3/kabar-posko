@@ -76,7 +76,7 @@ The optional assistants send your chat to the AI provider you choose. On a posko
 | The visitor's key goes only to the AI provider | [Recorded traffic](docs/submission.md#where-the-key-goes) |
 | Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
 | Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/`, and [prompt-injection results](THREAT-MODEL.md#prompt-injection) |
-| Design | Each question travels over the map to a shelter, and the answer appears on its pin. The posko pages stand in a live 3D village. Both work on a phone and without motion |
+| Design | Each question travels over the map to a shelter, and the answer appears on its pin. Each posko page puts its list of names first. Both work on a phone and without motion |
 | Potential impact | Families and posko volunteers after a disaster in Indonesia, and [parts others can reuse](docs/reuse.md). No field test yet |
 | Quality of the idea | A query travels to the data instead of the data travelling to a registry |
 | Demo video | Not recorded yet |
@@ -90,7 +90,7 @@ Each requirement with its evidence is in [docs/submission.md](docs/submission.md
 | Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
 | Board search, name matching, hand-over rules | Real code with tests |
 | Model calls | Real, with the visitor's own key. [Tried with a small local model](docs/submission.md#runs-with-a-real-model), not yet with Otari. The capped proxy in `proxy/` is not deployed |
-| Posko lists, people, the map and the village | Invented demo data |
+| Posko lists, people and the map | Invented demo data |
 | Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
 
 ## Run it
