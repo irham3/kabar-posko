@@ -7,15 +7,17 @@
 // build reads data/posko/<id>.json, the posko's own list, and publishes only the masked
 // board (posko-data.json). The build fails on any error or warning from build_network.mjs.
 import { execFileSync } from "node:child_process";
-import { build as bundle } from "esbuild";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Board } from "../sites/shared/js/board.js";
+import { DISTRICT } from "../sites/shared/js/district.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const PROTOCOL = "nsdeploy";
+const FONT = "atkinson-hyperlegible-next";
+const FONT_WEIGHTS = [400, 600, 700];
 
 /**
  * Assembles every site and runs the network build on each.
@@ -38,8 +40,8 @@ class SiteBuilder {
     for (const posko of this.config.posko) {
       sources.push({ ...posko, data: JSON.parse(await readFile(path.join(ROOT, "data/posko", `${posko.id}.json`), "utf8")) });
     }
-    for (const posko of sources) {
-      await this.buildPosko(posko);
+    for (const [index, posko] of sources.entries()) {
+      await this.buildPosko(posko, index);
     }
     await this.buildHub(sources);
     console.log(`Built ${sources.length + 1} sites in ${path.relative(ROOT, DIST)}/ for ${this.config.env}.`);
@@ -59,11 +61,13 @@ class SiteBuilder {
    * Build one posko site.
    *
    * @param posko {id, origin, data}.
+   * @param index Its place in the config, which decides where it stands on the map.
    */
-  async buildPosko(posko) {
+  async buildPosko(posko, index) {
     const out = path.join(DIST, posko.id);
     const network = `posko_${posko.id}`;
     const siteUrl = `${posko.origin}/`;
+    const [mapX, mapY] = DISTRICT.spots[index % DISTRICT.spots.length];
     const tokens = {
       POSKO_ID: posko.id,
       POSKO_NAME: posko.data.name,
@@ -75,6 +79,9 @@ class SiteBuilder {
       DESK_HOURS: posko.data.deskHours,
       UPDATED: posko.data.updated,
       CODE: posko.data.code,
+      ICON: posko.data.kind.toLowerCase().replaceAll(" ", "-"),
+      MAP_X: mapX,
+      MAP_Y: mapY,
       SITE_URL: siteUrl,
       HUB_URL: `${this.config.hub.origin}/`,
       JSON_LD: SiteBuilder.jsonLd({
@@ -116,6 +123,7 @@ class SiteBuilder {
       kind: posko.data.kind,
       code: posko.data.code,
       area: posko.data.area,
+      address: posko.data.address,
       origin: posko.origin,
       site: `${posko.origin}/`,
       network: `${posko.origin}/posko_${posko.id}`,
@@ -179,17 +187,11 @@ class SiteBuilder {
     const modules = path.join(ROOT, "node_modules");
     const fonts = path.join(out, "shared/fonts");
     await mkdir(fonts, { recursive: true });
-    for (const [pkg, file] of [
-      ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-400-normal.woff2"],
-      ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-600-normal.woff2"],
-      ["ibm-plex-mono", "ibm-plex-mono-latin-500-normal.woff2"],
-      ["young-serif", "young-serif-latin-400-normal.woff2"],
-      ["kalam", "kalam-latin-400-normal.woff2"],
-      ["kalam", "kalam-latin-700-normal.woff2"],
-    ]) {
-      await cp(path.join(modules, "@fontsource", pkg, "files", file), path.join(fonts, file));
-      await cp(path.join(modules, "@fontsource", pkg, "LICENSE"), path.join(fonts, `${pkg}-LICENSE.txt`));
+    for (const weight of FONT_WEIGHTS) {
+      const file = `${FONT}-latin-${weight}-normal.woff2`;
+      await cp(path.join(modules, "@fontsource", FONT, "files", file), path.join(fonts, file));
     }
+    await cp(path.join(modules, "@fontsource", FONT, "LICENSE"), path.join(fonts, `${FONT}-LICENSE.txt`));
     const vendor = path.join(out, "shared/vendor");
     await mkdir(vendor, { recursive: true });
     for (const file of ["gsap/dist/gsap.min.js", "gsap/dist/ScrollTrigger.min.js", "motion/dist/motion.js", "lenis/dist/lenis.mjs"]) {
@@ -197,9 +199,6 @@ class SiteBuilder {
       const code = await readFile(path.join(modules, file), "utf8");
       await writeFile(path.join(vendor, path.basename(file)), code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
     }
-    // The village is the one bundled file: only the parts of three.js it uses are shipped.
-    await bundle({ entryPoints: [path.join(ROOT, "sites/shared/village/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof" });
-    await rm(path.join(out, "shared/village"), { recursive: true });
     await SiteBuilder.preloadRuntime(out);
   }
 
@@ -262,7 +261,7 @@ class SiteBuilder {
         available: false,
         reason: "This is a static bundle; a public MCP facade requires an application host.",
       },
-      theme: { primary: "#2f6db0" },
+      theme: { primary: "#14181a" },
       linking: {
         protocol: `${PROTOCOL}-link/v1`,
         exports: [{ network: site.network, front_man: site.frontMan, aliases: [site.network, site.frontMan], url: site.network }],

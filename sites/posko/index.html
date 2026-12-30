@@ -4,22 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{POSKO_NAME}}: who is registered here | Kabar Posko</title>
-    <meta name="description" content="The public board of {{POSKO_NAME}}, {{AREA}}: who is registered here, with shortened names and board codes, desk hours and what the posko needs. Families can ask its assistant too.">
+    <meta name="description" content="The public board of {{POSKO_NAME}}, {{AREA}}: who is registered here, with shortened names and board codes, desk hours and what the shelter needs. Families can ask its assistant too.">
     <link rel="canonical" href="{{SITE_URL}}">
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{POSKO_NAME}} on Kabar Posko">
     <meta property="og:description" content="Who is registered at {{POSKO_NAME}}, desk hours and needs. Shortened names only; hand-over at the desk with an ID.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#0b1524">
+    <meta name="theme-color" content="#eceeec">
     <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
     <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
-    <meta property="og:image:alt" content="A flooded village at night with three lit evacuation posts and the question: who are you looking for?">
+    <meta property="og:image:alt" content="A map of a flooded district with three evacuation shelters, one of them lit in orange with the board code CBN-001.">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="shared/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
-    <link rel="stylesheet" href="shared/css/village.css">
     <link rel="stylesheet" href="posko.css">
     <script type="application/ld+json">{{JSON_LD}}</script>
     <script defer src="shared/vendor/gsap.min.js"></script>
@@ -28,149 +27,136 @@
     <script src="js/role.js"></script>
     <script type="module" src="js/app.js"></script>
     <script type="module" src="site.js"></script>
-    <script type="module" src="js/scene.js"></script>
   </head>
-  <body data-posko="{{POSKO_ID}}">
-    <div class="stage" id="stage" aria-hidden="true"><canvas></canvas></div>
-    <header class="site-head over">
-      <div class="wrap">
-        <a class="wordmark" href="{{HUB_URL}}"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko
-        </a>
-        <a class="head-link" href="{{HUB_URL}}">Search every posko</a>
-        <div class="role" id="role" role="group" aria-label="Demo role" hidden>
-          <span>View as</span>
-          <button type="button" data-role="family">Family</button>
-          <button type="button" data-role="volunteer">Posko volunteer</button>
-        </div>
-      </div>
-    </header>
+  <body>
+    <svg width="0" height="0" class="sprite" aria-hidden="true">
+      <symbol id="icon-village-hall" viewBox="0 0 64 64"><path d="M25 8h14l5 13h-24zM17 24h30l14 13v3H3v-3zM8 43h5v13H8zM23 43h5v13h-5zM36 43h5v13h-5zM51 43h5v13h-5zM3 56h58v4H3z"/></symbol>
+      <symbol id="icon-mosque" viewBox="0 0 64 64"><path d="M39 5c0 6 14 11 14 23H25c0-12 14-17 14-23M8 18l5-9 5 9v42H8zM22 32h34v28H46V49a7 7 0 0 0-14 0v11H22z"/></symbol>
+      <symbol id="icon-school" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M31 3h15v9H34v6l22 13v29H38V46H26v14H8V31l23-13zM14 36v8h7v-8zM43 36v8h7v-8zM32 25a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9"/></symbol>
+      <symbol id="icon-shelter" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M32 8l28 26h-7v24H11V34H4zM26 40v18h12V40z"/></symbol>
+    </svg>
+    <a class="skip" href="#board-name">Skip to the search</a>
     <main>
-      <section class="scene front" aria-labelledby="posko-title">
-        <div class="post">
-          <div class="sign">
-            <p class="kind">{{KIND}}, now an evacuation post</p>
-            <h1 id="posko-title">{{POSKO_TITLE}}</h1>
-            <dl id="posko-facts">
-              <dt>Where</dt><dd>{{ADDRESS}}, {{AREA}}</dd>
-              <dt>Desk hours</dt><dd>{{DESK_HOURS}}</dd>
-              <dt>Board updated</dt><dd id="board-updated">{{UPDATED}}</dd>
-            </dl>
+      <div class="place">
+        <header class="head">
+          <a class="brand" href="{{HUB_URL}}"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko</a>
+          <nav aria-label="Main"><a href="{{HUB_URL}}" id="all-shelters">All shelters</a><a href="#needs-section">What to bring</a></nav>
+          <div class="role" id="role" role="group" aria-label="Demo role" hidden>
+            <span>View as</span>
+            <div class="switch">
+              <button type="button" data-role="family">Family</button>
+              <button type="button" data-role="volunteer">Volunteer</button>
+            </div>
           </div>
-          <search>
-            <form id="board-search" class="look" action="#board-section" method="get">
-              <div class="line">
-                <label for="board-name">Look for a name on this board</label>
-                <input type="search" id="board-name" name="name" maxlength="80" placeholder="e.g. Joko Santoso" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="board-name-hint">
-                <button class="button" type="submit" disabled data-wait>Find on this board</button>
-              </div>
-              <div class="below">
-                <p class="hint" id="board-name-hint">Older spellings match too: Djoko finds Joko. Demo: everyone here is invented.</p>
-                <button class="plain" type="reset" id="clear-search" hidden>Clear the search</button>
-                <p class="status-line" id="board-status" role="status"></p>
-              </div>
+        </header>
+        <section class="about" aria-labelledby="posko-title">
+          <div class="spot">
+            <svg viewBox="0 0 2100 1300" width="2100" height="1300" aria-hidden="true"><image href="shared/map.svg" width="2100" height="1300" x="-{{MAP_X}}" y="-{{MAP_Y}}"/></svg>
+            <div class="pin"><i><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#icon-{{ICON}}"/></svg></i></div>
+          </div>
+          <h1 id="posko-title">{{POSKO_TITLE}}</h1>
+          <p class="where">{{ADDRESS}}<br>{{DESK_HOURS}}</p>
+          <search class="finder">
+            <form id="board-search" class="ask" action="#board-section" method="get" novalidate>
+              <label for="board-name">Name</label>
+              <input type="text" id="board-name" name="name" maxlength="80" placeholder="Joko Santoso" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" aria-describedby="board-status">
+              <button class="button" type="submit" disabled data-wait>Search</button>
+              <p class="found" id="board-status" role="status"></p>
+              <button class="link" type="reset" id="clear-search" hidden>Clear</button>
             </form>
           </search>
-        </div>
-      </section>
-
-      <section class="scene board-place" id="board-section" aria-labelledby="board-title">
-        <div class="planks">
-          <div class="block-head">
-            <h2 id="board-title">Who is registered here</h2>
-            <p id="board-counts" role="status"></p>
-          </div>
-          <ul class="board" id="board-list"></ul>
-          <p class="board-foot">To collect someone, bring the board code and an ID to the desk.</p>
-        </div>
-      </section>
-
-      <section class="scene short-place" id="needs-section" aria-labelledby="needs-title">
-        <div class="cloth">
-          <div class="block-head">
-            <h2 id="needs-title">What this posko needs</h2>
-            <p>Bring donations to the desk during desk hours.</p>
-          </div>
-          <ul class="needs" id="needs-list"></ul>
-        </div>
-      </section>
-
-      <section class="scene desk-place" id="desk" aria-labelledby="desk-title">
-        <div class="copy">
-          <h2 id="desk-title">Volunteer desk, {{POSKO_TITLE}}</h2>
-          <p>Add arrivals, record hand-overs, then download the new public list. This demo desk has no login.</p>
-        </div>
-        <div class="papers">
-          <form id="arrivals-form" class="panel" aria-labelledby="arrivals-title" method="post" action="#desk">
-            <h3 id="arrivals-title">Add arrivals</h3>
+        </section>
+        <div class="lists">
+          <section class="register" id="board-section" aria-labelledby="board-title">
+            <div class="register-head">
+              <h2 id="board-title">Who is here</h2>
+              <p id="board-counts" role="status"></p>
+            </div>
+            <ul id="board-list"></ul>
+            <p class="hint">Bring the code and your ID to the desk. List of <span id="board-updated">{{UPDATED}}</span>.</p>
+          </section>
+          <section class="desk" id="desk" aria-labelledby="desk-title">
             <div>
-              <label for="arrivals-text">Paste the list of new arrivals</label>
-              <textarea id="arrivals-text" name="text" maxlength="4000" aria-describedby="arrivals-hint arrivals-error" required></textarea>
-              <p class="hint" id="arrivals-hint">One person per line, numbered or with an age, as in a chat message: "3. Bu Siti Rahmawati, 34 th" (<i lang="id">th</i> means years).</p>
-              <p class="field-error" id="arrivals-error" aria-live="polite"></p>
+              <h2 id="desk-title">Volunteer desk</h2>
+              <p class="hint">A demo, so it has no login.</p>
             </div>
-            <div class="form-actions">
-              <button class="button" type="submit" disabled data-wait>Add to this board</button>
-              <button class="button quiet" type="button" id="clear-drafts" hidden>Remove unpublished arrivals</button>
+            <form id="handover-form" class="sheet" aria-labelledby="handover-title" method="post" action="#desk">
+              <h3 id="handover-title">Record a hand-over</h3>
+              <div>
+                <label for="handover-board">Code</label>
+                <input type="text" id="handover-board" name="board" maxlength="12" placeholder="{{CODE}}-001" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" required aria-describedby="handover-error">
+              </div>
+              <div>
+                <label for="handover-by">Collected by</label>
+                <select id="handover-by" name="collectedBy" required>
+                  <option value="">Choose</option>
+                  <option value="parent">Parent</option>
+                  <option value="guardian">Guardian</option>
+                  <option value="spouse">Spouse</option>
+                  <option value="adult son or daughter">Adult son or daughter</option>
+                  <option value="sibling">Sibling</option>
+                  <option value="other relative">Other relative</option>
+                  <option value="officer">Officer</option>
+                </select>
+              </div>
+              <label class="check"><input type="checkbox" id="handover-id" name="idChecked"> I checked their ID</label>
+              <p class="error" id="handover-error" aria-live="polite"></p>
+              <button class="button" type="submit" disabled data-wait>Record hand-over</button>
+            </form>
+            <form id="arrivals-form" class="sheet" aria-labelledby="arrivals-title" method="post" action="#desk">
+              <h3 id="arrivals-title">Add arrivals</h3>
+              <div>
+                <label for="arrivals-text">Paste names from a chat</label>
+                <textarea id="arrivals-text" name="text" maxlength="4000" aria-describedby="arrivals-hint arrivals-error" required></textarea>
+                <p class="hint" id="arrivals-hint">One person per line, such as "3. Bu Siti Rahmawati, 34".</p>
+                <p class="error" id="arrivals-error" aria-live="polite"></p>
+              </div>
+              <div class="form-actions">
+                <button class="button" type="submit" disabled data-wait>Add to the list</button>
+                <button class="button quiet" type="button" id="clear-drafts" hidden>Remove unpublished arrivals</button>
+              </div>
+            </form>
+            <div class="sheet publish">
+              <h3>Publish the changes</h3>
+              <p id="publish-summary"></p>
+              <button class="button quiet" type="button" id="download-list">Download the public list</button>
+              <p class="hint" id="publish-status" role="status"></p>
+              <p class="hint">Families see it once this file replaces <code>posko-data.json</code> on the website. It holds no full names or exact ages.</p>
             </div>
-          </form>
-
-          <form id="handover-form" class="panel" aria-labelledby="handover-title" method="post" action="#desk">
-            <h3 id="handover-title">Record a hand-over</h3>
-            <div>
-              <label for="handover-board">Code on the board, such as {{CODE}}-001</label>
-              <input type="text" id="handover-board" name="board" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" required aria-describedby="handover-error">
-            </div>
-            <div>
-              <label for="handover-by">Collected by</label>
-              <select id="handover-by" name="collectedBy" required>
-                <option value="">Choose who is collecting</option>
-                <option value="parent">Parent</option>
-                <option value="guardian">Guardian</option>
-                <option value="spouse">Spouse</option>
-                <option value="adult son or daughter">Adult son or daughter</option>
-                <option value="sibling">Sibling</option>
-                <option value="other relative">Other relative</option>
-                <option value="officer">Officer</option>
-              </select>
-            </div>
-            <label class="check"><input type="checkbox" id="handover-id" name="idChecked"> I checked the collector's ID at the desk</label>
-            <p class="field-error" id="handover-error" aria-live="polite"></p>
-            <button class="button" type="submit" disabled data-wait>Record hand-over</button>
-          </form>
-          <div class="panel publish">
-            <h3>Publish the changes</h3>
-            <p class="hint" id="publish-summary"></p>
-            <div><button class="button quiet" type="button" id="download-list">Download the public list</button></div>
-            <p class="hint" id="publish-status" role="status"></p>
-            <p class="hint">Give the file to whoever runs this website. Families see the changes once it replaces <code>posko-data.json</code>. It holds no full names or exact ages.</p>
-          </div>
+          </section>
         </div>
+      </div>
+
+      <section class="needs-place" id="needs-section" aria-labelledby="needs-title">
+        <div>
+          <h2 id="needs-title">What to bring</h2>
+          <p>To the desk, {{DESK_HOURS}}.</p>
+        </div>
+        <ul id="needs-list"></ul>
       </section>
 
       <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask this posko</h2>
-        <p>Ask for a name in any spelling, the desk hours or what to bring. Volunteers can add arrivals and hand-overs here too.</p>
-        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, the assistant could not load; the board above still works.</p>
-        <details class="assistant-setup" id="assistant-setup">
-          <summary>Set up the assistant</summary>
-          <p class="assistant-note">What you write goes to the AI provider you choose, full names included. Add real arrivals with the form on this page: it keeps them in this browser.</p>
-        <div id="agent-app" data-lenis-prevent>
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
-          </div>
-          <div data-ns-slot="settings"></div>
+        <div>
+          <h2 id="assistant-heading">Ask this shelter</h2>
+          <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load; the list above still works.</p>
         </div>
+        <details class="assistant-setup" id="assistant-setup">
+          <summary>Use your own AI key</summary>
+          <p class="assistant-note">What you write goes to the AI provider you choose, full names included. Add real arrivals with the volunteer desk's form: it keeps them in this browser.</p>
+          <div id="agent-app" data-lenis-prevent>
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
+          </div>
         </details>
       </section>
     </main>
-
-    <footer class="site-foot">
-      <div class="wrap foot">
-        <p>An invented posko, made with the open <a href="https://github.com/irham3/kabar-posko/blob/main/docs/reuse.md">Kabar Posko kit</a>. <a href="agent-manifest.json">Agent manifest</a></p>
-        <p><a href="{{HUB_URL}}">Search every posko at once</a></p>
-      </div>
+    <footer>
+      <p>This shelter and its people are invented. <i lang="id">Posko</i> is Indonesian for evacuation post.</p>
+      <p class="foot-links"><a href="https://github.com/irham3/kabar-posko/blob/main/docs/reuse.md">Make a site for your shelter</a><a href="agent-manifest.json">Agent manifest</a></p>
     </footer>
   </body>
 </html>

@@ -5,10 +5,8 @@ This product includes the agentify-website runtime, scripts and test support fro
 https://github.com/cognizant-ai-labs/agentic-web (commit 6d14439), licensed under the
 Apache License, Version 2.0. They are kept unchanged in vendor/agentify-website/.
 
-Fonts: Atkinson Hyperlegible Next (Braille Institute of America), IBM Plex Mono
-(IBM Corp.), Young Serif (Bastien Sozeau) and Kalam (Indian Type Foundry), all under the SIL Open Font License 1.1, installed through @fontsource.
-
-3D: three.js (MIT), bundled into the hub with esbuild.
+Font: Atkinson Hyperlegible Next (Braille Institute of America), under the SIL Open
+Font License 1.1, installed through @fontsource.
 
 Animation: GSAP (GreenSock standard licence, free for this use), Motion (MIT) and
 Lenis (MIT), installed through npm.

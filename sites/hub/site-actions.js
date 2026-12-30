@@ -66,10 +66,9 @@ class SiteActions {
       execute: args => {
         const before = App.hub.searchedFor;
         const result = App.hub.recordResult(args);
-        if (App.hub.searchedFor !== before) {
-          App.view.showAssistantSearch();
+        if (result.ok) {
+          App.view.showAssistantResults(App.hub.searchedFor !== before);
         }
-        App.view.render();
         return result;
       },
     });
@@ -125,7 +124,9 @@ class SiteActions {
       },
       execute: args => {
         const result = App.hub.showNotice(args);
-        App.view.render();
+        if (result.ok) {
+          App.view.showAssistantNotice();
+        }
         return result;
       },
     });

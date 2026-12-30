@@ -31,11 +31,12 @@ test("a result needs board codes of that posko", () => {
   assert.equal(hub.state().results[0].outcome, "match");
 });
 
-test("a posko that did not answer is never reported as no match", () => {
-  const summary = (...outcomes) => HubState.searchSummary(outcomes.map(outcome => ({ outcome })));
-  assert.match(summary("failed", "failed"), /^No posko answered/);
-  assert.match(summary("no_match", "failed"), /1 posko did not answer/);
-  assert.match(summary("match", "failed"), /^1 posko has a possible match.*1 posko did not answer/);
+test("a shelter that did not answer is never reported as no match", () => {
+  const found = [{ board: "CBN-001", name: "Djoko S.", status: "Staying at this posko" }];
+  const summary = (...outcomes) => HubState.searchSummary(outcomes.map(outcome => ({ outcome, matches: outcome === "match" ? found : [] })));
+  assert.match(summary("failed", "failed"), /^No shelter answered/);
+  assert.match(summary("no_match", "failed"), /^No match yet.*1 shelter did not answer/);
+  assert.match(summary("match", "failed"), /^1 possible match: CBN-001.*1 shelter did not answer/);
   assert.doesNotMatch(summary("match", "no_match"), /did not answer/);
 });
 
@@ -43,6 +44,14 @@ test("someone who already left with family is not sent to the desk with a code",
   const match = status => [{ outcome: "match", matches: [{ board: "CBN-001", name: "Djoko S.", status }] }];
   assert.match(HubState.searchSummary(match("Collected by family")), /^Already collected by family: CBN-001/);
   assert.match(HubState.searchSummary(match("Staying at this posko")), /possible match/);
+});
+
+test("the one search field holds a name with or without an age", () => {
+  assert.deepEqual(HubState.readQuery(" Joko Santoso, 67 "), { name: "Joko Santoso", age: 67 });
+  assert.deepEqual(HubState.readQuery("Joko Santoso sekitar 67 tahun"), { name: "Joko Santoso", age: 67 });
+  assert.deepEqual(HubState.readQuery("Joko Santoso"), { name: "Joko Santoso", age: null });
+  // A phone number is not an age.
+  assert.equal(HubState.readQuery("Joko 0812 3456 7890").age, null);
 });
 
 test("a family gets a notice without the assistant, and never with a number from the name", () => {

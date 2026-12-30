@@ -8,9 +8,9 @@ Every evacuation post publishes its own small agentic page, so a family can ask 
 
 **Live:** [kabar-posko.pages.dev](https://kabar-posko.pages.dev/) · Posko [Sukamaju](https://posko-sukamaju.pages.dev/), [Al-Ikhlas](https://posko-alikhlas.pages.dev/), [Cibening](https://posko-cibening.pages.dev/) · Demo video: not recorded yet.
 
-**Try it in one press, no key needed:** open the hub and press **Joko Santoso, 67**.
+**Try it in one press, no key needed:** open the hub and press **Try this example**.
 
-![The hub: a search field over a 3D flooded village at night with three lit evacuation posts](docs/screenshots/1-hub-hero.png)
+![The hub: one search field over a map of a flooded district with three shelters](docs/screenshots/1-hub-hero.png)
 
 ## The problem
 
@@ -23,15 +23,15 @@ Earlier tools such as Google Person Finder gathered the records in one store per
 ## Try it
 
 1. Open [the hub](https://kabar-posko.pages.dev/).
-2. Press **Joko Santoso, 67** in the search slip.
-3. Posko SDN 2 Cibening answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
-4. Save the match, or press **Write a notice for group chats** and add your phone number. The search and the notice are still there after a reload.
+2. Press **Try this example** to search for Joko Santoso, 67.
+3. The school, Posko SDN 2 Cibening, answers with board code `CBN-001`, listed there as "Djoko S.". The other two have no match.
+4. Press **Save this code**, or press **Write a notice** and add your phone number. The search and the notice are still there after a reload.
 
-Then press **Posko volunteer** under "View as" to see the same match from the desk, with its code filled in.
+Then press **For shelters** at the top to see the same match from the desk, with its code filled in.
 
-This search needs no AI key. The chat assistants do: press **Open the assistant** on the hub, or **Set up the assistant** on a posko page, and add your own key for any OpenAI-compatible provider, or point it at a model on your own computer. The posko, the people and the needs are invented, and the pages say so.
+This search needs no AI key. The chat assistants do: press **Use your own AI key** on the hub, or **Set up the assistant** on a posko page, and add your own key for any OpenAI-compatible provider, or point it at a model on your own computer. The posko, the people and the needs are invented, and the pages say so.
 
-![The answer: one posko has a possible match, shown over its building and on its reply slip](docs/screenshots/4-hub-results.png)
+![The answer: the school lights up on the map, with the board code CBN-001, the address and the desk hours](docs/screenshots/4-hub-results.png)
 
 ## How it works
 
@@ -72,11 +72,11 @@ The optional assistants send your chat to the AI provider you choose. On a posko
 | Resolved network definition | [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) |
 | Runtime in the browser, chat, own-key settings | The assistant on every page, running the reference runtime |
 | Calls other agentic sites, with consent | The hub asks the three posko networks |
-| Both roles in one demo | "View as" on every page: family or posko volunteer |
+| Both roles in one demo | **For shelters** on the hub opens the desk; "View as" on a posko page switches between a family and a volunteer |
 | The visitor's key goes only to the AI provider | [Recorded traffic](docs/submission.md#where-the-key-goes) |
 | Irreversible actions ask first | Hand-over dialog, [screenshot](docs/screenshots/6-handover-dialog.png) |
 | Technological implementation | Four origins, a bridge with per-caller rules, tests in `tests/` and `proxy/tests/`, and [prompt-injection results](THREAT-MODEL.md#prompt-injection) |
-| Design | A live 3D village follows the search and each section shows what stays at the posko; it works on a phone and without motion |
+| Design | Each question travels over the map to a shelter, and the answer appears on its pin. Each posko page puts its list of names first. Both work on a phone and without motion |
 | Potential impact | Families and posko volunteers after a disaster in Indonesia, and [parts others can reuse](docs/reuse.md). No field test yet |
 | Quality of the idea | A query travels to the data instead of the data travelling to a registry |
 | Demo video | Not recorded yet |
@@ -90,7 +90,7 @@ Each requirement with its evidence is in [docs/submission.md](docs/submission.md
 | Agent runtime, partner calls, consent cards, bridge | Real: the reference runtime, unchanged, in `vendor/agentify-website/runtime/` |
 | Board search, name matching, hand-over rules | Real code with tests |
 | Model calls | Real, with the visitor's own key. [Tried with a small local model](docs/submission.md#runs-with-a-real-model), not yet with Otari. The capped proxy in `proxy/` is not deployed |
-| Posko lists, people, the village | Invented demo data |
+| Posko lists, people and the map | Invented demo data |
 | Publishing a new list | Manual: a volunteer downloads `posko-data.json` and replaces the file |
 
 ## Run it

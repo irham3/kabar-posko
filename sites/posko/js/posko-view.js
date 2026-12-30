@@ -59,7 +59,7 @@ export class PoskoView {
       const chosen = event.target.closest("button")?.dataset.role;
       if (chosen) {
         PoskoView.showRole(chosen);
-        document.getElementById(chosen === "volunteer" ? "desk" : "board-section").scrollIntoView();
+        document.getElementById(chosen === "volunteer" ? "desk" : "posko-title").scrollIntoView({ block: chosen === "volunteer" ? "start" : "center" });
       }
     });
     PoskoView.showRole(document.documentElement.dataset.view);
@@ -73,7 +73,8 @@ export class PoskoView {
   static showRole(view) {
     document.documentElement.dataset.view = view;
     // A volunteer came for the desk, so it goes ahead of the public board.
-    document.getElementById(view === "volunteer" ? "board-section" : "assistant").before(document.getElementById("desk"));
+    const [board, desk] = ["board-section", "desk"].map(id => document.getElementById(id));
+    (view === "volunteer" ? [desk, board] : [board, desk]).forEach(section => section.parentElement.append(section));
     globalThis.ScrollTrigger?.refresh();
     for (const button of document.querySelectorAll("#role button")) {
       button.setAttribute("aria-pressed", String(button.dataset.role === view));
@@ -92,9 +93,7 @@ export class PoskoView {
     const board = desk.board();
     const drafts = new Set(desk.drafts().map(entry => entry.board));
     document.getElementById("board-updated").textContent = wibTime(state.posko.updated);
-    const counts = state.counts;
-    document.getElementById("board-counts").textContent =
-      `${counts.total} registered: ${counts.staying} staying, ${counts.health_post} at the health post, ${counts.collected} left with family, ${counts.moved} moved`;
+    document.getElementById("board-counts").textContent = `${state.counts.staying} staying, ${state.counts.total} registered`;
     const list = document.getElementById("board-list");
     list.replaceChildren(...board.residents.map(entry => PoskoView.row(entry, drafts.has(entry.board))));
     const needs = document.getElementById("needs-list");
@@ -118,14 +117,14 @@ export class PoskoView {
       return `The published board now uses ${clashes.join(", ")} for someone else. Remove the unpublished arrivals and add those people again.`;
     }
     if (!device.draftArrivals && !device.handovers) {
-      return "Nothing is waiting in this browser. The published board is up to date.";
+      return "Nothing is waiting in this browser.";
     }
     const kept = BrowserStore.unsaved.size ? " This browser cannot store them, so download the list before you close this page." : "";
     return `Not published yet: arrivals ${device.draftArrivals}, hand-overs ${device.handovers}.${kept}`;
   }
 
   /**
-   * One board row: code tag, masked name, age band and since, and status.
+   * One row of the list: code, shortened name, where the person is now, and age band.
    *
    * :param entry: A public board entry.
    * :param draft: True for an arrival not yet published.
@@ -135,23 +134,30 @@ export class PoskoView {
     const item = document.createElement("li");
     item.id = `entry-${entry.board}`;
     item.classList.toggle("hit", PoskoView.hits.has(entry.board));
-    item.classList.toggle("draft", draft);
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = entry.board;
-    const who = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "who";
-    name.textContent = entry.name;
-    const meta = document.createElement("div");
-    meta.className = "meta";
-    meta.textContent = `Age ${entry.ageBand} · here since ${wibTime(entry.since)}${entry.movedTo ? ` · now at ${entry.movedTo}` : ""}`;
-    who.append(name, meta);
-    const status = document.createElement("span");
-    status.className = "meta";
-    status.textContent = Board.STATUS[entry.status];
-    item.append(tag, who, status);
+    item.classList.toggle("gone", entry.status === "collected" || entry.status === "moved");
+    const cell = (className, text) => {
+      const node = document.createElement("span");
+      node.className = className;
+      node.textContent = text;
+      return node;
+    };
+    const person = document.createElement("div");
+    person.append(cell("who", entry.name), cell("state", draft ? "Not published yet" : PoskoView.whereabouts(entry)));
+    item.append(cell("code", entry.board), person, cell("age", entry.ageBand === "unknown" ? "Age unknown" : entry.ageBand));
     return item;
+  }
+
+  /**
+   * Where a person on the list is now, in words.
+   *
+   * :param entry: A public board entry.
+   * :return: The line under the name.
+   */
+  static whereabouts(entry) {
+    if (entry.status === "staying") {
+      return `Here since ${wibTime(entry.since)}`;
+    }
+    return entry.movedTo ? `Moved to ${entry.movedTo}` : Board.STATUS[entry.status];
   }
 
   /**
@@ -162,12 +168,11 @@ export class PoskoView {
    */
   static need(need) {
     const item = document.createElement("li");
-    const label = document.createElement("span");
-    label.textContent = need.item;
+    item.className = need.level;
     const level = document.createElement("span");
-    level.className = `level level-${need.level}`;
-    level.textContent = { urgent: "Urgent", needed: "Needed", enough: "Enough for now" }[need.level] || need.level;
-    item.append(label, level);
+    level.className = "level";
+    level.textContent = { urgent: "Urgent", needed: "Needed", enough: "Enough already" }[need.level] || need.level;
+    item.append(need.item, level);
     return item;
   }
 
@@ -190,14 +195,13 @@ export class PoskoView {
     input.removeAttribute("aria-invalid");
     PoskoView.hits = new Set(found.matches.map(match => match.board));
     document.getElementById("clear-search").hidden = false;
-    status.textContent = found.matches.length
-      ? `${found.matches.length + found.more} possible ${found.matches.length + found.more === 1 ? "match" : "matches"}, highlighted below. Take the code and your ID to the desk to confirm.`
-      : "No one on this board matches that name. Try another spelling, or ";
-    if (!found.matches.length) {
+    const total = found.matches.length + found.more;
+    status.textContent = total ? `${total} possible ${total === 1 ? "match" : "matches"}` : "Not here. ";
+    if (!total) {
       const everywhere = document.createElement("a");
-      everywhere.href = document.querySelector(".site-head .head-link").href;
-      everywhere.textContent = "search every posko";
-      status.append(everywhere, ".");
+      everywhere.href = document.getElementById("all-shelters").href;
+      everywhere.textContent = "Ask every shelter";
+      status.append(everywhere);
     }
     PoskoView.render();
     const first = found.matches[0];
@@ -231,7 +235,7 @@ export class PoskoView {
     }
     field.value = "";
     document.getElementById("arrivals-error").textContent =
-      `Added ${result.added.length} as ${result.codes.join(", ")}.${result.skippedLines ? ` Lines left out, not a person: ${result.skippedLines}.` : ""} Next: download the public list.`;
+      `Added ${result.added.length} as ${result.codes.join(", ")}.${result.skippedLines ? ` Lines left out, not a person: ${result.skippedLines}.` : ""} Now download the public list.`;
     PoskoView.render();
     MotionKit.enter(result.codes.map(code => document.getElementById(`entry-${code}`)).filter(Boolean));
   }
@@ -281,7 +285,7 @@ export class PoskoView {
       return;
     }
     const receipt = PoskoView.app.desk.recordHandover(args);
-    document.getElementById("handover-error").textContent = receipt.ok ? `Recorded: ${receipt.board} collected by ${receipt.collectedBy}. Next: download the public list.` : receipt.reason;
+    document.getElementById("handover-error").textContent = receipt.ok ? `Recorded: ${receipt.board} collected by ${receipt.collectedBy}. Now download the public list.` : receipt.reason;
     event.target.reset();
     PoskoView.render();
   }

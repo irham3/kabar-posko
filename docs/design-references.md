@@ -1,35 +1,35 @@
 # Design references
 
-Looked at on 20 December 2026. Ideas were taken, not layouts or assets.
+Ideas were taken, not layouts or assets.
+
+## The hub
+
+Redrawn in December 2026 after one reference.
 
 | Reference | Taken | Changed |
 | --- | --- | --- |
-| [Dribbble: topographic map website](https://dribbble.com/search/topographic-map-website) | Stacked contour layers as a surface with depth | Light card colours instead of black, and the layers are a live 3D model with posts, routes and water, not a background picture |
-| [Dribbble: layered paper terrain](https://dribbble.com/search/layered-paper-terrain-3d-map) | The feel of cut paper | Modelled as a command-post maquette, lit by one sun with real shadows |
+| [unBox shipping tracker, by Rizki](https://mx.pinterest.com/pin/344455071520411577/) | A pale map as the page, a white panel with a black tab on top of it, and one orange for the thing you look for | The map is an invented flooded district drawn by the project's own code. The parcels became questions that travel to each shelter. The answer stands on the shelter's pin, and the panel holds one field |
 | [Restoring Family Links](https://familylinks.icrc.org/) | Plain words first, one clear task per screen | The task is one search field, and the answer is shown on the map and as text |
-| [Protomaps](https://protomaps.com/) | A map can be the subject of the page | Ours is an invented district, drawn by the project's own code |
 
-## What the scene on the hub stands for
+| On the map | Stands for |
+| --- | --- |
+| A pin with a building | One shelter, with its own website and list |
+| A label that travels from the panel to a pin | The question to that one shelter |
+| Orange | A possible match, and nothing else in a search |
+| A white pin | "No match", "Not asked" or "No answer", always in words too |
+| The blue band | The flood. Setting only |
 
-| Object | Stands for | What its change means |
-| --- | --- | --- |
-| Three lit buildings, each with its name and kind | Three posko, each with its own website and list | After a search, the light stays on where there is a possible match and dims where there is none |
-| The plate over a building | That posko's answer | It shows the board name and code, "No one by that name" or "Did not answer" |
-| The boat with a lamp | The family that asks | It stays outside: the family never gets the list |
-| A light that leaves the boat and comes back | The question to one posko, and its answer | One light for each posko asked |
-| The people under the roofs | The evacuees on that posko's list | They stay in the building, as the list does |
-| Water, rain, palms, hills, smoke | The flood and the place | Setting only |
+`scripts/draw-map.mjs` draws the map from a fixed seed, so it can be made again.
 
 ## The posko pages
 
-Each page stands in front of its own building in the same village. The public list hangs on the board that place would use.
+They share the hub's map, type and colours, so a family that follows a pin sees where it landed. The list of names is the largest thing on the page.
 
-| Posko | Sign | Board |
-| --- | --- | --- |
-| Village hall, Sukamaju | Brown wooden sign | Plywood with pinned paper slips |
-| Mosque, Al-Ikhlas | Green sign with a gold edge | Chalkboard |
-| School, Cibening | Red school sign | Whiteboard with marker names in two columns |
+| Part | What it shows |
+| --- | --- |
+| Map tile | The same map, centred on this shelter's pin |
+| List | Code, shortened name, where the person is now, and age band |
+| Orange row | A possible match for the name you searched |
+| Volunteer desk | Hand-over, arrivals and publishing, above the list in the volunteer view |
 
-The needs hang on a tarpaulin tied by its corners. The volunteer desk has lined paper for arrivals and a manila tag for a hand-over. Without WebGL the village is left out and every word stays.
-
-The type is Atkinson Hyperlegible Next, designed for low-vision readers, with IBM Plex Mono for board codes and hashes. Both are self-hosted.
+The type is Atkinson Hyperlegible Next, designed for low-vision readers and self-hosted.
