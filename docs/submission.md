@@ -44,7 +44,11 @@ On 25 December 2026 the local build ran on `qwen3:1.7b`, served by Ollama on the
 
 ![The hub's chat after a run with the small local model: three posko agents, and the answer with board code CBN-001](screenshots/9-agents-real-model.png)
 
+The picture is from 30 December 2026, after the pages were redrawn. The English request ran three more times that day on the same model. All three runs asked the three posko and gave `CBN-001`, in 35 to 41 seconds. One of them answered in a mix of Indonesian and English and got a label wrong: it called the arrival date the last visit.
+
 The small model never filled in the result board, and its wording can be loose. A match now carries the words "possible match" with it from the code. The search form gives the same answers without a model.
+
+The same request also ran three times that day on the model built into macOS, served by Apple's `fm serve`. Each time the hub asked all three posko after consent, and each time Apple's safety filter refused the posko agents' own model calls, nine out of nine. No run reached an answer. `fm serve` also refuses calls from web pages, so the test browser passed them on through a script. This model cannot be used with these sites.
 
 ## Where the key goes
 
