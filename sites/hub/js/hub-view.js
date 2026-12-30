@@ -1,370 +1,595 @@
-// Draws the hub page: the result board, the leads, the notice and the posko list.
+// Draws the hub page: the search, the answers on the map, the card, the saved matches and
+// the notice.
+import { Board } from "../shared/js/board.js";
 import { wibTime } from "../shared/js/browser-store.js";
 import { openForms } from "../shared/js/form-ready.js";
 import { MotionKit } from "../shared/js/motion-kit.js";
+import { HubMap } from "./hub-map.js";
+import { HubReplay } from "./hub-replay.js";
 import { HubState } from "./hub-state.js";
 
 // The last search, so a reload or Back does not lose it. It ends with the tab, because
-// families may share a phone or a computer at a posko.
+// families may share a phone or a computer at a shelter.
 const LAST_SEARCH = "kabar-posko:hub:search";
-// What the claim tag shows before a search has a match.
-const EXAMPLE = { board: "CBN-001", name: "Djoko S.", where: "Posko SDN 2 Cibening" };
+const TABS = ["name", "ai", "needs"];
+const NEED_LEVELS = { urgent: "Urgent", needed: "Needed", enough: "Enough already" };
+// What Board.find writes for these two cases.
+const PART_OF_NAME = "part of the name";
+const UNKNOWN_AGE = "unknown";
+const CHILD_RULE = "This may be a child. The desk hands over only in person, after an ID check.";
 const byId = id => document.getElementById(id);
+
+/** An element with a class and text. The text is never read as HTML. */
+function make(tag, className = "", text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+/** A button that runs a function. */
+function makeButton(className, text, onClick) {
+  const button = make("button", className, text);
+  button.type = "button";
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+/** Open or close a folded part of the page. A closed one cannot be reached by keyboard. */
+function setFold(node, open) {
+  node.classList.toggle("open", open);
+  node.inert = !open;
+}
 
 /**
  * The hub page's view.
  */
 export class HubView {
+  /** The open tab: "name", "ai" or "needs". */
+  static tab = "name";
+
+  /** The shelter whose needs are shown. */
+  static needsOf = null;
+
+  /** True when the assistant wrote the notice on the page, so the button must not replace it. */
+  static assistantNotice = false;
+
+  static language = "indonesian";
+
   /**
-   * Wire the page's forms and draw it once.
+   * Wire the page's controls and draw it once.
    *
    * :param app: {hub}.
    */
   static start(app) {
     HubView.app = app;
-    document.getElementById("search-form").addEventListener("submit", HubView.onSearch);
-    document.getElementById("copy-id").addEventListener("click", () => HubView.copy("indonesian"));
-    document.getElementById("copy-en").addEventListener("click", () => HubView.copy("english"));
-    byId("notice-phone").addEventListener("input", HubView.renderNotice);
-    byId("write-notice").addEventListener("click", HubView.onWriteNotice);
-    byId("clear-search").addEventListener("click", HubView.onClear);
-    byId("open-assistant").addEventListener("click", () => {
-      byId("assistant-setup").open = true;
-      byId("assistant").scrollIntoView();
-      byId("assistant-setup").querySelector("summary").focus({ preventScroll: true });
-    });
+    const { partners } = app.hub;
+    HubView.map = new HubMap(partners);
+    HubView.replay = new HubReplay(partners, HubView.map, setFold, HubView.paint);
+    HubView.deskUrl = byId("role-volunteer").href;
+    ["answers", "after", "leads", "replay-end"].forEach(id => setFold(byId(id), false));
+    HubView.wireSearch();
+    HubView.wireTabs();
+    HubView.wireNotice();
+    HubView.wireRegister();
+    HubView.renderSites();
+    HubView.renderPick();
     openForms();
-    HubView.renderPoskoList();
+    HubView.lenis = MotionKit.startScroll();
     HubView.render();
-    MotionKit.startScroll();
     HubView.restore();
   }
 
+  static wireSearch() {
+    byId("search-form").addEventListener("submit", HubView.onSearch);
+    byId("example").addEventListener("click", () => {
+      byId("search-name").value = "Joko Santoso, 67";
+      byId("search-form").requestSubmit();
+    });
+    byId("clear-search").addEventListener("click", HubView.onClear);
+    // The link itself then moves to the summary, which can hold the focus.
+    byId("own-key").addEventListener("click", () => {
+      byId("assistant-setup").open = true;
+    });
+  }
+
+  static wireTabs() {
+    TABS.forEach((name, index) => {
+      const tab = byId(`tab-${name}`);
+      tab.addEventListener("click", () => HubView.openTab(name));
+      tab.addEventListener("keydown", event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (step) {
+          event.preventDefault();
+          const next = TABS[(index + step + TABS.length) % TABS.length];
+          HubView.openTab(next);
+          byId(`tab-${next}`).focus();
+        }
+      });
+    });
+  }
+
+  static wireNotice() {
+    const dialog = byId("notice");
+    byId("write-notice").addEventListener("click", HubView.onWriteNotice);
+    byId("notice-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      const box = dialog.getBoundingClientRect();
+      const inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+      // A key press on a button also sends a click, with no position and detail 0.
+      if (event.target === dialog && event.detail && !inside) {
+        dialog.close();
+      }
+    });
+    byId("notice-phone").addEventListener("input", HubView.renderNotice);
+    byId("notice-copy").addEventListener("click", HubView.onCopy);
+    for (const language of ["indonesian", "english"]) {
+      byId(`notice-${language}`).addEventListener("click", () => {
+        HubView.language = language;
+        HubView.renderNotice();
+      });
+    }
+  }
+
+  /** The switch between the public list and the desk's own register. */
+  static wireRegister() {
+    const show = atDesk => {
+      byId("see-public").setAttribute("aria-pressed", String(!atDesk));
+      byId("see-desk").setAttribute("aria-pressed", String(atDesk));
+      byId("ledger-title").textContent = atDesk ? "School desk" : "Public list";
+      const register = byId("register");
+      register.classList.toggle("desk", atDesk);
+      register.querySelectorAll(".bar, .exact").forEach(node => node.setAttribute("aria-hidden", String(!atDesk)));
+      register.querySelectorAll(".range").forEach(node => node.setAttribute("aria-hidden", String(atDesk)));
+    };
+    byId("see-public").addEventListener("click", () => show(false));
+    byId("see-desk").addEventListener("click", () => show(true));
+  }
+
   /**
-   * Redraw everything that state changes touch.
+   * Redraw everything that a state change touches.
    */
   static render() {
-    HubView.renderResults();
+    HubView.paint();
+    HubView.renderAfter();
     HubView.renderLeads();
     HubView.renderNotice();
+    HubView.renderDeskLink();
+  }
+
+  /** Draw every pin for the open tab. */
+  static paint() {
+    for (const partner of HubView.app.hub.partners) {
+      HubView.map.paint(partner.id, HubView.pin(partner));
+    }
   }
 
   /**
-   * Hears the results after each redraw. The map sets it.
+   * What a shelter's pin shows.
    *
-   * :param _results: Results by posko id.
+   * :param partner: The shelter.
+   * :return: {look, text, action}.
    */
-  static onResults(_results) {}
-
-  /** The "Posko volunteer" link as the page came, before a match changes it. */
-  static deskUrl = null;
+  static pin(partner) {
+    if (HubView.tab === "ai") {
+      return HubView.replay.pin(partner);
+    }
+    if (HubView.tab === "needs") {
+      const urgent = partner.needs.filter(need => need.level === "urgent").length;
+      return { look: partner === HubView.needsOf ? "yes" : "", text: `${urgent} urgent`, action: () => HubView.showNeeds(partner) };
+    }
+    const { hub } = HubView.app;
+    const result = hub.results[partner.id];
+    const matches = result?.matches ?? [];
+    // An answer the assistant brought has no question on this page to ask again.
+    const failed = hub.query
+      ? { look: "no", text: "No answer. Ask again", action: () => HubView.onAskAgain(partner) }
+      : { look: "no", text: "No answer", action: null };
+    return {
+      searching: { look: "", text: "Asking", action: null },
+      match: { look: "yes", text: matches.length === 1 ? matches[0].board : `${matches.length} matches`, action: () => HubView.openCard(partner) },
+      no_match: { look: "no", text: "No match", action: null },
+      declined: { look: "no", text: "Not asked", action: null },
+      failed,
+    }[result?.outcome] ?? { look: "", text: "", action: null };
+  }
 
   /**
-   * Draw one card per posko. New or changed cards come in with a short entrance.
+   * Open a tab. A search stays as it is while another tab is open.
+   *
+   * :param name: "name", "ai" or "needs".
    */
-  static renderResults() {
-    const { hub } = HubView.app;
-    const board = document.getElementById("result-board");
-    const results = byId("results");
-    const asked = Object.keys(hub.results).length > 0;
-    if (results.hidden === asked) {
-      results.hidden = !asked;
-      globalThis.ScrollTrigger?.refresh();
+  static openTab(name) {
+    if (name === HubView.tab) {
+      return;
     }
-    byId("results-for").textContent = hub.searchedFor ? `Searched for ${hub.searchedFor}` : "";
-    byId("write-notice").hidden = !hub.searchedFor;
-    // Only changed cards are replaced, so focus stays where it is while others answer.
-    const changed = hub.partners.map(partner => HubView.card(partner, hub.results[partner.id]))
-      .filter((card, index) => board.children[index]?.dataset.signature !== card.dataset.signature);
-    for (const card of changed) {
-      const old = board.querySelector(`[data-posko="${card.dataset.posko}"]`);
-      if (old) {
-        old.replaceWith(card);
-      } else {
-        board.append(card);
+    HubView.tab = name;
+    HubView.map.stop();
+    HubView.map.close();
+    TABS.forEach((key, index) => {
+      const selected = key === name;
+      byId(`tab-${key}`).setAttribute("aria-selected", String(selected));
+      byId(`tab-${key}`).tabIndex = selected ? 0 : -1;
+      byId(`pane-${key}`).hidden = !selected;
+      if (selected) {
+        byId(`tab-${key}`).parentElement.style.setProperty("--tab", index);
       }
+    });
+    MotionKit.enter([byId(`pane-${name}`)]);
+    if (name === "ai") {
+      HubView.replay.start();
+    } else if (name === "needs") {
+      HubView.showNeeds(HubView.needsOf ?? HubView.app.hub.partners[0]);
+    } else {
+      HubView.paint();
     }
-    MotionKit.enter(changed);
-    HubView.renderClaim();
-    HubView.onResults(hub.results);
   }
 
   /**
-   * What a posko's card depends on, so an unchanged card is left alone.
+   * Search every shelter's board from the page's own form, without the assistant.
    *
-   * :param partner: The posko.
-   * :return: A text that differs when the card would.
+   * :param event: The submit event.
    */
-  static signature(partner) {
+  static async onSearch(event) {
+    event.preventDefault();
     const { hub } = HubView.app;
-    return JSON.stringify([hub.results[partner.id], hub.leads().filter(lead => lead.posko === partner.id).map(lead => lead.board)]);
+    const query = HubState.readQuery(byId("search-name").value);
+    const variants = HubState.variants(query);
+    let problem = variants.ok ? "" : "Type a name first.";
+    if (variants.ok && query.age > 120) {
+      problem = "Check the age.";
+    }
+    byId("search-error").textContent = problem;
+    byId("search-name").setAttribute("aria-invalid", String(problem !== ""));
+    if (problem) {
+      byId("search-name").focus();
+      return;
+    }
+    if (hub.searchedFor !== query.name || hub.query?.age !== query.age) {
+      HubView.dropNotice();
+    }
+    HubView.map.stop();
+    HubView.map.close();
+    const asking = hub.searchBoards(query, fetch, HubView.paint);
+    const { run } = hub;
+    HubView.remember();
+    byId("search-status").textContent = `Asking ${hub.partners.length} shelters`;
+    byId("tip").hidden = true;
+    setFold(byId("answers"), true);
+    HubView.render();
+    HubView.showMapOnPhone();
+    const words = byId("search-name").value.trim();
+    await Promise.all([asking, ...hub.partners.map((partner, index) => HubView.map.send(partner.id, `${words}?`, 0.4 + index * 0.6))]);
+    if (run === hub.run) {
+      HubView.finishSearch();
+    }
   }
 
   /**
-   * One posko's card.
+   * Ask one shelter again after it did not answer.
    *
-   * :param partner: The posko.
-   * :param result: Its result, or undefined before any search.
-   * :return: The list item.
+   * :param partner: The shelter.
    */
-  static card(partner, result) {
-    const outcome = result ? result.outcome : "idle";
-    const item = document.createElement("li");
-    item.className = `result-card outcome-${outcome}`;
-    item.dataset.posko = partner.id;
-    item.dataset.signature = HubView.signature(partner);
-    const head = document.createElement("div");
-    head.className = "card-head";
-    const title = document.createElement("h3");
-    const link = document.createElement("a");
-    link.href = partner.site;
-    link.textContent = partner.name;
-    title.append(link);
-    const label = document.createElement("p");
-    label.className = "outcome";
-    label.textContent = result ? HubState.OUTCOMES[outcome] : "Not asked yet";
-    head.append(title, label);
-    item.append(head);
-    const area = document.createElement("p");
-    area.className = "muted";
-    area.textContent = partner.area;
-    item.append(area);
-    for (const match of result?.matches || []) {
-      item.append(HubView.match(partner, match));
+  static async onAskAgain(partner) {
+    const { hub } = HubView.app;
+    const asking = hub.askBoard(partner, fetch, HubView.paint);
+    const { run } = hub;
+    byId("search-status").textContent = `Asking the ${partner.kind} again`;
+    HubView.paint();
+    await Promise.all([asking, HubView.map.send(partner.id, `${hub.searchedFor}?`)]);
+    if (run === hub.run) {
+      HubView.finishSearch();
     }
-    if (result?.note) {
-      const note = document.createElement("p");
-      note.className = "muted card-note";
-      note.textContent = result.note;
-      item.append(note);
+  }
+
+  /** Sum up the search once every shelter answered or failed, and open the best match. */
+  static finishSearch() {
+    const { hub } = HubView.app;
+    byId("search-status").textContent = HubState.searchSummary(Object.values(hub.results));
+    HubView.render();
+    const best = HubView.bestMatch();
+    if (best && HubView.tab === "name") {
+      HubView.openCard(best);
     }
-    if (outcome === "failed" && HubView.app.hub.query) {
-      const again = document.createElement("button");
-      again.type = "button";
-      again.className = "button quiet small";
-      again.textContent = "Ask again";
-      again.addEventListener("click", () => HubView.onAskAgain(partner));
-      item.append(again);
+  }
+
+  /** The shelter to show first: one where a person with the whole name still waits. */
+  static bestMatch() {
+    const { hub } = HubView.app;
+    const here = partner => HubState.waiting(hub.results[partner.id]).filter(match => !match.movedTo);
+    const whole = match => match.strength !== PART_OF_NAME;
+    return hub.partners.find(partner => here(partner).some(whole))
+      ?? hub.partners.find(partner => here(partner).length)
+      ?? hub.partners.find(partner => hub.results[partner.id]?.matches?.length);
+  }
+
+  /** On a phone the map is below the form, so move to it. */
+  static showMapOnPhone() {
+    if (!HubView.map.phone.matches) {
+      return;
     }
-    return item;
+    if (HubView.lenis) {
+      HubView.lenis.scrollTo("#map", { duration: 0.7 });
+    } else {
+      byId("map").scrollIntoView();
+    }
   }
 
   /**
-   * One possible match inside a card, with the board code as a large tag.
+   * Open the card of a shelter with a match.
    *
-   * :param partner: The posko.
-   * :param match: {board, name, ageBand, status, movedTo, childRule}.
+   * :param partner: The shelter.
+   */
+  static openCard(partner) {
+    const { hub } = HubView.app;
+    const { matches } = hub.results[partner.id];
+    const movedTo = matches.every(match => match.movedTo)
+      ? hub.partners.find(other => other.name === matches[0].movedTo)
+      : null;
+    const place = movedTo ?? partner;
+    const waits = HubState.waiting(hub.results[partner.id]).length > 0;
+    const single = matches.length === 1;
+    const where = make("p", "where", place.address);
+    where.append(document.createElement("br"), place.deskHours);
+    const card = [
+      make("p", "kind", `Possible match, ${partner.kind}`),
+      ...matches.map(match => HubView.person(partner, match, !single)),
+      make("h3", "", waits ? "Bring your ID" : "Ask the desk who came"),
+      where,
+    ];
+    if (movedTo) {
+      const known = hub.results[movedTo.id]?.outcome === "match";
+      card.push(makeButton("button", `Show the ${movedTo.kind}`, () => (known ? HubView.openCard(movedTo) : HubView.map.close(movedTo.id))));
+    } else if (single) {
+      card.push(HubView.saveButton(partner, matches[0]));
+    }
+    HubView.map.open(partner.id, card);
+    HubView.showMapOnPhone();
+  }
+
+  /**
+   * One possible match on the card.
+   *
+   * :param partner: The shelter.
+   * :param match: {board, name, ageBand, status, strength, movedTo, childRule}.
+   * :param withSave: True when each person needs their own save button.
    * :return: The element.
    */
-  static match(partner, match) {
-    const box = document.createElement("div");
-    box.className = "match";
-    const tag = document.createElement("span");
-    tag.className = "tag large";
-    tag.textContent = match.board;
-    const who = document.createElement("div");
-    const name = document.createElement("p");
-    name.className = "who";
-    name.textContent = `${match.name}${match.ageBand ? `, age ${match.ageBand}` : ""}`;
-    const status = document.createElement("p");
-    status.className = "muted";
-    status.textContent = `${match.status}${match.movedTo ? `: now at ${match.movedTo}` : ""}`;
-    who.append(name, status);
-    if (match.childRule) {
-      const rule = document.createElement("p");
-      rule.className = "child-rule";
-      rule.textContent = match.childRule;
-      who.append(rule);
+  static person(partner, match, withSave) {
+    const { hub } = HubView.app;
+    const box = make("div", "person");
+    const age = match.ageBand && match.ageBand !== UNKNOWN_AGE ? `, ${match.ageBand}` : "";
+    box.append(make("p", "code", match.board), make("p", "who", `${match.name}${age}`));
+    const place = hub.partners.find(other => other.name === match.movedTo)?.kind;
+    const facts = [];
+    if (match.movedTo) {
+      facts.push(place ? `Moved to the ${place}` : `Moved to ${match.movedTo}`);
+    } else if (match.status !== Board.STATUS.staying) {
+      facts.push(match.status);
     }
-    const pin = document.createElement("button");
-    pin.type = "button";
-    pin.className = "button quiet small";
-    const saved = HubView.app.hub.leads().some(lead => lead.board === match.board);
-    pin.textContent = saved ? "Saved below" : "Save this match";
-    pin.addEventListener("click", () => {
-      HubView.app.hub.pinLead({ posko: partner.id, board: match.board, name: match.name, status: match.status });
-      HubView.renderLeads();
-      pin.textContent = "Saved below";
-      pin.closest(".result-card").dataset.signature = HubView.signature(partner);
-    });
-    box.append(tag, who, pin);
+    if (match.strength === PART_OF_NAME) {
+      facts.push("Only part of the name matches");
+    }
+    if (match.childRule) {
+      facts.push(CHILD_RULE);
+    }
+    box.append(...facts.map(fact => make("p", "where", fact)));
+    if (withSave) {
+      box.append(HubView.saveButton(partner, match));
+    }
     return box;
   }
 
-  /** Show the saved section once it holds a match or a notice. */
-  static showSaved() {
-    document.getElementById("saved").hidden = document.getElementById("leads").hidden && document.getElementById("notice").hidden;
+  /** A button that saves a match in this browser, or removes it again. */
+  static saveButton(partner, match) {
+    const { hub } = HubView.app;
+    const isSaved = () => hub.leads().some(lead => lead.board === match.board);
+    const button = makeButton("button save", "", () => {
+      if (isSaved()) {
+        hub.removeLead({ board: match.board });
+      } else {
+        hub.pinLead({ posko: partner.id, board: match.board, name: match.name, status: match.status });
+      }
+      draw();
+      HubView.renderLeads();
+    });
+    const draw = () => {
+      button.setAttribute("aria-pressed", String(isSaved()));
+      button.textContent = isSaved() ? "Saved" : "Save this code";
+    };
+    button.dataset.board = match.board;
+    draw();
+    return button;
+  }
+
+  /** Show the notice and clear buttons while there is something for them. */
+  static renderAfter() {
+    const { hub } = HubView.app;
+    const asking = Object.values(hub.results).some(result => result.outcome === "searching");
+    setFold(byId("after"), !asking && Boolean(hub.searchedFor || hub.notice));
+    byId("write-notice").textContent = HubView.assistantNotice ? "Read the notice" : "Write a notice";
   }
 
   /**
-   * Draw the pinned leads.
+   * Draw the saved matches.
    */
   static renderLeads() {
-    const list = document.getElementById("lead-list");
-    const leads = HubView.app.hub.leads();
-    document.getElementById("leads").hidden = !leads.length;
-    byId("see-saved").hidden = !leads.length;
-    byId("see-saved").textContent = `Your saved matches: ${leads.length}`;
-    HubView.showSaved();
-    list.replaceChildren(...leads.map(lead => {
-      const item = document.createElement("li");
-      const tag = document.createElement("span");
-      tag.className = "tag";
-      tag.textContent = lead.board;
-      const text = document.createElement("span");
-      const link = document.createElement("a");
-      link.href = lead.link;
-      link.textContent = lead.poskoName;
-      const hours = HubView.app.hub.partners.find(partner => partner.id === lead.posko)?.deskHours;
-      text.append(`${lead.name}, at `, link, hours ? `. Desk open ${hours}.` : ".");
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "button quiet small";
-      remove.textContent = "Remove";
-      remove.setAttribute("aria-label", `Remove lead ${lead.board}`);
-      remove.addEventListener("click", () => {
-        HubView.app.hub.removeLead({ board: lead.board });
-        HubView.renderLeads();
-        HubView.renderResults();
-      });
-      item.append(tag, text, remove);
-      return item;
-    }));
+    const { hub } = HubView.app;
+    const leads = hub.leads();
+    if (leads.length) {
+      byId("lead-list").replaceChildren(...leads.map(lead => {
+        const row = make("li");
+        const text = make("p");
+        const link = make("a", "", hub.partners.find(partner => partner.id === lead.posko)?.kind ?? lead.poskoName);
+        link.href = hub.partners.find(partner => partner.id === lead.posko)?.site ?? "#";
+        text.append(make("b", "", lead.board), ` ${lead.name}, `, link);
+        const remove = makeButton("link", "Remove", () => {
+          hub.removeLead({ board: lead.board });
+          HubView.renderLeads();
+          byId("search-name").focus({ preventScroll: true });
+        });
+        remove.setAttribute("aria-label", `Remove ${lead.board}`);
+        row.append(text, remove);
+        return row;
+      }));
+    }
+    setFold(byId("leads"), leads.length > 0);
+    // The open card shows the same match, so its button must agree with the list.
+    byId("card").querySelectorAll(".save").forEach(button => {
+      const saved = leads.some(lead => lead.board === button.dataset.board);
+      button.setAttribute("aria-pressed", String(saved));
+      button.textContent = saved ? "Saved" : "Save this code";
+    });
   }
 
   /**
    * Draw the notice with the family's phone number filled in, in this browser only.
    */
   static renderNotice() {
-    const { hub } = HubView.app;
-    document.getElementById("notice").hidden = !hub.notice;
-    HubView.showSaved();
-    if (!hub.notice) {
-      return;
+    byId("notice-text").textContent = HubView.app.hub.noticeFor(HubView.language, byId("notice-phone").value);
+    byId("notice-text").lang = HubView.language === "indonesian" ? "id" : "en";
+    for (const language of ["indonesian", "english"]) {
+      byId(`notice-${language}`).setAttribute("aria-pressed", String(language === HubView.language));
     }
-    const phone = byId("notice-phone").value;
-    document.getElementById("notice-tear").replaceChildren(...Array.from({ length: phone.trim() ? 7 : 0 }, () => {
-      const strip = document.createElement("span");
-      strip.textContent = phone;
-      return strip;
-    }));
-    document.getElementById("notice-id").textContent = hub.noticeFor("indonesian", phone);
-    document.getElementById("notice-en").textContent = hub.noticeFor("english", phone);
+    byId("notice-status").textContent = "";
   }
 
-  /**
-   * Copy a notice to the clipboard.
-   *
-   * :param language: "indonesian" or "english".
-   */
-  static async copy(language) {
-    const status = document.getElementById("notice-status");
-    try {
-      await navigator.clipboard.writeText(HubView.app.hub.noticeFor(language, byId("notice-phone").value));
-      status.textContent = byId("notice-phone").value.trim()
-        ? "Copied. Paste it in your group chat."
-        : "Copied without a phone number. Add yours above and copy again.";
-    } catch {
-      status.textContent = "Could not copy. Select the text and copy it yourself.";
-    }
-  }
-
-  /**
-   * Hang one banner per posko: its link, desk hours and what it is short of. These facts
-   * come with the hub, so no posko is contacted before the family asks.
-   */
-  static renderPoskoList() {
-    const list = document.getElementById("posko-links");
-    list.replaceChildren(...HubView.app.hub.partners.map(partner => {
-      const item = document.createElement("li");
-      item.className = "tarp";
-      const title = document.createElement("h3");
-      const link = document.createElement("a");
-      link.href = partner.site;
-      link.textContent = partner.name;
-      title.append(link);
-      const hours = document.createElement("p");
-      hours.textContent = `Desk open ${partner.deskHours}. List of ${wibTime(partner.updated)}.`;
-      const rows = document.createElement("ul");
-      rows.append(...partner.needs.map(HubView.need));
-      item.append(title, hours, rows);
-      return item;
-    }));
-  }
-
-  /**
-   * One line of a posko's needs.
-   *
-   * :param need: {item, level}.
-   * :return: The list item.
-   */
-  static need(need) {
-    const row = document.createElement("li");
-    row.className = need.level;
-    const what = document.createElement("span");
-    what.textContent = need.item;
-    const level = document.createElement("em");
-    level.textContent = need.level;
-    row.append(what, level);
-    return row;
-  }
-
-  /**
-   * Put the first match on the claim tag, and point the "Posko volunteer" role at that
-   * posko with its board code, so one person can follow a match to the desk.
-   */
-  static renderClaim() {
-    const { hub } = HubView.app;
-    const waiting = item => HubState.waiting(hub.results[item.id])[0];
-    const partner = hub.partners.find(waiting);
-    const match = partner ? waiting(partner) : EXAMPLE;
-    byId("claim-stamp").hidden = Boolean(partner);
-    byId("claim-code").textContent = match.board;
-    byId("claim-name").textContent = match.name;
-    byId("claim-where").textContent = partner?.name ?? EXAMPLE.where;
-    HubView.deskUrl ??= byId("role-volunteer").href;
-    byId("role-volunteer").href = !partner ? HubView.deskUrl : `${partner.site}?view=volunteer&board=${encodeURIComponent(match.board)}#desk`;
-  }
-
-  /**
-   * Write a notice from the search on the page and move to it.
-   */
+  /** Write a notice from the search, or open the one the assistant wrote. */
   static onWriteNotice() {
     const { hub } = HubView.app;
-    const written = hub.writeNotice({ name: hub.searchedFor, age: hub.query?.age });
-    if (!written.ok) {
-      byId("search-status").textContent = "The name has a long number in it, so no notice was written.";
+    if (!HubView.assistantNotice && !hub.writeNotice({ name: hub.searchedFor, age: hub.query?.age }).ok) {
+      byId("search-error").textContent = "Remove the long number from the name first.";
       byId("search-name").focus();
       return;
     }
+    HubView.openNotice();
+  }
+
+  /** Open the notice that is in the hub's state. */
+  static openNotice() {
     HubView.renderNotice();
+    if (!byId("notice").open) {
+      byId("notice").showModal();
+    }
+  }
+
+  /** Show a notice the assistant wrote. */
+  static showAssistantNotice() {
+    HubView.assistantNotice = true;
     HubView.remember();
-    byId("notice").scrollIntoView();
-    byId("notice-title").focus({ preventScroll: true });
+    HubView.render();
+    HubView.openNotice();
+  }
+
+  /** Forget the notice, because it is about another search. */
+  static dropNotice() {
+    HubView.app.hub.notice = null;
+    HubView.assistantNotice = false;
   }
 
   /**
-   * Show the search the assistant is recording when it is about someone else than the
-   * form's, so the page never names two people at once.
+   * Copy the notice to the clipboard.
    */
-  static showAssistantSearch() {
+  static async onCopy() {
+    const status = byId("notice-status");
+    try {
+      await navigator.clipboard.writeText(byId("notice-text").textContent);
+      status.textContent = byId("notice-phone").value.trim() ? "Copied." : "Copied without a phone number.";
+    } catch {
+      getSelection().selectAllChildren(byId("notice-text"));
+      status.textContent = "Could not copy. The text is selected, so copy it yourself.";
+    }
+  }
+
+  /** The buttons that choose a shelter in the "What to bring" tab. */
+  static renderPick() {
+    byId("pick").replaceChildren(...HubView.app.hub.partners.map(partner => {
+      const button = makeButton("", "", () => HubView.showNeeds(partner));
+      button.dataset.posko = partner.id;
+      button.append(HubMap.icon(partner.kind), partner.kind);
+      return button;
+    }));
+  }
+
+  /**
+   * Show what one shelter is short of. These facts come with the hub, so no shelter is
+   * contacted before the family asks.
+   *
+   * :param partner: The shelter.
+   */
+  static showNeeds(partner) {
+    HubView.needsOf = partner;
+    for (const button of byId("pick").children) {
+      button.setAttribute("aria-pressed", String(button.dataset.posko === partner.id));
+    }
+    byId("need-list").replaceChildren(...partner.needs.flatMap(need => [
+      make("dt", need.level, NEED_LEVELS[need.level] ?? need.level),
+      make("dd", need.level, need.item),
+    ]));
+    byId("needs-where").textContent = `${partner.address}, ${partner.deskHours}. List of ${wibTime(partner.updated)}.`;
+    MotionKit.enter([byId("need-list")]);
+    HubView.paint();
+  }
+
+  /** The list of the sites that answer, each with its own address. */
+  static renderSites() {
+    byId("site-list").append(...HubView.app.hub.partners.map(partner => {
+      const row = make("li");
+      const link = make("a", "", new URL(partner.site).host);
+      link.href = partner.site;
+      row.append(HubMap.icon(partner.kind), make("b", "", partner.kind), link);
+      return row;
+    }));
+  }
+
+  /**
+   * Point the "For shelters" link at the desk with the first match, with its board code, so
+   * one person can follow a match to the desk.
+   */
+  static renderDeskLink() {
     const { hub } = HubView.app;
-    byId("search-form").reset();
-    byId("search-name").value = hub.searchedFor;
-    byId("search-status").textContent = "These answers came through the assistant.";
-    byId("search-variants").textContent = "";
+    const waiting = partner => HubState.waiting(hub.results[partner.id])[0];
+    const partner = hub.partners.find(waiting);
+    byId("role-volunteer").href = partner
+      ? `${partner.site}?view=volunteer&board=${encodeURIComponent(waiting(partner).board)}#desk`
+      : HubView.deskUrl;
+  }
+
+  /**
+   * Show the answers the assistant is recording.
+   *
+   * :param isNewSearch: True when they are about someone else than the form's search, so
+   *   the page never names two people at once.
+   */
+  static showAssistantResults(isNewSearch) {
+    const { hub } = HubView.app;
+    HubView.openTab("name");
+    if (isNewSearch) {
+      HubView.map.stop();
+      HubView.map.close();
+      HubView.dropNotice();
+      byId("search-name").value = hub.searchedFor;
+      byId("search-name").setAttribute("aria-invalid", "false");
+      byId("search-error").textContent = "";
+    }
+    byId("search-status").textContent = "Answers from the assistant";
+    byId("tip").hidden = true;
+    setFold(byId("answers"), true);
     HubView.remember();
-    HubView.renderNotice();
+    HubView.render();
   }
 
   /** Forget the search on this page and in this tab. Saved matches stay. */
   static onClear() {
     HubView.app.hub.clearSearch();
+    HubView.assistantNotice = false;
+    HubView.map.stop();
+    HubView.map.close();
     byId("search-form").reset();
     byId("notice-phone").value = "";
-    byId("search-status").textContent = "";
-    byId("search-variants").textContent = "";
-    byId("see-answers").hidden = true;
+    byId("search-error").textContent = "";
+    byId("tip").hidden = false;
+    setFold(byId("answers"), false);
     HubView.remember();
     HubView.render();
     byId("search-name").focus();
@@ -375,7 +600,8 @@ export class HubView {
     const { hub } = HubView.app;
     try {
       if (hub.searchedFor) {
-        sessionStorage.setItem(LAST_SEARCH, JSON.stringify({ name: hub.searchedFor, age: hub.query?.age ?? "", notice: hub.notice }));
+        const notice = HubView.assistantNotice ? hub.notice : null;
+        sessionStorage.setItem(LAST_SEARCH, JSON.stringify({ name: hub.searchedFor, age: hub.query?.age ?? null, notice }));
       } else {
         sessionStorage.removeItem(LAST_SEARCH);
       }
@@ -395,88 +621,13 @@ export class HubView {
     if (typeof last?.name !== "string") {
       return;
     }
-    byId("search-name").value = last.name;
-    byId("search-age").value = last.age ?? "";
-    if (typeof last.notice?.indonesian === "string" && typeof last.notice.english === "string") {
-      HubView.app.hub.notice = last.notice;
-    }
-    HubView.renderNotice();
+    byId("search-name").value = Number.isInteger(last.age) ? `${last.name}, ${last.age}` : last.name;
     byId("search-form").requestSubmit();
-  }
-
-  /**
-   * The age in the form.
-   *
-   * :return: A number, null when empty, or NaN when it is not a whole age.
-   */
-  static age() {
-    const text = byId("search-age").value.trim();
-    const age = Number(text);
-    if (text === "") {
-      return null;
+    // After the search began, because a search for a new name drops the notice.
+    if (typeof last.notice?.indonesian === "string" && typeof last.notice.english === "string" && HubView.app.hub.searchedFor) {
+      HubView.app.hub.notice = last.notice;
+      HubView.assistantNotice = true;
+      HubView.remember();
     }
-    return Number.isInteger(age) && age >= 0 && age <= 120 ? age : Number.NaN;
-  }
-
-  /**
-   * Search every posko's board from the page's own form, without the assistant.
-   *
-   * :param event: The submit event.
-   */
-  static async onSearch(event) {
-    event.preventDefault();
-    const nameField = document.getElementById("search-name");
-    const status = document.getElementById("search-status");
-    const age = HubView.age();
-    if (Number.isNaN(age)) {
-      status.textContent = "Give the age as a whole number, or leave it empty.";
-      document.getElementById("search-age").setAttribute("aria-invalid", "true");
-      document.getElementById("search-age").focus();
-      return;
-    }
-    document.getElementById("search-age").removeAttribute("aria-invalid");
-    const variants = HubState.variants({ name: nameField.value });
-    if (!variants.ok) {
-      status.textContent = variants.reason;
-      nameField.setAttribute("aria-invalid", "true");
-      nameField.focus();
-      return;
-    }
-    nameField.removeAttribute("aria-invalid");
-    status.textContent = "Asking every posko…";
-    document.getElementById("search-variants").textContent = variants.variants.length ? `Other spellings asked too: ${variants.variants.slice(0, 2).join(", ")}.` : "";
-    document.getElementById("see-answers").hidden = true;
-    const { hub } = HubView.app;
-    if (hub.searchedFor && (hub.searchedFor !== nameField.value.trim() || (hub.query && hub.query.age !== age))) {
-      hub.notice = null;
-      HubView.renderNotice();
-    }
-    const asking = hub.searchBoards({ name: nameField.value, age }, fetch, HubView.onAnswer);
-    HubView.remember();
-    HubView.renderResults();
-    await asking;
-  }
-
-  /** Show one posko's answer, and the outcome once all of them answered or failed. */
-  static onAnswer() {
-    const { hub } = HubView.app;
-    const results = Object.values(hub.results);
-    const waiting = results.filter(result => result.outcome === "searching").length;
-    byId("search-status").textContent = waiting
-      ? `${results.length - waiting} of ${results.length} posko answered. Waiting for the rest.`
-      : HubState.searchSummary(results);
-    byId("see-answers").hidden = waiting > 0;
-    HubView.renderResults();
-  }
-
-  /**
-   * Ask one posko again after it did not answer.
-   *
-   * :param partner: The posko.
-   */
-  static onAskAgain(partner) {
-    HubView.app.hub.askBoard(partner, fetch, HubView.onAnswer);
-    HubView.renderResults();
-    byId("results-title").focus({ preventScroll: true });
   }
 }

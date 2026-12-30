@@ -11,17 +11,6 @@ export class HubState {
   static WAIT_MS = 8000;
 
   /**
-   * What a result card can say about one posko.
-   */
-  static OUTCOMES = {
-    searching: "Asking this posko",
-    match: "Possible match",
-    no_match: "No one matches",
-    declined: "Not asked: you declined",
-    failed: "Could not reach this posko",
-  };
-
-  /**
    * The words that stand for the family's phone number in a notice. The page puts the
    * number in, in this browser, so it never reaches the AI model.
    */
@@ -73,6 +62,17 @@ export class HubState {
       leads: this.leads(),
       notice: this.notice ? "A notice is on the page." : "No notice yet.",
     };
+  }
+
+  /**
+   * Read the page's one search field, which holds a name and, if known, an age.
+   *
+   * @param text What the family typed, such as "Joko Santoso, 67".
+   * @return {object} {name, age}, with age null when none was given.
+   */
+  static readQuery(text) {
+    const [, name, age] = /^(.*?)(?:[\s,]+(?:about\s+|sekitar\s+|umur\s+|age\s+)?(\d{1,3})(?:\s*(?:years?(?: old)?|tahun|thn|th))?)?$/i.exec(String(text).trim());
+    return { name, age: age === undefined ? null : Number(age) };
   }
 
   /**
@@ -160,11 +160,10 @@ export class HubState {
       return;
     }
     const text = value => String(value ?? "").slice(0, 60);
-    const { deskHours, name } = this.partners.find(partner => partner.id === id);
+    const { deskHours } = this.partners.find(partner => partner.id === id);
     this.results[id] = {
       outcome: valid.length ? "match" : "no_match",
-      at: name,
-      matches: valid.map(match => ({ board: match.board, name: text(match.name), ageBand: text(match.ageBand), status: match.status, ...(match.movedTo ? { movedTo: text(match.movedTo) } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
+      matches: valid.map(match => ({ board: match.board, name: text(match.name), ageBand: text(match.ageBand), status: match.status, strength: text(match.strength), ...(match.movedTo ? { movedTo: text(match.movedTo) } : {}), ...(match.childRule ? { childRule: match.childRule } : {}) })),
       note: deskHours ? `Desk hours ${deskHours}.` : "",
     };
   }
@@ -318,22 +317,20 @@ export class HubState {
    * :return: The line for the family.
    */
   static searchSummary(results) {
-    const count = outcome => results.filter(result => result.outcome === outcome).length;
-    const found = count("match");
-    const failed = count("failed");
+    const failed = results.filter(result => result.outcome === "failed").length;
     if (failed === results.length) {
-      return "No posko answered, so nothing was searched. Check your connection and ask again.";
+      return "No shelter answered. Check your connection and ask again.";
     }
-    const matches = results.flatMap(result => result.matches ?? []);
-    const only = found === 1 ? results.find(result => result.outcome === "match").at : "";
-    const codes = `${matches.map(match => match.board).join(", ")}${only ? ` at ${only}` : ""}`;
-    const silent = failed ? ` ${failed} posko did not answer, so ask again or go to that desk.` : "";
-    if (matches.length && !results.some(result => HubState.waiting(result).length)) {
-      return `Already collected by family: ${codes}. Ask that desk who came, before you travel.${silent}`;
+    const silent = failed ? ` ${failed} ${failed === 1 ? "shelter" : "shelters"} did not answer.` : "";
+    const codes = matches => matches.map(match => match.board).join(", ");
+    const waiting = results.flatMap(HubState.waiting);
+    if (waiting.length) {
+      return `${waiting.length} possible ${waiting.length === 1 ? "match" : "matches"}: ${codes(waiting)}.${silent}`;
     }
-    return found
-      ? `${found} posko ${found === 1 ? "has" : "have"} a possible match${codes && `: ${codes}`}. Take the code and your ID to the desk to confirm.${silent}`
-      : `No match on the boards that answered. Boards change every day; try another spelling or ask again later.${silent}`;
+    const collected = results.flatMap(result => result.matches ?? []);
+    return collected.length
+      ? `Already collected by family: ${codes(collected)}. Ask that desk who came.${silent}`
+      : `No match yet. Try another spelling, or ask again later.${silent}`;
   }
 
   /**

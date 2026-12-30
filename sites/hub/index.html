@@ -3,179 +3,180 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Kabar Posko: ask every evacuation post at once for a missing relative</title>
-    <meta name="description" content="Search every evacuation post (posko) at once for a missing relative, in any spelling of their name. Each posko publishes its own board; there is no central database.">
+    <title>Kabar Posko: find the evacuation shelter your relative is in</title>
+    <meta name="description" content="Ask every evacuation shelter (posko) at once for a missing relative, in any spelling of their name. Each shelter answers from its own site; there is no central database.">
     <link rel="canonical" href="{{SITE_URL}}">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Kabar Posko">
-    <meta property="og:description" content="Every evacuation post publishes its own small agentic page, so a family can ask all of them at once, without a central database.">
+    <meta property="og:title" content="Kabar Posko: find the shelter your relative is in">
+    <meta property="og:description" content="One name, asked at every evacuation shelter. Each shelter answers from its own site, without a central database.">
     <meta property="og:url" content="{{SITE_URL}}">
-    <meta name="theme-color" content="#0b1524">
-    <link rel="apple-touch-icon" href="shared/brand/apple-touch-icon.png">
-    <meta property="og:image" content="{{SITE_URL}}shared/brand/og.png">
-    <meta property="og:image:alt" content="A flooded village at night with three lit evacuation posts and the question: who are you looking for?">
+    <meta name="theme-color" content="#eceeec">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:image" content="{{SITE_URL}}og.png">
+    <meta property="og:image:alt" content="A map of a flooded district with three evacuation shelters, one of them lit in orange with the board code CBN-001.">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="shared/fonts/atkinson-hyperlegible-next-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="shared/css/base.css">
-    <link rel="stylesheet" href="shared/css/village.css">
     <link rel="stylesheet" href="hub.css">
-    <link rel="preload" href="shared/fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="application/ld+json">{{JSON_LD}}</script>
     <script defer src="shared/vendor/gsap.min.js"></script>
     <script defer src="shared/vendor/ScrollTrigger.min.js"></script>
     <script defer src="shared/vendor/motion.js"></script>
     <script type="module" src="js/app.js"></script>
     <script type="module" src="site.js"></script>
-    <script type="module" src="js/hero.js"></script>
   </head>
-  <body data-shot="hero">
-    <div id="stage" class="stage" aria-hidden="true"><canvas></canvas></div>
-    <header class="site-head over">
-      <div class="wrap">
-        <a class="wordmark" href="./"><img src="shared/brand/mark.svg" alt="" width="28" height="28">Kabar Posko</a>
-        <a class="head-link" href="#how">How it works</a>
-        <nav class="role" aria-label="Demo role">
-          <span>View as</span>
-          <a href="./" aria-current="page">Family</a>
-          <a id="role-volunteer" href="{{VOLUNTEER_URL}}">Posko volunteer</a>
-        </nav>
-      </div>
-    </header>
-    <div data-spot="0" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
-    <div data-spot="1" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
-    <div data-spot="2" class="plate" aria-hidden="true" hidden><div><strong></strong><small></small></div></div>
-
+  <body>
+    <svg width="0" height="0" class="sprite" aria-hidden="true">
+      <symbol id="icon-village-hall" viewBox="0 0 64 64"><path d="M25 8h14l5 13h-24zM17 24h30l14 13v3H3v-3zM8 43h5v13H8zM23 43h5v13h-5zM36 43h5v13h-5zM51 43h5v13h-5zM3 56h58v4H3z"/></symbol>
+      <symbol id="icon-mosque" viewBox="0 0 64 64"><path d="M39 5c0 6 14 11 14 23H25c0-12 14-17 14-23M8 18l5-9 5 9v42H8zM22 32h34v28H46V49a7 7 0 0 0-14 0v11H22z"/></symbol>
+      <symbol id="icon-school" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M31 3h15v9H34v6l22 13v29H38V46H26v14H8V31l23-13zM14 36v8h7v-8zM43 36v8h7v-8zM32 25a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9"/></symbol>
+      <symbol id="icon-shelter" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M32 8l28 26h-7v24H11V34H4zM26 40v18h12V40z"/></symbol>
+    </svg>
+    <a class="skip" href="#search-name">Skip to the search</a>
     <main>
-      <section class="scene hero" data-shot="hero" aria-labelledby="hub-title">
-        <div class="hero-top">
-          <h1 id="hub-title">Who are you looking for?</h1>
-          <p class="lede">After a flood in Indonesia, people stay at evacuation posts (<i lang="id">posko</i>): schools, mosques, village halls. Ask them all at once. The name you type stays in your browser.</p>
-          <search>
-            <form id="search-form" class="ask" action="#results" method="get">
-              <div class="ask-main">
-                <label for="search-name">Name of the missing person, any spelling</label>
-                <input type="search" id="search-name" name="name" aria-describedby="search-status" maxlength="80" required placeholder="e.g. Joko Santoso" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
-                <button class="button" type="submit" disabled data-wait>Ask every posko</button>
+      <section class="hero" aria-labelledby="hub-title">
+        <header class="head">
+          <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28">Kabar Posko</a>
+          <nav aria-label="Main"><a href="#privacy">Privacy</a><a href="#sites">How it works</a><a id="role-volunteer" href="{{VOLUNTEER_URL}}">For shelters</a></nav>
+        </header>
+        <div class="side">
+          <h1 id="hub-title">Find the shelter your relative is in</h1>
+          <p class="lead">One name, asked at every evacuation shelter.</p>
+          <div class="finder" id="finder">
+            <div class="tabs" role="tablist" aria-label="What do you want to do?">
+              <button type="button" role="tab" id="tab-name" aria-selected="true">Find a name</button>
+              <button type="button" role="tab" id="tab-ai" aria-selected="false" tabindex="-1">Ask with AI</button>
+              <button type="button" role="tab" id="tab-needs" aria-selected="false" tabindex="-1">What to bring</button>
+            </div>
+            <div role="tabpanel" id="pane-name" aria-labelledby="tab-name">
+              <search>
+                <form id="search-form" class="ask" action="#pane-name" method="get" novalidate>
+                  <label for="search-name">Name and age</label>
+                  <input type="text" id="search-name" name="name" aria-describedby="search-error" maxlength="80" placeholder="Joko Santoso, 67" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="search">
+                  <button class="button" type="submit" disabled data-wait>Search</button>
+                </form>
+              </search>
+              <p class="error" id="search-error" role="alert"></p>
+              <p id="tip"><button type="button" class="link" id="example">Try this example</button></p>
+              <div class="fold" id="answers"><div>
+                <p class="summary" id="search-status" role="status"></p>
+              </div></div>
+              <div class="fold" id="after"><div class="after">
+                <button type="button" class="link" id="write-notice">Write a notice</button>
+                <button type="button" class="link" id="clear-search">Clear</button>
+              </div></div>
+              <div class="fold" id="leads"><div>
+                <h2 class="leads-title">Saved in this browser</h2>
+                <ul class="rows" id="lead-list"></ul>
+              </div></div>
+            </div>
+            <div role="tabpanel" id="pane-ai" aria-labelledby="tab-ai" hidden>
+              <p class="question">Let the assistant ask about Joko Santoso, 67?</p>
+              <ul class="rows" id="replay-list"></ul>
+              <div class="fold" id="replay-end"><div><p class="reply" id="replay-reply" role="status"></p></div></div>
+              <div class="after">
+                <a class="link" href="#assistant-key" id="own-key">Use your own AI key</a>
+                <button type="button" class="link" id="replay-again">Start again</button>
               </div>
-              <div class="ask-more">
-                <label for="search-age">Their age (optional) <input type="text" id="search-age" name="age" aria-describedby="search-status" inputmode="numeric" maxlength="3" autocomplete="off"></label>
-                <p class="try">Demo with invented people. Try <button type="button" class="chip" data-try="Joko Santoso" data-age="67">Joko Santoso, 67</button></p>
-              </div>
-            </form>
-          </search>
-          <p class="status-line" id="search-status" role="status"></p>
-          <a class="go" id="see-answers" href="#results" hidden>See what each posko said</a>
-          <a class="see-saved" id="see-saved" href="#saved" hidden></a>
-          <p class="variants" id="search-variants"></p>
+              <p class="hint"><a href="https://github.com/irham3/kabar-posko/blob/main/docs/agent-recording.md">Replay of a real run</a></p>
+            </div>
+            <div role="tabpanel" id="pane-needs" aria-labelledby="tab-needs" hidden>
+              <div class="pick" id="pick" role="group" aria-label="Shelter"></div>
+              <dl class="need-list" id="need-list"></dl>
+              <p class="hint" id="needs-where"></p>
+            </div>
+          </div>
+        </div>
+        <div class="map" id="map">
+          <div class="land" id="land">
+            <img src="map.svg" alt="" width="2100" height="1300" fetchpriority="high">
+            <svg viewBox="0 0 2100 1300" width="2100" height="1300" aria-hidden="true">
+              <defs>
+                <path id="road-1" d="M1172.8 675.3L1212.4 679.2L1252.1 683.9L1291.9 688.8L1331.7 693.4L1371.4 697.2L1410.9 699.6"/>
+                <path id="road-2" d="M1476.1 320.5L1516.1 312.1L1556.9 304L1598.4 297.1L1640.5 292.1L1682.9 289.9"/>
+                <path id="river" d="M1026.3 405.7L1045 442.2L1064 476.9L1089.7 509.3L1119.7 539.4L1146.7 569.7L1163.5 602.8L1165.9 638.1"/>
+              </defs>
+              <text dy="5"><textPath href="#road-1">Jl. Raya Sukamaju</textPath></text>
+              <text dy="5"><textPath href="#road-2">Jl. Pasirjaya</textPath></text>
+              <text dy="6" class="water"><textPath href="#river">Flooded area</textPath></text>
+            </svg>
+          </div>
+          <svg class="threads" id="threads" aria-hidden="true"></svg>
+          <div id="pins"></div>
+          <article class="card" id="card" aria-label="Possible match" data-lenis-prevent hidden></article>
+          <button type="button" class="overview" id="all-shelters" hidden>All shelters</button>
+          <p class="map-note">Example map</p>
         </div>
       </section>
 
-      <section class="scene question" id="results" data-shot="question" aria-labelledby="results-title" hidden>
-        <div class="copy"><h2 id="results-title" tabindex="-1">What each posko said</h2></div>
-        <div class="slips">
-          <p class="sent" id="results-for"></p>
-          <ol class="result-board" id="result-board"></ol>
-          <div class="after">
-            <button class="go" type="button" id="write-notice">Write a notice for group chats</button>
-            <button class="button quiet" type="button" id="clear-search">Clear this search</button>
+      <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+        <div>
+          <h2 id="privacy-title">The full list stays at the shelter</h2>
+          <p>You only see enough to know which desk to visit.</p>
+          <div class="switch" role="group" aria-label="Whose view of the list">
+            <button type="button" id="see-public" aria-pressed="true">What you see</button>
+            <button type="button" id="see-desk" aria-pressed="false">What they see</button>
           </div>
+        </div>
+        <div class="ledger">
+          <p id="ledger-title">Public list</p>
+          <ul id="register">
+            <li><span class="code">CBN-001</span><span>Djoko S<span class="bar" aria-hidden="true">antoso</span></span><span class="ages"><span class="range">60+</span><span class="exact" aria-hidden="true">67</span></span></li>
+            <li><span class="code">CBN-002</span><span>Rudi H<span class="bar" aria-hidden="true">artono</span></span><span class="ages"><span class="range">40-49</span><span class="exact" aria-hidden="true">46</span></span></li>
+            <li><span class="code">CBN-003</span><span>Sum<span class="bar" aria-hidden="true">arni</span></span><span class="ages"><span class="range">60+</span><span class="exact" aria-hidden="true">64</span></span></li>
+            <li><span class="code">CBN-004</span><span>Teguh P<span class="bar" aria-hidden="true">rasetyo</span></span><span class="ages"><span class="range">30-39</span><span class="exact" aria-hidden="true">37</span></span></li>
+          </ul>
         </div>
       </section>
 
-      <section class="scene keep-safe" id="saved" data-shot="handover" aria-label="Your saved matches and notice" hidden>
-        <div class="grid-2">
-          <section class="rack" id="leads" aria-labelledby="leads-title">
-            <h2 id="leads-title">Your saved matches</h2>
-            <p class="hint">Kept in this browser only. Take the code and your ID to the desk.</p>
-            <ul class="leads" id="lead-list"></ul>
-          </section>
-          <section class="poster" id="notice" aria-labelledby="notice-title">
-          <h2 id="notice-title" tabindex="-1">Notice to share</h2>
-          <div class="field"><label for="notice-phone">Your phone number</label><input type="tel" id="notice-phone" name="phone" maxlength="20" autocomplete="tel" aria-describedby="notice-hint"></div>
-          <p class="hint" id="notice-hint">Added to the notice below, and gone when you leave this page.</p>
-          <div id="notice-body">
-            <h3 class="notice-lang">Bahasa Indonesia</h3>
-            <p class="notice-text" id="notice-id" lang="id"></p>
-            <button class="button quiet" type="button" id="copy-id">Copy the Indonesian notice</button>
-            <h3 class="notice-lang">English</h3>
-            <p class="notice-text" id="notice-en"></p>
-            <button class="button quiet" type="button" id="copy-en">Copy the English notice</button>
-            <p class="status-line" id="notice-status" role="status"></p>
-          </div>
-          <div class="tear" id="notice-tear" aria-hidden="true"></div>
-          </section>
+      <section class="assistant" id="assistant" aria-labelledby="assistant-title">
+        <div>
+          <h2 id="assistant-title">Ask in your own words</h2>
+          <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load; the search above still works.</p>
         </div>
-      </section>
-
-      <div id="how">
-        <section class="scene handover" data-shot="handover" aria-labelledby="handover-title">
-          <div>
-            <div class="copy"><h2 id="handover-title">Take the code and an ID to the desk</h2><p>A volunteer checks the register with you, then hands over.</p></div>
-            <div class="hang"><div class="claim"><strong id="claim-code">CBN-001</strong><dl><dt>Board name</dt><dd id="claim-name">Djoko S.</dd><dt>Where</dt><dd id="claim-where">Posko SDN 2 Cibening</dd><dt>Bring</dt><dd>your ID</dd></dl><b class="stamp" id="claim-stamp">Example</b></div></div>
-          </div>
-        </section>
-
-        <section class="scene board-scene" data-shot="board" aria-labelledby="board-title">
-          <div class="copy">
-            <h2 id="board-title">Full names stay at the desk</h2>
-            <p>The public board shows only a code, a short name and an age range. No one holds a central list.</p>
-          </div>
-          <div class="white"><h3>Register at the desk, then the public board</h3><ul>
-              <li><span class="code">CBN-001&nbsp;&nbsp;</span>Djoko S<span class="cut">antoso</span><span class="keep">.</span><span class="age"><span class="cut">67</span><span class="keep">60+</span></span></li>
-              <li><span class="code">CBN-002&nbsp;&nbsp;</span>Rudi H<span class="cut">artono</span><span class="keep">.</span><span class="age"><span class="cut">46</span><span class="keep">40-49</span></span></li>
-              <li><span class="code">CBN-003&nbsp;&nbsp;</span>Sum<span class="cut">arni</span><span class="keep">***</span><span class="age"><span class="cut">64</span><span class="keep">60+</span></span></li>
-              <li><span class="code">CBN-004&nbsp;&nbsp;</span>Teguh P<span class="cut">rasetyo</span><span class="keep">.</span><span class="age"><span class="cut">37</span><span class="keep">30-39</span></span></li>
-            </ul></div>
-        </section>
-      </div>
-
-      <section class="scene agents" id="agents" data-shot="question" aria-labelledby="agents-title">
-        <div class="copy">
-          <h2 id="agents-title">Or let AI agents ask for you</h2>
-          <p>Write in your own words. The assistant questions each posko's own agent, after you allow the question.</p>
-          <p><button class="go" type="button" id="open-assistant">Open the assistant</button></p>
-          <p class="needs-key">Needs your own AI key. The search above does not.</p>
-        </div>
-        <figure class="log">
-          <figcaption><strong>A recorded conversation</strong> 25 Dec 2026, small local model, shortened. <a href="https://github.com/irham3/kabar-posko/blob/main/docs/agent-recording.md">Read all of it</a></figcaption>
-          <ol>
-            <li class="family"><b>Family</b><span>I am looking for my father Joko Santoso, about 67</span></li>
-            <li><b>Assistant, to all three</b><span>Is Joko Santoso, about 67, registered? <em>The family allowed it</em></span></li>
-            <li><b>Balai Desa Sukamaju's agent</b><span>No one on this board matches.</span></li>
-            <li><b>Masjid Al-Ikhlas's agent</b><span>The board does not have a match for this request.</span></li>
-            <li class="found"><b>SDN 2 Cibening's agent</b><span>Board Code: CBN-001 … The name "Djoko S." may match "Joko Santoso"</span></li>
-          </ol>
-        </figure>
-      </section>
-
-      <section class="assistant" id="assistant" data-shot="question" aria-label="Assistant">
-        <p id="assistant-status" role="status">Connecting the assistant. If this message stays, it could not load; the search above still works.</p>
         <details class="assistant-setup" id="assistant-setup">
-          <summary>Set up the assistant</summary>
-          <p class="assistant-note">Your messages go to the AI provider you choose, and each allowed question goes to that posko's site. Your phone number never does. A small model may skip a posko.</p>
-        <div id="agent-app" data-lenis-prevent>
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels">
-            <div data-ns-slot="chat"></div>
-            <div data-ns-slot="agents"></div>
+          <summary id="assistant-key">Use your own AI key</summary>
+          <p class="assistant-note">Your messages go to the AI provider you choose, and each question you allow goes to that shelter's site. Your phone number never does. A small model may skip a shelter.</p>
+          <div id="agent-app" data-lenis-prevent>
+            <div data-ns-slot="header"></div>
+            <div class="assistant-panels">
+              <div data-ns-slot="chat"></div>
+              <div data-ns-slot="agents"></div>
+            </div>
+            <div data-ns-slot="settings"></div>
           </div>
-          <div data-ns-slot="settings"></div>
-        </div>
         </details>
       </section>
 
-      <section class="scene shortage" id="posko-list" data-shot="needs" aria-labelledby="posko-list-title">
-        <div class="copy"><h2 id="posko-list-title">Going there? Bring what they need.</h2></div>
-        <ul class="tarps" id="posko-links"></ul>
-      </section>
-
-      <footer class="scene dawn" data-shot="dawn">
-        <div class="foot">
-          <p>The village, the posko and the people here are invented. No real posko uses this yet.</p>
-          <p class="links"><a href="https://github.com/irham3/kabar-posko/blob/main/docs/reuse.md">Make a site for your posko</a> <a href="https://github.com/irham3/kabar-posko">Source code</a> <a href="https://github.com/irham3/kabar-posko/blob/main/SECURITY.md">Security</a> <a href="agent-manifest.json">Agent manifest</a></p>
+      <section class="sites" id="sites" aria-labelledby="sites-title">
+        <div>
+          <h2 id="sites-title">Four sites, no shared database</h2>
+          <p>Every shelter answers for itself, with its own AI agent.</p>
         </div>
-      </footer>
+        <ul id="site-list">
+          <li><img src="favicon.svg" alt="" width="40" height="40"><b>This page</b><a href="agent-manifest.json">Agent manifest</a></li>
+        </ul>
+      </section>
     </main>
+    <footer>
+      <p>Shelters and people here are invented. <i lang="id">Posko</i> is Indonesian for evacuation post.</p>
+      <p class="foot-links"><a href="https://github.com/irham3/kabar-posko/blob/main/docs/reuse.md">Make a site for your shelter</a><a href="https://github.com/irham3/kabar-posko">Source code</a><a href="https://github.com/irham3/kabar-posko/blob/main/SECURITY.md">Security</a></p>
+    </footer>
+
+    <dialog class="notice" id="notice" aria-labelledby="notice-title">
+      <div class="notice-head"><h2 id="notice-title">Notice for group chats</h2><button type="button" class="link" id="notice-close">Close</button></div>
+      <label for="notice-phone">Your phone number</label>
+      <input type="tel" id="notice-phone" name="phone" maxlength="20" autocomplete="tel" aria-describedby="notice-hint">
+      <p class="hint" id="notice-hint">Stays on this page.</p>
+      <div class="switch light" role="group" aria-label="Language">
+        <button type="button" id="notice-indonesian" aria-pressed="true">Indonesian</button>
+        <button type="button" id="notice-english" aria-pressed="false">English</button>
+      </div>
+      <p id="notice-text" lang="id"></p>
+      <button class="button" type="button" id="notice-copy">Copy the notice</button>
+      <p class="hint" id="notice-status" role="status"></p>
+    </dialog>
   </body>
 </html>

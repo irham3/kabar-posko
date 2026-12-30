@@ -16,6 +16,20 @@ import { Board } from "../sites/shared/js/board.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const PROTOCOL = "nsdeploy";
+// Font files by the site that uses them, each [package, file].
+const FONTS = {
+  shared: [
+    ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-400-normal.woff2"],
+    ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-600-normal.woff2"],
+    ["ibm-plex-mono", "ibm-plex-mono-latin-500-normal.woff2"],
+  ],
+  hub: [["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-700-normal.woff2"]],
+  posko: [
+    ["young-serif", "young-serif-latin-400-normal.woff2"],
+    ["kalam", "kalam-latin-400-normal.woff2"],
+    ["kalam", "kalam-latin-700-normal.woff2"],
+  ],
+};
 
 /**
  * Assembles every site and runs the network build on each.
@@ -91,6 +105,7 @@ class SiteBuilder {
       `// Written by scripts/build-sites.mjs from config/sites.${this.config.env}.json.\nexport const CALLERS = ${JSON.stringify([this.config.hub.origin])};\n`);
     await this.writeManifest(out, {
       brand: `${posko.data.name} desk`,
+      color: "#2f6db0",
       network,
       frontMan: "posko_desk",
       description: `Ask ${posko.data.name} whether someone is registered there, in any spelling, and how to collect them.`,
@@ -116,6 +131,7 @@ class SiteBuilder {
       kind: posko.data.kind,
       code: posko.data.code,
       area: posko.data.area,
+      address: posko.data.address,
       origin: posko.origin,
       site: `${posko.origin}/`,
       network: `${posko.origin}/posko_${posko.id}`,
@@ -146,6 +162,7 @@ class SiteBuilder {
     await writeFile(path.join(out, "partners.json"), `${JSON.stringify(partners, null, 2)}\n`);
     await this.writeManifest(out, {
       brand: "Kabar Posko",
+      color: "#14181a",
       network,
       frontMan: "cari_kerabat",
       description: "Ask every posko at once whether a missing relative is registered there.",
@@ -179,14 +196,7 @@ class SiteBuilder {
     const modules = path.join(ROOT, "node_modules");
     const fonts = path.join(out, "shared/fonts");
     await mkdir(fonts, { recursive: true });
-    for (const [pkg, file] of [
-      ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-400-normal.woff2"],
-      ["atkinson-hyperlegible-next", "atkinson-hyperlegible-next-latin-600-normal.woff2"],
-      ["ibm-plex-mono", "ibm-plex-mono-latin-500-normal.woff2"],
-      ["young-serif", "young-serif-latin-400-normal.woff2"],
-      ["kalam", "kalam-latin-400-normal.woff2"],
-      ["kalam", "kalam-latin-700-normal.woff2"],
-    ]) {
+    for (const [pkg, file] of [...FONTS.shared, ...FONTS[kind]]) {
       await cp(path.join(modules, "@fontsource", pkg, "files", file), path.join(fonts, file));
       await cp(path.join(modules, "@fontsource", pkg, "LICENSE"), path.join(fonts, `${pkg}-LICENSE.txt`));
     }
@@ -197,10 +207,21 @@ class SiteBuilder {
       const code = await readFile(path.join(modules, file), "utf8");
       await writeFile(path.join(vendor, path.basename(file)), code.replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
     }
-    // The village is the one bundled file: only the parts of three.js it uses are shipped.
-    await bundle({ entryPoints: [path.join(ROOT, "sites/shared/village/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof" });
+    if (kind === "posko") {
+      await this.bundleVillage(out);
+    }
+    // Only the posko pages show the village, and there it is already bundled.
     await rm(path.join(out, "shared/village"), { recursive: true });
     await SiteBuilder.preloadRuntime(out);
+  }
+
+  /**
+   * Bundle the village behind a posko's page: only the parts of three.js it uses are shipped.
+   *
+   * @param out The site folder.
+   */
+  async bundleVillage(out) {
+    await bundle({ entryPoints: [path.join(ROOT, "sites/shared/village/world.js")], outfile: path.join(out, "js/world.js"), bundle: true, format: "esm", minify: true, legalComments: "eof" });
   }
 
   /**
@@ -227,7 +248,7 @@ class SiteBuilder {
    * Write agent-manifest.json and links.json.
    *
    * @param out The site folder.
-   * @param site {brand, network, frontMan, description, agentTools, peers, peerNote}.
+   * @param site {brand, color, network, frontMan, description, agentTools, peers, peerNote}.
    */
   async writeManifest(out, site) {
     const hocon = await readFile(path.join(out, `${site.network}.hocon`), "utf8");
@@ -262,7 +283,7 @@ class SiteBuilder {
         available: false,
         reason: "This is a static bundle; a public MCP facade requires an application host.",
       },
-      theme: { primary: "#2f6db0" },
+      theme: { primary: site.color },
       linking: {
         protocol: `${PROTOCOL}-link/v1`,
         exports: [{ network: site.network, front_man: site.frontMan, aliases: [site.network, site.frontMan], url: site.network }],

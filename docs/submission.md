@@ -10,7 +10,7 @@ Entry for the Open Agentic Web Challenge. Submitted address: https://kabar-posko
 | --- | --- | --- |
 | Public manifest and network files, readable by other sites | [agent-manifest.json](https://kabar-posko.pages.dev/agent-manifest.json), [kabar_posko.network.json](https://kabar-posko.pages.dev/kabar_posko.network.json) | Met |
 | The network runs in the visitor's browser on their own key | The assistant on every page, on the reference runtime, unchanged | Met. Run with a real model on this computer, see [Runs with a real model](#runs-with-a-real-model) |
-| Any OpenAI-compatible provider | "Open the assistant" on the hub or "Set up the assistant" on a posko page, then the key, model and address fields | Met with a local Ollama server and with scripted replies on two other addresses |
+| Any OpenAI-compatible provider | "Use your own AI key" on the hub or "Set up the assistant" on a posko page, then the key, model and address fields | Met with a local Ollama server and with scripted replies on two other addresses |
 | The visitor's key goes only to the provider | See "Where the key goes" | Met |
 | Consent before another site is contacted | A card per posko in the chat. The search button names what it does, and nothing is fetched from a posko before it is pressed | Met |
 | Partner sites listed and explained | `allowed_peers` and `peer_policy.note` in the manifest, and the table below | Met |
@@ -29,7 +29,7 @@ The author built all three with invented data, each on its own origin, with its 
 
 ## Both sides of the desk
 
-"View as" at the top of every page switches between a family and a posko volunteer. After a match on the hub, "Posko volunteer" opens that posko's desk with the board code filled in, so one person can follow a match to the hand-over. It is a demo view. A real desk needs a login, which this demo does not have.
+"View as" at the top of a posko page switches between a family and a posko volunteer. After a match on the hub, "For shelters" opens that posko's desk with the board code filled in, so one person can follow a match to the hand-over. It is a demo view. A real desk needs a login, which this demo does not have.
 
 ## Runs with a real model
 
@@ -63,7 +63,7 @@ The key was in no address and no cookie. It is kept in this browser's storage fo
 | Criterion | What to look at |
 | --- | --- |
 | Technological implementation | Four origins, a bridge that shares `find_person` only with the hub, typed actions that check their own input, a strict Content Security Policy, tests for the matching and hand-over rules |
-| Design | One question at the top, answers as slips from each posko, and a page that works on a phone, without motion and without the 3D village |
+| Design | One question on the hub, answered on a map by each posko, and pages that work on a phone, without motion and without the 3D village |
 | Potential impact | Families and volunteers in the first days after a disaster in Indonesia. No field test yet. The parts others can reuse are in [reuse.md](reuse.md) |
 | Quality of the idea | The question travels to each list, and the lists are never merged. Old and new Indonesian spellings of a name match |
 
